@@ -1,0 +1,54 @@
+# Add an API or a version
+
+A contribution is a pull request that adds one folder and one entry of `index.json`. No Clyote release is needed: the command reads the index from this repository.
+
+## The files
+
+1. Add `<id>/<x.y.z>/manifest.yaml`. The id is lowercase letters, digits, `-` and `_`, starts with a letter or a digit, and has at most 64 characters.
+2. The manifest says `api_version: clyote/v1`, `kind: manifest`, and the same `id` and `version` as its folders.
+3. Put every other file the manifest reads in the same version folder.
+4. Write block YAML: one key and one list item per line, no `{...}` and no `[...]`. An empty list or object may be written `[]` or `{}`. The 0.1.0 versions of `api`, `gtfs-realtime` and `pokeapi` are older than this rule and stay as published.
+
+`clyote create manifest` writes a first draft from a URL or an OpenAPI 3 document. Load the manifest with Clyote before you open the pull request: put it in `manifests/<id>/` of a bundle and run `clyote check`.
+
+## The version rule
+
+- A version is `x.y.z`.
+- A published version never changes and is never removed. Every change, however small, is a new version folder.
+- Raise the last number for a fix that keeps the streams, primary keys, cursors and settings. Raise an earlier number otherwise.
+
+## The index entry
+
+Add the version to `index.json`:
+
+```json
+{
+  "version": "0.1.0",
+  "min_clyote": "0.3.0",
+  "date": "2026-12-22",
+  "files": [
+    {
+      "path": "<id>/0.1.0/manifest.yaml",
+      "sha256": "<sha256 of the file>"
+    }
+  ]
+}
+```
+
+- `files` lists every file of the version. `sha256sum <file>` prints the digest.
+- `min_clyote` is the first Clyote release whose manifest schema accepts every field the manifest uses. A Clyote older than that does not take the version.
+
+## What does not go in
+
+- No secret and no personal data: no key, token, password, account id or private address. Declare the setting in `config_schema` with `secret: true`, and give its value as a secret reference.
+- No copied vendor text: write the manifest and its descriptions yourself, from the public documentation of the API. Do not paste text from that documentation, from a specification of the vendor or from a definition of another tool.
+- A file that comes from elsewhere needs a licence that allows it, and a line under "Third-party material" in `README.md`.
+
+## Check
+
+```sh
+python3 -I scripts/test_check.py
+python3 -I scripts/check.py --base origin/main
+```
+
+The same two commands run on every pull request. They check the ids, the versions, every SHA-256, that no file is unlisted, the block YAML, and that every published version equals the one on the base branch.
