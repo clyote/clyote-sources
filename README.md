@@ -1,6 +1,6 @@
 # Clyote sources
 
-The published API manifests of [Clyote](https://github.com/clyote/clyote-cli). A manifest (`kind: manifest`) describes how to read one HTTP API: its URL, authentication, streams, pagination, keys, cursors and schemas.
+The published API manifests of [Clyote](https://github.com/clyote/clyote). A manifest (`kind: manifest`) describes how to read one HTTP API: its URL, authentication, streams, pagination, keys, cursors and schemas.
 
 ## Use one
 
