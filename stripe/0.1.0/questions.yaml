@@ -1,0 +1,8 @@
+# Questions the streams of this manifest can answer.
+questions:
+  - "How much was charged successfully in each month and currency, after amount_refunded?"
+  - "Which customers have the highest total of succeeded charges?"
+  - "What share of charges failed, by failure_code?"
+  - "Which open invoices are past their due_date, and how much is amount_remaining on each?"
+  - "How many subscriptions were created and canceled in each month?"
+  - "Which reasons are given most often for refunds, and for how much?"

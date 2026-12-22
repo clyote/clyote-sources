@@ -1,0 +1,583 @@
+{
+  "source": "hubspot",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.hubapi.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "access_token": "FAKE-private-app-token"
+  },
+  "streams": {
+    "contacts": "full_refresh",
+    "companies": "full_refresh",
+    "deals": "full_refresh",
+    "owners": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/crm/objects/2026-09/contacts",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "email,firstname,lastname,company,jobtitle,lifecyclestage,hubspot_owner_id"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "101",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "101",
+                  "email": "person101@example.com",
+                  "firstname": "Sample",
+                  "lastname": "Person 101",
+                  "lifecyclestage": "lead",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              },
+              {
+                "id": "102",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "102",
+                  "email": "person102@example.com",
+                  "firstname": "Sample",
+                  "lastname": "Person 102",
+                  "lifecyclestage": "lead",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ],
+            "paging": {
+              "next": {
+                "after": "103",
+                "link": "?after=103"
+              }
+            }
+          }
+        },
+        {
+          "path": "/crm/objects/2026-09/contacts",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "email,firstname,lastname,company,jobtitle,lifecyclestage,hubspot_owner_id",
+            "after": "103"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "status": "error",
+            "message": "You have reached your ten_secondly_rolling limit.",
+            "errorType": "RATE_LIMIT",
+            "policyName": "TEN_SECONDLY_ROLLING"
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/crm/objects/2026-09/contacts",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "email,firstname,lastname,company,jobtitle,lifecyclestage,hubspot_owner_id",
+            "after": "103"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "103",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "103",
+                  "email": "person103@example.com",
+                  "firstname": "Sample",
+                  "lastname": "Person 103",
+                  "lifecyclestage": "lead",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/objects/2026-09/companies",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "name,domain,industry,city,country,numberofemployees,annualrevenue,hubspot_owner_id"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "501",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "501",
+                  "name": "Example Company",
+                  "domain": "example.com",
+                  "numberofemployees": "42",
+                  "annualrevenue": "1500000.50",
+                  "hubspot_owner_id": null
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/objects/2026-09/deals",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "dealname,amount,dealstage,pipeline,closedate,dealtype,hubspot_owner_id"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "701",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "701",
+                  "dealname": "Example deal 701",
+                  "amount": "2500.00",
+                  "dealstage": "closedwon",
+                  "pipeline": "default",
+                  "closedate": "2026-05-01T00:00:00Z",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              },
+              {
+                "id": "702",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "702",
+                  "dealname": "Example deal 702",
+                  "amount": null,
+                  "dealstage": "closedwon",
+                  "pipeline": "default",
+                  "closedate": "2026-05-01T00:00:00Z",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/owners/2026-09",
+          "query": {
+            "limit": "100",
+            "archived": "false"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "11",
+                "email": "owner11@example.com",
+                "firstName": "Sample",
+                "lastName": "Owner 11",
+                "type": "PERSON",
+                "userId": 9011,
+                "archived": false,
+                "createdAt": "2025-01-01T00:00:00Z",
+                "updatedAt": "2025-01-01T00:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/owners/2026-09",
+          "query": {
+            "limit": "100",
+            "archived": "true"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "12",
+                "email": "owner12@example.com",
+                "firstName": "Sample",
+                "lastName": "Owner 12",
+                "type": "PERSON",
+                "userId": null,
+                "archived": true,
+                "createdAt": "2025-01-01T00:00:00Z",
+                "updatedAt": "2025-01-01T00:00:00Z"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101",
+              "email": "person101@example.com",
+              "company": null,
+              "updatedAt": "2026-04-01T10:00:00Z"
+            },
+            {
+              "id": "102"
+            },
+            {
+              "id": "103"
+            }
+          ]
+        },
+        "companies": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "501",
+              "name": "Example Company",
+              "numberofemployees": 42,
+              "annualrevenue": 1500000.5,
+              "hubspot_owner_id": null
+            }
+          ]
+        },
+        "deals": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "701",
+              "amount": 2500.0,
+              "dealname": "Example deal 701"
+            },
+            {
+              "id": "702",
+              "amount": null
+            }
+          ]
+        },
+        "owners": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "11",
+              "userId": 9011,
+              "archived": false
+            },
+            {
+              "id": "12",
+              "userId": null,
+              "archived": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/crm/objects/2026-09/contacts",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "email,firstname,lastname,company,jobtitle,lifecyclestage,hubspot_owner_id"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "101",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "101",
+                  "email": "person101@example.com",
+                  "firstname": "Sample",
+                  "lastname": "Person 101",
+                  "lifecyclestage": "lead",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ],
+            "paging": {
+              "next": {
+                "after": "103",
+                "link": "?after=103"
+              }
+            }
+          }
+        },
+        {
+          "path": "/crm/objects/2026-09/contacts",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "email,firstname,lastname,company,jobtitle,lifecyclestage,hubspot_owner_id",
+            "after": "103"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "103",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "103",
+                  "email": "person103@example.com",
+                  "firstname": "Sample",
+                  "lastname": "Person 103",
+                  "lifecyclestage": "lead",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/objects/2026-09/companies",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "name,domain,industry,city,country,numberofemployees,annualrevenue,hubspot_owner_id"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "501",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "501",
+                  "name": "Example Company",
+                  "domain": "example.com",
+                  "numberofemployees": "42",
+                  "annualrevenue": "1500000.50",
+                  "hubspot_owner_id": null
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/objects/2026-09/deals",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "dealname,amount,dealstage,pipeline,closedate,dealtype,hubspot_owner_id"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "701",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "701",
+                  "dealname": "Example deal 701",
+                  "amount": "3000",
+                  "dealstage": "closedwon",
+                  "pipeline": "default",
+                  "closedate": "2026-05-01T00:00:00Z",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-09T10:00:00.000Z",
+                "archived": false
+              },
+              {
+                "id": "702",
+                "properties": {
+                  "createdate": "2026-01-02T03:04:05.000Z",
+                  "hs_object_id": "702",
+                  "dealname": "Example deal 702",
+                  "amount": "10",
+                  "dealstage": "closedwon",
+                  "pipeline": "default",
+                  "closedate": "2026-05-01T00:00:00Z",
+                  "hubspot_owner_id": "11"
+                },
+                "createdAt": "2026-01-02T03:04:05.000Z",
+                "updatedAt": "2026-04-01T10:00:00.000Z",
+                "archived": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/owners/2026-09",
+          "query": {
+            "limit": "100",
+            "archived": "false"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "11",
+                "email": "owner11@example.com",
+                "firstName": "Sample",
+                "lastName": "Owner 11",
+                "type": "PERSON",
+                "userId": 9011,
+                "archived": false,
+                "createdAt": "2025-01-01T00:00:00Z",
+                "updatedAt": "2025-01-01T00:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/crm/owners/2026-09",
+          "query": {
+            "limit": "100",
+            "archived": "true"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-private-app-token"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "12",
+                "email": "owner12@example.com",
+                "firstName": "Sample",
+                "lastName": "Owner 12",
+                "type": "PERSON",
+                "userId": null,
+                "archived": true,
+                "createdAt": "2025-01-01T00:00:00Z",
+                "updatedAt": "2025-01-01T00:00:00Z"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101"
+            },
+            {
+              "id": "103"
+            }
+          ]
+        },
+        "companies": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "501",
+              "name": "Example Company",
+              "numberofemployees": 42,
+              "annualrevenue": 1500000.5,
+              "hubspot_owner_id": null
+            }
+          ]
+        },
+        "deals": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "701",
+              "amount": 3000.0,
+              "updatedAt": "2026-04-09T10:00:00Z"
+            },
+            {
+              "id": "702",
+              "amount": 10.0
+            }
+          ]
+        },
+        "owners": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "11",
+              "userId": 9011,
+              "archived": false
+            },
+            {
+              "id": "12",
+              "userId": null,
+              "archived": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

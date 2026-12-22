@@ -27,6 +27,25 @@
         }
       ]
     },
+    "github": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.0",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "github/0.1.0/manifest.yaml",
+              "sha256": "682b9ddc872c7eaa1821f35e428059abf8784f30d2aeda9214a2d55fddc62d59"
+            },
+            {
+              "path": "github/0.1.0/questions.yaml",
+              "sha256": "390904c135c946fa05a6e15ca84f71ac47e0c781a8720fef845f68a16ccd173d"
+            }
+          ]
+        }
+      ]
+    },
     "gtfs-realtime": {
       "versions": [
         {
@@ -61,6 +80,25 @@
         }
       ]
     },
+    "hubspot": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.0",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "hubspot/0.1.0/manifest.yaml",
+              "sha256": "4b97faa3c8d470f09354fde75f7df62fa2fcc8bf0d606b430c4eac23585d08ac"
+            },
+            {
+              "path": "hubspot/0.1.0/questions.yaml",
+              "sha256": "a237aea79756684792974f884e00857f20a78187dfad4a41b647004a200bd9dd"
+            }
+          ]
+        }
+      ]
+    },
     "pokeapi": {
       "versions": [
         {
@@ -82,6 +120,44 @@
             {
               "path": "pokeapi/0.1.1/manifest.yaml",
               "sha256": "008b7f48e0c453785e233b27cc8e6787c2e29f9aa29301345d39e9c9c92815d0"
+            }
+          ]
+        }
+      ]
+    },
+    "salesforce": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.0",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "salesforce/0.1.0/manifest.yaml",
+              "sha256": "79d2a4905618678e2e960218d79e656a0b5284955c9304c7b2f52997f272c3ff"
+            },
+            {
+              "path": "salesforce/0.1.0/questions.yaml",
+              "sha256": "78b1d7f9e1a9c7c884747dcdb8e1667fb2213b1d1e688b76851ad997c6a46573"
+            }
+          ]
+        }
+      ]
+    },
+    "stripe": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.0",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "stripe/0.1.0/manifest.yaml",
+              "sha256": "bb9385ebdd6ebb2b416a8d026fe12ed7574848736fd375c98dbada151700d4b4"
+            },
+            {
+              "path": "stripe/0.1.0/questions.yaml",
+              "sha256": "8cd4581e8ae6ef777ab1d83440713a9eaf64b53dd52789abd7c6a2a3618cebb7"
             }
           ]
         }

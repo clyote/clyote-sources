@@ -1,0 +1,9 @@
+# Questions the streams of this manifest can answer.
+questions:
+  - "Which open issues that are not pull requests have gone longest without an update?"
+  - "How long does a merged pull request take from created_at to merged_at, in each repository?"
+  - "Which authors opened the most pull requests?"
+  - "How many commits were authored in each month, by repository?"
+  - "Which repositories have the most stargazers and open issues?"
+  - "When was the latest release of each repository published?"
+  - "Which labels appear on the most open issues?"

@@ -1,0 +1,487 @@
+{
+  "source": "github",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.github.com/"
+  ],
+  "config": {
+    "owner": "acme-example",
+    "owner_type": "orgs",
+    "repositories": [
+      "tool",
+      "site"
+    ],
+    "auth_mode": "token"
+  },
+  "secrets": {
+    "token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "issues": "incremental",
+    "pull_requests": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/repos/acme-example/tool/issues",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100",
+            "since": "1970-01-02T00:00:00Z"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 9002,
+              "number": 2,
+              "title": "Crash on empty file",
+              "state": "open",
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [
+                {
+                  "name": "bug"
+                }
+              ],
+              "assignees": [],
+              "comments": 0,
+              "locked": false,
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-03-02T10:00:00Z",
+              "closed_at": null,
+              "body": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/repos/acme-example/tool/issues?state=all&sort=updated&direction=desc&per_page=100&since=1970-01-02T00:00:00Z&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/repos/acme-example/tool/issues",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100",
+            "since": "1970-01-02T00:00:00Z",
+            "page": "2"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 9001,
+              "number": 1,
+              "title": "Add a parser",
+              "state": "open",
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [
+                {
+                  "name": "bug"
+                }
+              ],
+              "assignees": [],
+              "comments": 0,
+              "locked": false,
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-03-01T10:00:00Z",
+              "closed_at": null,
+              "body": null,
+              "pull_request": {
+                "merged_at": null
+              }
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/site/issues",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100",
+            "since": "1970-01-02T00:00:00Z"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 8001,
+              "number": 1,
+              "title": "Broken link",
+              "state": "open",
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [
+                {
+                  "name": "bug"
+                }
+              ],
+              "assignees": [],
+              "comments": 0,
+              "locked": false,
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-02-10T09:00:00Z",
+              "closed_at": null,
+              "body": null
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/tool/pulls",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 7001,
+              "number": 1,
+              "title": "Add a parser",
+              "state": "open",
+              "draft": false,
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-03-01T10:00:00Z",
+              "closed_at": null,
+              "merged_at": null,
+              "body": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/repos/acme-example/tool/pulls?state=all&sort=updated&direction=desc&per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/repos/acme-example/tool/pulls",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 7003,
+              "number": 3,
+              "title": "Old change",
+              "state": "closed",
+              "draft": false,
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-02-01T10:00:00Z",
+              "closed_at": "2026-02-01T10:00:00Z",
+              "merged_at": "2026-02-01T10:00:00Z",
+              "body": null
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/site/pulls",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": []
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "repository",
+            "number"
+          ],
+          "rows": [
+            {
+              "repository": "tool",
+              "number": 1,
+              "is_pull_request": true,
+              "author_login": "sample-dev"
+            },
+            {
+              "repository": "tool",
+              "number": 2,
+              "is_pull_request": false,
+              "state": "open"
+            },
+            {
+              "repository": "site",
+              "number": 1,
+              "is_pull_request": false
+            }
+          ]
+        },
+        "pull_requests": {
+          "key": [
+            "repository",
+            "number"
+          ],
+          "rows": [
+            {
+              "repository": "tool",
+              "number": 1,
+              "merged_at": null
+            },
+            {
+              "repository": "tool",
+              "number": 3,
+              "merged_at": "2026-02-01T10:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/repos/acme-example/tool/issues",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100",
+            "since": "2026-03-02T09:50:00Z"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 9002,
+              "number": 2,
+              "title": "Crash on empty file",
+              "state": "closed",
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [
+                {
+                  "name": "bug"
+                }
+              ],
+              "assignees": [],
+              "comments": 0,
+              "locked": false,
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-03-05T10:00:00Z",
+              "closed_at": null,
+              "body": null
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/site/issues",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100",
+            "since": "2026-02-10T08:50:00Z"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 8001,
+              "number": 1,
+              "title": "Broken link",
+              "state": "open",
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [
+                {
+                  "name": "bug"
+                }
+              ],
+              "assignees": [],
+              "comments": 0,
+              "locked": false,
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-02-10T09:00:00Z",
+              "closed_at": null,
+              "body": null
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/tool/pulls",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 7001,
+              "number": 1,
+              "title": "Add a parser",
+              "state": "closed",
+              "draft": false,
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-03-05T11:00:00Z",
+              "closed_at": "2026-03-05T11:00:00Z",
+              "merged_at": "2026-03-05T11:00:00Z",
+              "body": null
+            },
+            {
+              "id": 7003,
+              "number": 3,
+              "title": "Old change",
+              "state": "closed",
+              "draft": false,
+              "user": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "labels": [],
+              "assignees": [],
+              "requested_reviewers": [],
+              "created_at": "2026-02-01T10:00:00Z",
+              "updated_at": "2026-02-01T10:00:00Z",
+              "closed_at": "2026-02-01T10:00:00Z",
+              "merged_at": "2026-02-01T10:00:00Z",
+              "body": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/repos/acme-example/tool/pulls?state=all&sort=updated&direction=desc&per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/repos/acme-example/site/pulls",
+          "query": {
+            "state": "all",
+            "sort": "updated",
+            "direction": "desc",
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": []
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "repository",
+            "number"
+          ],
+          "rows": [
+            {
+              "repository": "tool",
+              "number": 1,
+              "is_pull_request": true,
+              "author_login": "sample-dev"
+            },
+            {
+              "repository": "tool",
+              "number": 2,
+              "is_pull_request": false,
+              "state": "closed"
+            },
+            {
+              "repository": "site",
+              "number": 1,
+              "is_pull_request": false
+            }
+          ]
+        },
+        "pull_requests": {
+          "key": [
+            "repository",
+            "number"
+          ],
+          "rows": [
+            {
+              "repository": "tool",
+              "number": 1,
+              "merged_at": "2026-03-05T11:00:00Z"
+            },
+            {
+              "repository": "tool",
+              "number": 3,
+              "merged_at": "2026-02-01T10:00:00Z"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

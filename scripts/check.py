@@ -29,7 +29,7 @@ MAX_FILE_BYTES = 4 * 1024 * 1024
 # What the root holds besides one folder per id.
 ROOT_NAMES = {
     ".git", ".github", ".gitattributes", ".gitignore",
-    "CONTRIBUTING.md", "LICENSE", "NOTICE", "README.md", "index.json", "scripts",
+    "CONTRIBUTING.md", "LICENSE", "NOTICE", "README.md", "index.json", "scripts", "tests",
 }
 
 # Published before block YAML was the rule. A published version never changes, so these stay as
