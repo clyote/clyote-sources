@@ -27,6 +27,36 @@
         }
       ]
     },
+    "artic": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-23",
+          "files": [
+            {
+              "path": "artic/0.1.0/manifest.yaml",
+              "sha256": "fd5c2aa805b5a13c8fce51cf3ac77b8dbb6edfb746a071e4fa2df313d299fe04"
+            }
+          ]
+        }
+      ]
+    },
+    "gbif": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-23",
+          "files": [
+            {
+              "path": "gbif/0.1.0/manifest.yaml",
+              "sha256": "78d354731174d7a645f82d6530c7659c7aa1ee1ee26c7484b9d34603c20b0142"
+            }
+          ]
+        }
+      ]
+    },
     "github": {
       "versions": [
         {
@@ -142,6 +172,21 @@
             {
               "path": "stripe/0.1.0/manifest.yaml",
               "sha256": "aa358781fd46d9375cd69abab0351b5615f99902b06a9af04fea0f283b4f6860"
+            }
+          ]
+        }
+      ]
+    },
+    "usgs-earthquakes": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-23",
+          "files": [
+            {
+              "path": "usgs-earthquakes/0.1.0/manifest.yaml",
+              "sha256": "3d39abbfa463b62f2bb74b99883ca844100c49c35bffb9023bde80c41dafa499"
             }
           ]
         }

@@ -1,0 +1,186 @@
+api_version: clyote/v1
+kind: manifest
+id: usgs-earthquakes
+version: 0.1.0
+min_clyote: 0.3.1
+description: |
+  Earthquakes from the public event service of the U.S. Geological Survey. No account and no key.
+
+  With no setting the first load reads the last 30 days at magnitude 4.5 and above, a few hundred
+  rows. `start_date` reads from an earlier day, and `min_magnitude` more or fewer events. The time
+  is read in windows of 10 days, one request each. The service refuses a request that matches more
+  than 20,000 events, and the run then stops: raise `min_magnitude`.
+
+  An event is reviewed after it happens, and its magnitude and place may change. An incremental
+  load therefore reads the last 7 days again. Use `write_mode: append_deduped`, which keeps one row
+  for each `id`. A later review than that is not seen until a full load. An event the survey
+  deletes is not reported, and keeps its row; an event whose preferred network changes may come
+  back under another `id`.
+
+  `time` and `updated_at` are UTC. `depth_km` is the depth below the surface. The columns are
+  copied from `properties` and `geometry`, which the record keeps.
+
+  Written from the public documentation:
+  https://earthquake.usgs.gov/fdsnws/event/1/
+
+  The survey asks for credit when its data is used. Its name implies no endorsement.
+questions:
+  - Which regions had the strongest earthquakes this month?
+  - How many earthquakes of magnitude 6 or more were there, by week?
+  - Which strong earthquakes were deeper than 300 km?
+  - Which events were flagged for a tsunami?
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    start_date:
+      description: The UTC time to read from. Without it, 30 days before the first run.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+    min_magnitude:
+      description: Read only events of this magnitude or above.
+      type: number
+      minimum: -1
+      maximum: 10
+      default: 4.5
+base_url: https://earthquake.usgs.gov/fdsnws/event/1/
+auth:
+  type: none
+api_budget:
+  max_requests: 60
+  window_seconds: 60
+  max_concurrency: 1
+streams:
+  - name: earthquakes
+    path: query
+    method: GET
+    params:
+      format: geojson
+      orderby: time-asc
+      minmagnitude: "{{ config.min_magnitude }}"
+    records_path:
+      - features
+    primary_key:
+      - id
+    incremental:
+      cursor_field: time
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: >-
+        {{ config.start_date if config.start_date is defined
+        else format_datetime(now_utc() - duration('P30D'), '%Y-%m-%dT%H:%M:%SZ') }}
+      step: P10D
+      # The records hold milliseconds, so a window ends where the next one starts.
+      granularity: PT0S
+      lookback: P7D
+      start_param: starttime
+      end_param: endtime
+    transformations:
+      add_fields:
+        time:
+          value: "{{ format_datetime(record.properties.time, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') }}"
+          value_type: string
+        updated_at:
+          value: "{{ format_datetime(record.properties.updated, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') }}"
+          value_type: string
+        place:
+          value: "{{ record.properties.place }}"
+          value_type: string
+        magnitude: "{{ record.properties.mag }}"
+        magnitude_type:
+          value: "{{ record.properties.magType }}"
+          value_type: string
+        event_type:
+          value: "{{ record.properties.type }}"
+          value_type: string
+        status:
+          value: "{{ record.properties.status }}"
+          value_type: string
+        alert:
+          value: "{{ record.properties.alert }}"
+          value_type: string
+        tsunami:
+          value: "{{ record.properties.tsunami == 1 }}"
+          value_type: boolean
+        significance: "{{ record.properties.sig }}"
+        longitude: "{{ record.geometry.coordinates[0] }}"
+        latitude: "{{ record.geometry.coordinates[1] }}"
+        depth_km: "{{ record.geometry.coordinates[2] }}"
+        url:
+          value: "{{ record.properties.url }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        time:
+          type: string
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        place:
+          type:
+            - string
+            - "null"
+        magnitude:
+          type:
+            - number
+            - "null"
+        magnitude_type:
+          type:
+            - string
+            - "null"
+        event_type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        alert:
+          type:
+            - string
+            - "null"
+        tsunami:
+          type:
+            - boolean
+            - "null"
+        significance:
+          type:
+            - integer
+            - "null"
+        longitude:
+          type:
+            - number
+            - "null"
+        latitude:
+          type:
+            - number
+            - "null"
+        depth_km:
+          type:
+            - number
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        properties:
+          type:
+            - object
+            - "null"
+        geometry:
+          type:
+            - object
+            - "null"
+      required:
+        - id
+        - time
