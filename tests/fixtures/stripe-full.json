@@ -1,0 +1,595 @@
+{
+  "source": "stripe",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.stripe.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-restricted-key-for-tests"
+  },
+  "streams": {
+    "customers": "full_refresh",
+    "charges": "full_refresh",
+    "invoices": "full_refresh",
+    "subscriptions": "full_refresh",
+    "refunds": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v1/customers",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/customers",
+            "has_more": false,
+            "data": [
+              {
+                "id": "cus_FAKE00000002",
+                "object": "customer",
+                "created": 1767000002,
+                "email": "buyer2@example.com",
+                "name": "Sample Buyer 2",
+                "balance": 0,
+                "delinquent": false,
+                "currency": "usd",
+                "livemode": false,
+                "metadata": {},
+                "address": null
+              },
+              {
+                "id": "cus_FAKE00000001",
+                "object": "customer",
+                "created": 1767000001,
+                "email": "buyer1@example.com",
+                "name": "Sample Buyer 1",
+                "balance": 0,
+                "delinquent": false,
+                "currency": "usd",
+                "livemode": false,
+                "metadata": {},
+                "address": null
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/charges",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/charges",
+            "has_more": true,
+            "data": [
+              {
+                "id": "ch_FAKE00000002",
+                "object": "charge",
+                "created": 1767000020,
+                "amount": 2198,
+                "amount_captured": 2198,
+                "amount_refunded": 0,
+                "currency": "usd",
+                "status": "succeeded",
+                "paid": true,
+                "refunded": false,
+                "disputed": false,
+                "customer": "cus_FAKE00000001",
+                "livemode": false,
+                "metadata": {}
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/charges",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000",
+            "starting_after": "ch_FAKE00000002"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/charges",
+            "has_more": false,
+            "data": [
+              {
+                "id": "ch_FAKE00000001",
+                "object": "charge",
+                "created": 1767000010,
+                "amount": 1099,
+                "amount_captured": 1099,
+                "amount_refunded": 0,
+                "currency": "usd",
+                "status": "succeeded",
+                "paid": true,
+                "refunded": false,
+                "disputed": false,
+                "customer": "cus_FAKE00000001",
+                "livemode": false,
+                "metadata": {}
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/invoices",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/invoices",
+            "has_more": false,
+            "data": [
+              {
+                "id": "in_FAKE00000001",
+                "object": "invoice",
+                "created": 1767000100,
+                "customer": "cus_FAKE00000001",
+                "number": "FAKE-0001",
+                "status": "open",
+                "currency": "usd",
+                "total": 5000,
+                "amount_due": 5000,
+                "amount_paid": 0,
+                "amount_remaining": 5000,
+                "due_date": null,
+                "parent": null,
+                "livemode": false,
+                "status_transitions": {
+                  "paid_at": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/subscriptions",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000",
+            "status": "all"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/subscriptions",
+            "has_more": false,
+            "data": [
+              {
+                "id": "sub_FAKE00000001",
+                "object": "subscription",
+                "created": 1767000200,
+                "customer": "cus_FAKE00000001",
+                "status": "canceled",
+                "canceled_at": 1767100000,
+                "cancel_at_period_end": false,
+                "currency": "usd",
+                "livemode": false,
+                "items": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "si_FAKE00000001"
+                    }
+                  ],
+                  "has_more": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/refunds",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/refunds",
+            "has_more": false,
+            "data": [
+              {
+                "id": "re_FAKE00000001",
+                "object": "refund",
+                "created": 1767000300,
+                "charge": "ch_FAKE00000001",
+                "amount": 500,
+                "currency": "usd",
+                "status": "succeeded",
+                "reason": null,
+                "metadata": {}
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cus_FAKE00000001"
+            },
+            {
+              "id": "cus_FAKE00000002"
+            }
+          ]
+        },
+        "charges": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "ch_FAKE00000001",
+              "amount": 1099,
+              "amount_refunded": 0
+            },
+            {
+              "id": "ch_FAKE00000002",
+              "amount": 2198
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "in_FAKE00000001",
+              "amount_remaining": 5000,
+              "due_date": null
+            }
+          ]
+        },
+        "subscriptions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "sub_FAKE00000001",
+              "status": "canceled"
+            }
+          ]
+        },
+        "refunds": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "re_FAKE00000001",
+              "amount": 500
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/v1/customers",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/customers",
+            "has_more": false,
+            "data": [
+              {
+                "id": "cus_FAKE00000002",
+                "object": "customer",
+                "created": 1767000002,
+                "email": "buyer2@example.com",
+                "name": "Sample Buyer 2",
+                "balance": 0,
+                "delinquent": false,
+                "currency": "usd",
+                "livemode": false,
+                "metadata": {},
+                "address": null
+              },
+              {
+                "id": "cus_FAKE00000001",
+                "object": "customer",
+                "created": 1767000001,
+                "email": "buyer1@example.com",
+                "name": "Sample Buyer 1",
+                "balance": 0,
+                "delinquent": false,
+                "currency": "usd",
+                "livemode": false,
+                "metadata": {},
+                "address": null
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/charges",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/charges",
+            "has_more": true,
+            "data": [
+              {
+                "id": "ch_FAKE00000002",
+                "object": "charge",
+                "created": 1767000020,
+                "amount": 2198,
+                "amount_captured": 2198,
+                "amount_refunded": 0,
+                "currency": "usd",
+                "status": "succeeded",
+                "paid": true,
+                "refunded": false,
+                "disputed": false,
+                "customer": "cus_FAKE00000001",
+                "livemode": false,
+                "metadata": {}
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/charges",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000",
+            "starting_after": "ch_FAKE00000002"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/charges",
+            "has_more": false,
+            "data": [
+              {
+                "id": "ch_FAKE00000001",
+                "object": "charge",
+                "created": 1767000010,
+                "amount": 1099,
+                "amount_captured": 1099,
+                "amount_refunded": 500,
+                "currency": "usd",
+                "status": "succeeded",
+                "paid": true,
+                "refunded": false,
+                "disputed": false,
+                "customer": "cus_FAKE00000001",
+                "livemode": false,
+                "metadata": {}
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/invoices",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/invoices",
+            "has_more": false,
+            "data": [
+              {
+                "id": "in_FAKE00000001",
+                "object": "invoice",
+                "created": 1767000100,
+                "customer": "cus_FAKE00000001",
+                "number": "FAKE-0001",
+                "status": "open",
+                "currency": "usd",
+                "total": 5000,
+                "amount_due": 5000,
+                "amount_paid": 0,
+                "amount_remaining": 5000,
+                "due_date": null,
+                "parent": null,
+                "livemode": false,
+                "status_transitions": {
+                  "paid_at": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/subscriptions",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000",
+            "status": "all"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/subscriptions",
+            "has_more": false,
+            "data": [
+              {
+                "id": "sub_FAKE00000001",
+                "object": "subscription",
+                "created": 1767000200,
+                "customer": "cus_FAKE00000001",
+                "status": "canceled",
+                "canceled_at": 1767100000,
+                "cancel_at_period_end": false,
+                "currency": "usd",
+                "livemode": false,
+                "items": {
+                  "object": "list",
+                  "data": [
+                    {
+                      "id": "si_FAKE00000001"
+                    }
+                  ],
+                  "has_more": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/refunds",
+          "query": {
+            "limit": "100",
+            "created[gte]": "1262304000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-restricted-key-for-tests",
+            "Stripe-Version": "2026-12-16.endive"
+          },
+          "json": {
+            "object": "list",
+            "url": "/v1/refunds",
+            "has_more": false,
+            "data": [
+              {
+                "id": "re_FAKE00000001",
+                "object": "refund",
+                "created": 1767000300,
+                "charge": "ch_FAKE00000001",
+                "amount": 500,
+                "currency": "usd",
+                "status": "succeeded",
+                "reason": null,
+                "metadata": {}
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cus_FAKE00000001"
+            },
+            {
+              "id": "cus_FAKE00000002"
+            }
+          ]
+        },
+        "charges": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "ch_FAKE00000001",
+              "amount": 1099,
+              "amount_refunded": 500
+            },
+            {
+              "id": "ch_FAKE00000002",
+              "amount": 2198
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "in_FAKE00000001",
+              "amount_remaining": 5000,
+              "due_date": null
+            }
+          ]
+        },
+        "subscriptions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "sub_FAKE00000001",
+              "status": "canceled"
+            }
+          ]
+        },
+        "refunds": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "re_FAKE00000001",
+              "amount": 500
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

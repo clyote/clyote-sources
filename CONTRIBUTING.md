@@ -11,6 +11,8 @@ A contribution is a pull request that adds one folder and one entry of `index.js
 
 `clyote create manifest` writes a first draft from a URL or an OpenAPI 3 document. Load the manifest with Clyote before you open the pull request: put it in `manifests/<id>/` of a bundle and run `clyote check`.
 
+A manifest that needs an account can carry synthetic answers in `tests/fixtures/<name>.json`, written by hand with invented data, and `python3 -I tests/run.py --clyote <binary>` runs them. A recorded answer of the live service does not go in: it holds somebody's data.
+
 ## The version rule
 
 - A version is `x.y.z`.
@@ -37,6 +39,7 @@ Add the version to `index.json`:
 
 - `files` lists every file of the version. `sha256sum <file>` prints the digest.
 - `min_clyote` is the first Clyote release whose manifest schema accepts every field the manifest uses. A Clyote older than that does not take the version.
+- A manifest may list up to 10 example `questions`, in plain sentences about what its streams can answer. It then says `min_clyote: 0.3.1` itself too, because earlier versions do not know the key.
 
 ## What does not go in
 

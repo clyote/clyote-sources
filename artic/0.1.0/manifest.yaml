@@ -1,0 +1,185 @@
+api_version: clyote/v1
+kind: manifest
+id: artic
+version: 0.1.0
+min_clyote: 0.3.1
+description: |
+  Artworks of the Art Institute of Chicago, from its public API. No account and no key.
+
+  `artwork_search` reads what the museum's search finds for `query`, best match first. The API
+  shows only the first 1,000 matches of a search; `max_results` asks for fewer. `artworks` reads the
+  whole collection, more than 130,000 artworks in over 1,300 requests: about 25 minutes, because
+  the API allows 60 requests a minute without an account. Give a Pipeline that selects it
+  `limits.deadline_seconds` of 3600. For a one-time copy the museum also publishes a data dump.
+
+  Both streams hold the same columns. `date_start` and `date_end` are years, negative before the
+  common era. `is_public_domain` says whether the artwork itself is free of copyright. An image is at
+  https://www.artic.edu/iiif/2/<image_id>/full/843,/0/default.jpg, under the terms of the museum.
+
+  Both are read in full, so use `overwrite`. An artwork added or removed while a read is paging can
+  move another one between pages, so one row can be missing or come twice until the next load.
+  The `description` of an artwork is left out: its licence asks for attribution, the other fields
+  are dedicated to the public domain.
+
+  Written from the public documentation: https://api.artic.edu/docs/
+
+  The names of the museum belong to it and imply no endorsement.
+questions:
+  - Which places do the artworks that match my search come from?
+  - Which artists have the most artworks in the results?
+  - How many of the artworks are in the public domain, by century?
+  - Which of them can be seen in the galleries today?
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    query:
+      description: What `artwork_search` looks for, in the words you would type in a search box.
+      type: string
+      minLength: 1
+      maxLength: 200
+      default: landscape
+    max_results:
+      description: The most matches `artwork_search` reads, in hundreds.
+      type: integer
+      minimum: 100
+      maximum: 1000
+      multipleOf: 100
+      default: 1000
+base_url: https://api.artic.edu/api/v1/
+auth:
+  type: none
+headers:
+  User-Agent: clyote
+  AIC-User-Agent: clyote
+api_budget:
+  max_requests: 60
+  window_seconds: 60
+  max_concurrency: 1
+check:
+  stream_names:
+    - artwork_search
+schemas:
+  Artwork:
+    type: object
+    additionalProperties: true
+    properties:
+      id:
+        type: integer
+      title:
+        type:
+          - string
+          - "null"
+      artist_id:
+        type:
+          - integer
+          - "null"
+      artist_title:
+        type:
+          - string
+          - "null"
+      date_start:
+        type:
+          - integer
+          - "null"
+      date_end:
+        type:
+          - integer
+          - "null"
+      date_display:
+        type:
+          - string
+          - "null"
+      place_of_origin:
+        type:
+          - string
+          - "null"
+      medium_display:
+        type:
+          - string
+          - "null"
+      dimensions:
+        type:
+          - string
+          - "null"
+      department_title:
+        type:
+          - string
+          - "null"
+      classification_title:
+        type:
+          - string
+          - "null"
+      artwork_type_title:
+        type:
+          - string
+          - "null"
+      is_public_domain:
+        type:
+          - boolean
+          - "null"
+      is_on_view:
+        type:
+          - boolean
+          - "null"
+      image_id:
+        type:
+          - string
+          - "null"
+      main_reference_number:
+        type:
+          - string
+          - "null"
+      credit_line:
+        type:
+          - string
+          - "null"
+      api_link:
+        type:
+          - string
+          - "null"
+      updated_at:
+        type:
+          - string
+          - "null"
+        format: date-time
+    required:
+      - id
+streams:
+  - name: artwork_search
+    path: artworks/search
+    method: GET
+    params:
+      q: "{{ config.query }}"
+      fields: "id,title,artist_id,artist_title,date_start,date_end,date_display,place_of_origin,medium_display,dimensions,department_title,classification_title,artwork_type_title,is_public_domain,is_on_view,image_id,main_reference_number,credit_line,api_link,updated_at"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: limit
+      stop_condition: "{{ response.pagination.current_page * 100 >= config.max_results }}"
+    schema:
+      $ref: "#/schemas/Artwork"
+  - name: artworks
+    path: artworks
+    method: GET
+    params:
+      fields: "id,title,artist_id,artist_title,date_start,date_end,date_display,place_of_origin,medium_display,dimensions,department_title,classification_title,artwork_type_title,is_public_domain,is_on_view,image_id,main_reference_number,credit_line,api_link,updated_at"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: limit
+      stop_condition: "{{ response.pagination.current_page >= response.pagination.total_pages }}"
+    schema:
+      $ref: "#/schemas/Artwork"

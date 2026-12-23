@@ -27,6 +27,51 @@
         }
       ]
     },
+    "artic": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-23",
+          "files": [
+            {
+              "path": "artic/0.1.0/manifest.yaml",
+              "sha256": "fd5c2aa805b5a13c8fce51cf3ac77b8dbb6edfb746a071e4fa2df313d299fe04"
+            }
+          ]
+        }
+      ]
+    },
+    "gbif": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-23",
+          "files": [
+            {
+              "path": "gbif/0.1.0/manifest.yaml",
+              "sha256": "78d354731174d7a645f82d6530c7659c7aa1ee1ee26c7484b9d34603c20b0142"
+            }
+          ]
+        }
+      ]
+    },
+    "github": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "github/0.1.0/manifest.yaml",
+              "sha256": "dec69924ae0adc4a30cf92f7b9a94b5b491438afec31356606ddd2e655bf2313"
+            }
+          ]
+        }
+      ]
+    },
     "gtfs-realtime": {
       "versions": [
         {
@@ -61,6 +106,21 @@
         }
       ]
     },
+    "hubspot": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "hubspot/0.1.0/manifest.yaml",
+              "sha256": "0bebeefbc9c7cead70436a9b598ef0aa86767607b3e4eda56a22ed79276a9eec"
+            }
+          ]
+        }
+      ]
+    },
     "pokeapi": {
       "versions": [
         {
@@ -82,6 +142,51 @@
             {
               "path": "pokeapi/0.1.1/manifest.yaml",
               "sha256": "008b7f48e0c453785e233b27cc8e6787c2e29f9aa29301345d39e9c9c92815d0"
+            }
+          ]
+        }
+      ]
+    },
+    "salesforce": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "salesforce/0.1.0/manifest.yaml",
+              "sha256": "2cc274a7e89d7f67d4df59990157ff431dc94ac20e4a04c1fb1477e3c8fc2145"
+            }
+          ]
+        }
+      ]
+    },
+    "stripe": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-22",
+          "files": [
+            {
+              "path": "stripe/0.1.0/manifest.yaml",
+              "sha256": "aa358781fd46d9375cd69abab0351b5615f99902b06a9af04fea0f283b4f6860"
+            }
+          ]
+        }
+      ]
+    },
+    "usgs-earthquakes": {
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-23",
+          "files": [
+            {
+              "path": "usgs-earthquakes/0.1.0/manifest.yaml",
+              "sha256": "3d39abbfa463b62f2bb74b99883ca844100c49c35bffb9023bde80c41dafa499"
             }
           ]
         }

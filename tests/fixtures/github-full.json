@@ -1,0 +1,519 @@
+{
+  "source": "github",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.github.com/"
+  ],
+  "config": {
+    "owner": "acme-example",
+    "owner_type": "orgs",
+    "repositories": [
+      "tool",
+      "site"
+    ],
+    "auth_mode": "token"
+  },
+  "secrets": {
+    "token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "repositories": "full_refresh",
+    "commits": "full_refresh",
+    "releases": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/orgs/acme-example/repos",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 1,
+              "name": "tool",
+              "full_name": "acme-example/tool",
+              "private": false,
+              "fork": false,
+              "archived": false,
+              "description": null,
+              "language": "Rust",
+              "default_branch": "main",
+              "stargazers_count": 1,
+              "forks_count": 0,
+              "open_issues_count": 1,
+              "size": 10,
+              "created_at": "2026-01-01T10:00:00Z",
+              "updated_at": "2026-02-01T10:00:00Z",
+              "pushed_at": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/organizations/42/repos?per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/organizations/42/repos",
+          "query": {
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 2,
+              "name": "site",
+              "full_name": "acme-example/site",
+              "private": false,
+              "fork": false,
+              "archived": false,
+              "description": null,
+              "language": "Rust",
+              "default_branch": "main",
+              "stargazers_count": 2,
+              "forks_count": 0,
+              "open_issues_count": 1,
+              "size": 10,
+              "created_at": "2026-01-01T10:00:00Z",
+              "updated_at": "2026-02-01T10:00:00Z",
+              "pushed_at": null
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/tool/commits",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "commit": {
+                "message": "Add the parser",
+                "author": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                },
+                "committer": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                }
+              },
+              "author": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "committer": null,
+              "parents": []
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/repos/acme-example/tool/commits?per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/repos/acme-example/tool/commits",
+          "query": {
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "commit": {
+                "message": "123",
+                "author": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                },
+                "committer": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                }
+              },
+              "author": null,
+              "committer": null,
+              "parents": []
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/site/commits",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "message": "Git Repository is empty."
+          },
+          "status": 409
+        },
+        {
+          "path": "/repos/acme-example/tool/releases",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 501,
+              "tag_name": "v0.1.0",
+              "name": "v0.1.0",
+              "draft": false,
+              "prerelease": false,
+              "author": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "created_at": "2026-02-04T10:00:00Z",
+              "published_at": "2026-02-04T11:00:00Z",
+              "updated_at": "2026-02-04T11:00:00Z",
+              "assets": []
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/site/releases",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": []
+        }
+      ],
+      "rows": {
+        "repositories": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "name": "tool"
+            },
+            {
+              "id": 2,
+              "name": "site"
+            }
+          ]
+        },
+        "commits": {
+          "key": [
+            "repository",
+            "sha"
+          ],
+          "rows": [
+            {
+              "repository": "tool",
+              "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "commit_message": "Add the parser",
+              "author_login": "sample-dev",
+              "authored_at": "2026-02-03T08:00:00Z"
+            },
+            {
+              "repository": "tool",
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "commit_message": "123",
+              "author_login": ""
+            }
+          ]
+        },
+        "releases": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 501,
+              "repository": "tool",
+              "tag_name": "v0.1.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/orgs/acme-example/repos",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 1,
+              "name": "tool",
+              "full_name": "acme-example/tool",
+              "private": false,
+              "fork": false,
+              "archived": false,
+              "description": null,
+              "language": "Rust",
+              "default_branch": "main",
+              "stargazers_count": 1,
+              "forks_count": 0,
+              "open_issues_count": 1,
+              "size": 10,
+              "created_at": "2026-01-01T10:00:00Z",
+              "updated_at": "2026-02-01T10:00:00Z",
+              "pushed_at": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/organizations/42/repos?per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/organizations/42/repos",
+          "query": {
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 2,
+              "name": "site",
+              "full_name": "acme-example/site",
+              "private": false,
+              "fork": false,
+              "archived": false,
+              "description": null,
+              "language": "Rust",
+              "default_branch": "main",
+              "stargazers_count": 2,
+              "forks_count": 0,
+              "open_issues_count": 1,
+              "size": 10,
+              "created_at": "2026-01-01T10:00:00Z",
+              "updated_at": "2026-02-01T10:00:00Z",
+              "pushed_at": null
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/tool/commits",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "commit": {
+                "message": "Add the parser",
+                "author": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                },
+                "committer": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                }
+              },
+              "author": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "committer": null,
+              "parents": []
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/repos/acme-example/tool/commits?per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/repos/acme-example/tool/commits",
+          "query": {
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "commit": {
+                "message": "123",
+                "author": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                },
+                "committer": {
+                  "name": "Sample Dev",
+                  "email": "dev@example.com",
+                  "date": "2026-02-03T08:00:00Z"
+                }
+              },
+              "author": null,
+              "committer": null,
+              "parents": []
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/site/commits",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "message": "Git Repository is empty."
+          },
+          "status": 409
+        },
+        {
+          "path": "/repos/acme-example/tool/releases",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 501,
+              "tag_name": "v0.1.0",
+              "name": "v0.1.0",
+              "draft": false,
+              "prerelease": false,
+              "author": {
+                "login": "sample-dev",
+                "id": 1
+              },
+              "created_at": "2026-02-04T10:00:00Z",
+              "published_at": "2026-02-04T11:00:00Z",
+              "updated_at": "2026-02-04T11:00:00Z",
+              "assets": []
+            }
+          ]
+        },
+        {
+          "path": "/repos/acme-example/site/releases",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "X-GitHub-Api-Version": "2026-03-10",
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": []
+        }
+      ],
+      "rows": {
+        "repositories": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "name": "tool"
+            },
+            {
+              "id": 2,
+              "name": "site"
+            }
+          ]
+        },
+        "commits": {
+          "key": [
+            "repository",
+            "sha"
+          ],
+          "rows": [
+            {
+              "repository": "tool",
+              "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "commit_message": "Add the parser",
+              "author_login": "sample-dev",
+              "authored_at": "2026-02-03T08:00:00Z"
+            },
+            {
+              "repository": "tool",
+              "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "commit_message": "123",
+              "author_login": ""
+            }
+          ]
+        },
+        "releases": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 501,
+              "repository": "tool",
+              "tag_name": "v0.1.0"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
