@@ -1,9 +1,0 @@
-# Questions the streams of this manifest can answer.
-questions:
-  - "Which open opportunities have the largest Amount, and which user owns each of them?"
-  - "How much opportunity Amount was won in each month of CloseDate?"
-  - "Which LeadSource brings the leads that are converted most often?"
-  - "Which accounts have the most cases that are not closed?"
-  - "How long does a closed case take from CreatedDate to ClosedDate, by Priority?"
-  - "Which accounts have contacts but no opportunity?"
-  - "Which active users own the most leads that are not converted yet?"

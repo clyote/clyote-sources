@@ -1,8 +1,0 @@
-# Questions the streams of this manifest can answer.
-questions:
-  - "How much deal amount sits in each dealstage of each pipeline?"
-  - "Which owners hold the most deals by amount?"
-  - "How many contacts were created in each month, by lifecyclestage?"
-  - "Which companies have the highest annualrevenue in each industry?"
-  - "Which contacts have no hubspot_owner_id?"
-  - "Which deals have a closedate in the past, and in which dealstage are they?"

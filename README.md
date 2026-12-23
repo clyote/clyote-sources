@@ -25,7 +25,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 
 The synthetic answers are written by hand from the public documentation, with invented data. An empty cell means that no check is noted here. Names of services and products belong to their owners; naming one says only what a manifest reads and implies no endorsement.
 
-`questions.yaml`, beside a manifest, lists questions that its streams can answer.
+`questions` in a manifest lists what its streams can answer, and `clyote show manifest` prints it. A manifest that has the key needs Clyote 0.3.1.
 
 ## Layout
 

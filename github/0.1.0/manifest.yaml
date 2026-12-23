@@ -2,6 +2,7 @@ api_version: clyote/v1
 kind: manifest
 id: github
 version: 0.1.0
+min_clyote: 0.3.1
 description: |
   GitHub: the repositories of one user or organisation, and the issues, pull requests, commits and
   releases of the repositories you name. REST API, version 2026-03-10. Read only.
@@ -785,3 +786,12 @@ streams:
           type:
             - array
             - "null"
+
+questions:
+  - "Which open issues that are not pull requests have gone longest without an update?"
+  - "How long does a merged pull request take from created_at to merged_at, in each repository?"
+  - "Which authors opened the most pull requests?"
+  - "How many commits were authored in each month, by repository?"
+  - "Which repositories have the most stargazers and open issues?"
+  - "When was the latest release of each repository published?"
+  - "Which labels appear on the most open issues?"

@@ -31,16 +31,12 @@
       "versions": [
         {
           "version": "0.1.0",
-          "min_clyote": "0.3.0",
+          "min_clyote": "0.3.1",
           "date": "2026-12-22",
           "files": [
             {
               "path": "github/0.1.0/manifest.yaml",
-              "sha256": "682b9ddc872c7eaa1821f35e428059abf8784f30d2aeda9214a2d55fddc62d59"
-            },
-            {
-              "path": "github/0.1.0/questions.yaml",
-              "sha256": "390904c135c946fa05a6e15ca84f71ac47e0c781a8720fef845f68a16ccd173d"
+              "sha256": "dec69924ae0adc4a30cf92f7b9a94b5b491438afec31356606ddd2e655bf2313"
             }
           ]
         }
@@ -84,16 +80,12 @@
       "versions": [
         {
           "version": "0.1.0",
-          "min_clyote": "0.3.0",
+          "min_clyote": "0.3.1",
           "date": "2026-12-22",
           "files": [
             {
               "path": "hubspot/0.1.0/manifest.yaml",
-              "sha256": "4b97faa3c8d470f09354fde75f7df62fa2fcc8bf0d606b430c4eac23585d08ac"
-            },
-            {
-              "path": "hubspot/0.1.0/questions.yaml",
-              "sha256": "a237aea79756684792974f884e00857f20a78187dfad4a41b647004a200bd9dd"
+              "sha256": "0bebeefbc9c7cead70436a9b598ef0aa86767607b3e4eda56a22ed79276a9eec"
             }
           ]
         }
@@ -129,16 +121,12 @@
       "versions": [
         {
           "version": "0.1.0",
-          "min_clyote": "0.3.0",
+          "min_clyote": "0.3.1",
           "date": "2026-12-22",
           "files": [
             {
               "path": "salesforce/0.1.0/manifest.yaml",
-              "sha256": "79d2a4905618678e2e960218d79e656a0b5284955c9304c7b2f52997f272c3ff"
-            },
-            {
-              "path": "salesforce/0.1.0/questions.yaml",
-              "sha256": "78b1d7f9e1a9c7c884747dcdb8e1667fb2213b1d1e688b76851ad997c6a46573"
+              "sha256": "2cc274a7e89d7f67d4df59990157ff431dc94ac20e4a04c1fb1477e3c8fc2145"
             }
           ]
         }
@@ -148,16 +136,12 @@
       "versions": [
         {
           "version": "0.1.0",
-          "min_clyote": "0.3.0",
+          "min_clyote": "0.3.1",
           "date": "2026-12-22",
           "files": [
             {
               "path": "stripe/0.1.0/manifest.yaml",
-              "sha256": "bb9385ebdd6ebb2b416a8d026fe12ed7574848736fd375c98dbada151700d4b4"
-            },
-            {
-              "path": "stripe/0.1.0/questions.yaml",
-              "sha256": "8cd4581e8ae6ef777ab1d83440713a9eaf64b53dd52789abd7c6a2a3618cebb7"
+              "sha256": "aa358781fd46d9375cd69abab0351b5615f99902b06a9af04fea0f283b4f6860"
             }
           ]
         }

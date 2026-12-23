@@ -2,6 +2,7 @@ api_version: clyote/v1
 kind: manifest
 id: hubspot
 version: 0.1.0
+min_clyote: 0.3.1
 description: |
   HubSpot: contacts, companies, deals and owners, through the CRM list endpoints of API version
   2026-09. Read only.
@@ -372,3 +373,11 @@ streams:
           type:
             - boolean
             - "null"
+
+questions:
+  - "How much deal amount sits in each dealstage of each pipeline?"
+  - "Which owners hold the most deals by amount?"
+  - "How many contacts were created in each month, by lifecyclestage?"
+  - "Which companies have the highest annualrevenue in each industry?"
+  - "Which contacts have no hubspot_owner_id?"
+  - "Which deals have a closedate in the past, and in which dealstage are they?"

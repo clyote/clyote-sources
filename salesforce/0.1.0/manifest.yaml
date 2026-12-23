@@ -2,6 +2,7 @@ api_version: clyote/v1
 kind: manifest
 id: salesforce
 version: 0.1.0
+min_clyote: 0.3.1
 description: |
   Salesforce: accounts, contacts, leads, opportunities, cases and users, read with one fixed SOQL
   query for each stream through the REST API query resource, version 67.0. Read only.
@@ -733,3 +734,12 @@ streams:
             - string
             - "null"
           format: date-time
+
+questions:
+  - "Which open opportunities have the largest Amount, and which user owns each of them?"
+  - "How much opportunity Amount was won in each month of CloseDate?"
+  - "Which LeadSource brings the leads that are converted most often?"
+  - "Which accounts have the most cases that are not closed?"
+  - "How long does a closed case take from CreatedDate to ClosedDate, by Priority?"
+  - "Which accounts have contacts but no opportunity?"
+  - "Which active users own the most leads that are not converted yet?"

@@ -39,6 +39,7 @@ Add the version to `index.json`:
 
 - `files` lists every file of the version. `sha256sum <file>` prints the digest.
 - `min_clyote` is the first Clyote release whose manifest schema accepts every field the manifest uses. A Clyote older than that does not take the version.
+- A manifest may list up to 10 example `questions`, in plain sentences about what its streams can answer. It then says `min_clyote: 0.3.1` itself too, because earlier versions do not know the key.
 
 ## What does not go in
 
