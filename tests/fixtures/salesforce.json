@@ -1,0 +1,691 @@
+{
+  "source": "salesforce",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.my_domain }}.my.salesforce.com/"
+  ],
+  "config": {
+    "my_domain": "example",
+    "client_id": "FAKE-consumer-key"
+  },
+  "secrets": {
+    "client_secret": "FAKE-consumer-secret"
+  },
+  "streams": {
+    "accounts": "incremental",
+    "users": "incremental",
+    "opportunities": "incremental",
+    "contacts": "incremental",
+    "leads": "incremental",
+    "cases": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/services/oauth2/token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-consumer-key",
+            "client_secret": "FAKE-consumer-secret"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-1",
+            "instance_url": "{base}",
+            "token_type": "Bearer",
+            "issued_at": "1766000000000",
+            "signature": "ZmFrZQ=="
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, Name, Type, Industry, BillingCity, BillingState, BillingCountry, Website, Phone, AnnualRevenue, NumberOfEmployees, OwnerId, ParentId, CreatedDate, LastModifiedDate, SystemModstamp FROM Account WHERE SystemModstamp >= 1970-01-01T00:00:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "json": {
+            "totalSize": 3,
+            "done": false,
+            "records": [
+              {
+                "attributes": {
+                  "type": "Account",
+                  "url": "/services/data/v67.0/sobjects/Account/001FAKE00000000001"
+                },
+                "Id": "001FAKE00000000001",
+                "Name": "Example Account 1",
+                "Industry": "Manufacturing",
+                "BillingCountry": "Norway",
+                "AnnualRevenue": 1000.5,
+                "NumberOfEmployees": 10,
+                "OwnerId": "005FAKE00000000001",
+                "ParentId": null,
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-01T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-01T10:00:00.000+0000"
+              },
+              {
+                "attributes": {
+                  "type": "Account",
+                  "url": "/services/data/v67.0/sobjects/Account/001FAKE00000000002"
+                },
+                "Id": "001FAKE00000000002",
+                "Name": "Example Account 2",
+                "Industry": "Manufacturing",
+                "BillingCountry": "Norway",
+                "AnnualRevenue": 2001.0,
+                "NumberOfEmployees": 20,
+                "OwnerId": "005FAKE00000000001",
+                "ParentId": null,
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-02T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-02T10:00:00.000+0000"
+              }
+            ],
+            "nextRecordsUrl": "/services/data/v67.0/query/01gFAKE000000001-2"
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query/01gFAKE000000001-2",
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "status": 401,
+          "json": [
+            {
+              "message": "Session expired or invalid",
+              "errorCode": "INVALID_SESSION_ID"
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/services/oauth2/token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-consumer-key",
+            "client_secret": "FAKE-consumer-secret"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-2",
+            "instance_url": "{base}",
+            "token_type": "Bearer",
+            "issued_at": "1766000000000",
+            "signature": "ZmFrZQ=="
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query/01gFAKE000000001-2",
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-2"
+          },
+          "status": 200,
+          "json": {
+            "totalSize": 3,
+            "done": true,
+            "records": [
+              {
+                "attributes": {
+                  "type": "Account",
+                  "url": "/services/data/v67.0/sobjects/Account/001FAKE00000000003"
+                },
+                "Id": "001FAKE00000000003",
+                "Name": "Example Account 3",
+                "Industry": "Manufacturing",
+                "BillingCountry": "Norway",
+                "AnnualRevenue": 3001.5,
+                "NumberOfEmployees": 30,
+                "OwnerId": "005FAKE00000000001",
+                "ParentId": null,
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-03T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-03T10:00:00.000+0000"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, Username, Name, Email, Title, Department, IsActive, UserType, ProfileId, ManagerId, LastLoginDate, CreatedDate, LastModifiedDate, SystemModstamp FROM User WHERE SystemModstamp >= 1970-01-01T00:00:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-2"
+          },
+          "json": {
+            "totalSize": 2,
+            "done": true,
+            "records": [
+              {
+                "attributes": {
+                  "type": "User"
+                },
+                "Id": "005FAKE00000000001",
+                "Username": "user1@example.com",
+                "Name": "Sample Person 1",
+                "Email": "user1@example.com",
+                "IsActive": true,
+                "LastLoginDate": "2026-03-04T07:00:00.000+0000",
+                "CreatedDate": "2025-01-01T00:00:00.000+0000",
+                "LastModifiedDate": "2026-03-04T08:00:00.000+0000",
+                "SystemModstamp": "2026-03-04T08:00:00.000+0000"
+              },
+              {
+                "attributes": {
+                  "type": "User"
+                },
+                "Id": "005FAKE00000000002",
+                "Username": "user2@example.com",
+                "Name": "Sample Person 2",
+                "Email": "user2@example.com",
+                "IsActive": false,
+                "LastLoginDate": null,
+                "CreatedDate": "2025-01-01T00:00:00.000+0000",
+                "LastModifiedDate": "2026-03-04T09:00:00.000+0000",
+                "SystemModstamp": "2026-03-04T09:00:00.000+0000"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, AccountId, Name, StageName, Amount, Probability, CloseDate, Type, LeadSource, IsClosed, IsWon, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Opportunity WHERE SystemModstamp >= 1970-01-01T00:00:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-2"
+          },
+          "json": {
+            "totalSize": 2,
+            "done": true,
+            "records": [
+              {
+                "attributes": {
+                  "type": "Opportunity"
+                },
+                "Id": "006FAKE00000000001",
+                "AccountId": "001FAKE00000000001",
+                "Name": "Example opportunity 1",
+                "StageName": "Prospecting",
+                "Amount": 12500.0,
+                "Probability": 10,
+                "CloseDate": "2026-06-30",
+                "IsClosed": false,
+                "IsWon": false,
+                "OwnerId": "005FAKE00000000001",
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-05T08:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T08:00:00.000+0000"
+              },
+              {
+                "attributes": {
+                  "type": "Opportunity"
+                },
+                "Id": "006FAKE00000000002",
+                "AccountId": "001FAKE00000000001",
+                "Name": "Example opportunity 2",
+                "StageName": "Prospecting",
+                "Amount": null,
+                "Probability": 10,
+                "CloseDate": "2026-09-30",
+                "IsClosed": false,
+                "IsWon": false,
+                "OwnerId": "005FAKE00000000001",
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-05T09:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T09:00:00.000+0000"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, AccountId, FirstName, LastName, Email, Title, Phone, Department, LeadSource, MailingCity, MailingCountry, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Contact WHERE SystemModstamp >= 1970-01-01T00:00:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-2"
+          },
+          "json": {
+            "totalSize": 1,
+            "done": true,
+            "records": [
+              {
+                "attributes": {},
+                "Id": "003FAKE00000000001",
+                "CreatedDate": "2026-03-05T10:00:00.000+0000",
+                "LastModifiedDate": "2026-03-05T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T10:00:00.000+0000",
+                "AccountId": "001FAKE00000000001",
+                "LastName": "Example",
+                "Email": "contact@example.com"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, FirstName, LastName, Company, Email, Title, Status, LeadSource, Industry, Rating, Country, IsConverted, ConvertedDate, ConvertedAccountId, ConvertedContactId, ConvertedOpportunityId, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Lead WHERE SystemModstamp >= 1970-01-01T00:00:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-2"
+          },
+          "json": {
+            "totalSize": 2,
+            "done": true,
+            "records": [
+              {
+                "attributes": {},
+                "Id": "00QFAKE00000000001",
+                "CreatedDate": "2026-03-05T10:00:00.000+0000",
+                "LastModifiedDate": "2026-03-05T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T10:00:00.000+0000",
+                "Company": "Example Company",
+                "Status": "Open",
+                "IsConverted": true,
+                "ConvertedDate": "2026-02-01"
+              },
+              {
+                "attributes": {},
+                "Id": "00QFAKE00000000002",
+                "CreatedDate": "2026-03-05T10:00:00.000+0000",
+                "LastModifiedDate": "2026-03-05T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T10:00:00.000+0000",
+                "Company": "Example Company",
+                "Status": "Open",
+                "IsConverted": false,
+                "ConvertedDate": null
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, CaseNumber, AccountId, ContactId, Subject, Status, Priority, Origin, Type, Reason, IsClosed, ClosedDate, IsEscalated, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Case WHERE SystemModstamp >= 1970-01-01T00:00:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-2"
+          },
+          "json": {
+            "totalSize": 2,
+            "done": true,
+            "records": [
+              {
+                "attributes": {},
+                "Id": "500FAKE00000000001",
+                "CreatedDate": "2026-03-05T10:00:00.000+0000",
+                "LastModifiedDate": "2026-03-05T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T10:00:00.000+0000",
+                "CaseNumber": "00001000",
+                "IsClosed": true,
+                "ClosedDate": "2026-03-04T10:00:00.000+0000"
+              },
+              {
+                "attributes": {},
+                "Id": "500FAKE00000000002",
+                "CreatedDate": "2026-03-05T10:00:00.000+0000",
+                "LastModifiedDate": "2026-03-05T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T10:00:00.000+0000",
+                "CaseNumber": "00001001",
+                "IsClosed": false,
+                "ClosedDate": null
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "contacts": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "003FAKE00000000001",
+              "Email": "contact@example.com"
+            }
+          ]
+        },
+        "leads": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "00QFAKE00000000001",
+              "ConvertedDate": "2026-02-01",
+              "IsConverted": true
+            },
+            {
+              "Id": "00QFAKE00000000002",
+              "ConvertedDate": null
+            }
+          ]
+        },
+        "cases": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "500FAKE00000000001",
+              "ClosedDate": "2026-03-04T10:00:00Z"
+            },
+            {
+              "Id": "500FAKE00000000002",
+              "ClosedDate": null
+            }
+          ]
+        },
+        "opportunities": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "006FAKE00000000001",
+              "Amount": 12500.0,
+              "CloseDate": "2026-06-30",
+              "IsWon": false
+            },
+            {
+              "Id": "006FAKE00000000002",
+              "Amount": null,
+              "CloseDate": "2026-09-30"
+            }
+          ]
+        },
+        "accounts": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "001FAKE00000000001",
+              "Name": "Example Account 1",
+              "AnnualRevenue": 1000.5,
+              "NumberOfEmployees": 10,
+              "SystemModstamp": "2026-03-01T10:00:00Z",
+              "ParentId": null
+            },
+            {
+              "Id": "001FAKE00000000002",
+              "Name": "Example Account 2"
+            },
+            {
+              "Id": "001FAKE00000000003",
+              "Name": "Example Account 3"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "005FAKE00000000001",
+              "IsActive": true,
+              "LastLoginDate": "2026-03-04T07:00:00Z"
+            },
+            {
+              "Id": "005FAKE00000000002",
+              "IsActive": false,
+              "LastLoginDate": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/services/oauth2/token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-consumer-key",
+            "client_secret": "FAKE-consumer-secret"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-1",
+            "instance_url": "{base}",
+            "token_type": "Bearer",
+            "issued_at": "1766000000000",
+            "signature": "ZmFrZQ=="
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, Name, Type, Industry, BillingCity, BillingState, BillingCountry, Website, Phone, AnnualRevenue, NumberOfEmployees, OwnerId, ParentId, CreatedDate, LastModifiedDate, SystemModstamp FROM Account WHERE SystemModstamp >= 2026-03-03T09:50:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "json": {
+            "totalSize": 3,
+            "done": true,
+            "records": [
+              {
+                "attributes": {
+                  "type": "Account",
+                  "url": "/services/data/v67.0/sobjects/Account/001FAKE00000000003"
+                },
+                "Id": "001FAKE00000000003",
+                "Name": "Example Account 3",
+                "Industry": "Manufacturing",
+                "BillingCountry": "Norway",
+                "AnnualRevenue": 3001.5,
+                "NumberOfEmployees": 30,
+                "OwnerId": "005FAKE00000000001",
+                "ParentId": null,
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-03T10:00:00.000+0000",
+                "SystemModstamp": "2026-03-03T10:00:00.000+0000"
+              },
+              {
+                "attributes": {
+                  "type": "Account",
+                  "url": "/services/data/v67.0/sobjects/Account/001FAKE00000000001"
+                },
+                "Id": "001FAKE00000000001",
+                "Name": "Example Account 1 renamed",
+                "Industry": "Manufacturing",
+                "BillingCountry": "Norway",
+                "AnnualRevenue": 1000.5,
+                "NumberOfEmployees": 10,
+                "OwnerId": "005FAKE00000000001",
+                "ParentId": null,
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-05T11:00:00.000+0000",
+                "SystemModstamp": "2026-03-05T11:00:00.000+0000"
+              },
+              {
+                "attributes": {
+                  "type": "Account",
+                  "url": "/services/data/v67.0/sobjects/Account/001FAKE00000000004"
+                },
+                "Id": "001FAKE00000000004",
+                "Name": "Example Account 4",
+                "Industry": "Manufacturing",
+                "BillingCountry": "Norway",
+                "AnnualRevenue": 4002.0,
+                "NumberOfEmployees": 40,
+                "OwnerId": "005FAKE00000000001",
+                "ParentId": null,
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-06T12:00:00.000+0000",
+                "SystemModstamp": "2026-03-06T12:00:00.000+0000"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, Username, Name, Email, Title, Department, IsActive, UserType, ProfileId, ManagerId, LastLoginDate, CreatedDate, LastModifiedDate, SystemModstamp FROM User WHERE SystemModstamp >= 2026-03-04T08:50:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "json": {
+            "totalSize": 1,
+            "done": true,
+            "records": [
+              {
+                "attributes": {
+                  "type": "User"
+                },
+                "Id": "005FAKE00000000002",
+                "Username": "user2@example.com",
+                "Name": "Sample Person 2",
+                "Email": "user2@example.com",
+                "IsActive": false,
+                "LastLoginDate": null,
+                "CreatedDate": "2025-01-01T00:00:00.000+0000",
+                "LastModifiedDate": "2026-03-04T09:00:00.000+0000",
+                "SystemModstamp": "2026-03-04T09:00:00.000+0000"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, AccountId, Name, StageName, Amount, Probability, CloseDate, Type, LeadSource, IsClosed, IsWon, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Opportunity WHERE SystemModstamp >= 2026-03-05T08:50:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "json": {
+            "totalSize": 1,
+            "done": true,
+            "records": [
+              {
+                "attributes": {
+                  "type": "Opportunity"
+                },
+                "Id": "006FAKE00000000002",
+                "AccountId": "001FAKE00000000001",
+                "Name": "Example opportunity 2",
+                "StageName": "Prospecting",
+                "Amount": 800.0,
+                "Probability": 10,
+                "CloseDate": "2026-09-30",
+                "IsClosed": false,
+                "IsWon": false,
+                "OwnerId": "005FAKE00000000001",
+                "CreatedDate": "2025-01-02T03:04:05.000+0000",
+                "LastModifiedDate": "2026-03-07T09:00:00.000+0000",
+                "SystemModstamp": "2026-03-07T09:00:00.000+0000"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, AccountId, FirstName, LastName, Email, Title, Phone, Department, LeadSource, MailingCity, MailingCountry, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Contact WHERE SystemModstamp >= 2026-03-05T09:50:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "json": {
+            "totalSize": 0,
+            "done": true,
+            "records": []
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, FirstName, LastName, Company, Email, Title, Status, LeadSource, Industry, Rating, Country, IsConverted, ConvertedDate, ConvertedAccountId, ConvertedContactId, ConvertedOpportunityId, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Lead WHERE SystemModstamp >= 2026-03-05T09:50:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "json": {
+            "totalSize": 0,
+            "done": true,
+            "records": []
+          }
+        },
+        {
+          "path": "/services/data/v67.0/query",
+          "query": {
+            "q": "SELECT Id, CaseNumber, AccountId, ContactId, Subject, Status, Priority, Origin, Type, Reason, IsClosed, ClosedDate, IsEscalated, OwnerId, CreatedDate, LastModifiedDate, SystemModstamp FROM Case WHERE SystemModstamp >= 2026-03-05T09:50:00Z ORDER BY SystemModstamp"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-1"
+          },
+          "json": {
+            "totalSize": 0,
+            "done": true,
+            "records": []
+          }
+        }
+      ],
+      "rows": {
+        "opportunities": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "006FAKE00000000001",
+              "Amount": 12500.0
+            },
+            {
+              "Id": "006FAKE00000000002",
+              "Amount": 800.0
+            }
+          ]
+        },
+        "accounts": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "001FAKE00000000001",
+              "Name": "Example Account 1 renamed",
+              "SystemModstamp": "2026-03-05T11:00:00Z"
+            },
+            {
+              "Id": "001FAKE00000000002",
+              "Name": "Example Account 2"
+            },
+            {
+              "Id": "001FAKE00000000003",
+              "Name": "Example Account 3"
+            },
+            {
+              "Id": "001FAKE00000000004",
+              "Name": "Example Account 4"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "005FAKE00000000001"
+            },
+            {
+              "Id": "005FAKE00000000002"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
