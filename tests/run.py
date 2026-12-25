@@ -11,13 +11,15 @@ do rows that differ from the expected ones. No account and no credential is used
 sent outside this machine.
 
 An expected request with a body names it as `form` or `body_json`, and the whole body is compared.
-The fields listed in `ignore` must be sent, with any value. A secret of a fixture is a text or an
+The fields listed in `ignore`, and the query parameters listed in `ignore_query`, must be sent, with
+any value. A secret of a fixture is a text or an
 object, written as JSON; `{fake_rsa_key}` in it is replaced by a throwaway key that `openssl`
 makes for the run. A run with `fails` must end with an error that contains that text.
 
 A manifest that reads up to the present makes requests with the date of the day, so a fixture
-writes dates from it: `{today}`, `{today-7}`, and `{today-7:ymd}` for one without the dashes, all
-in UTC.
+writes dates from it: `{today}`, `{today-7}`, `{today-7:ymd}` for one without the dashes, and
+`{today-7:unix}` for the second the day begins, all in UTC. `"{today-7:unix_number}"`, with its
+quotes, becomes that second as a number.
 
 A fixture whose manifest says a `min_clyote` above the version of the binary is not run, and the
 output says so.
@@ -49,9 +51,13 @@ def with_dates(text, today=None):
 
     def date(mark):
         day = today + datetime.timedelta(days=int(mark[1] or 0))
+        if (mark[2] or "").startswith(":unix"):
+            midnight = datetime.datetime.combine(day, datetime.time(), datetime.timezone.utc)
+            return str(int(midnight.timestamp()))
         return day.strftime("%Y%m%d" if mark[2] else "%Y-%m-%d")
 
-    return re.sub(r"\{today([+-]\d+)?(:ymd)?\}", date, text)
+    text = re.sub(r'"\{today([+-]\d+)?(:unix_number)\}"', date, text)
+    return re.sub(r"\{today([+-]\d+)?(:ymd|:unix)?\}", date, text)
 
 
 class Stand:
@@ -100,8 +106,7 @@ def differences(expected, method, target, headers, body):
     query = dict(pairs)
     if len(pairs) != len(query):
         found.append("a query parameter is sent twice")
-    if query != expected.get("query", {}):
-        found.append(f"query {json.dumps(query)}, expected {json.dumps(expected.get('query', {}))}")
+    found += body_differences("query", query, expected.get("query", {}), expected.get("ignore_query", []))
     for name, value in expected.get("headers", {}).items():
         if headers.get(name) != value:
             found.append(f"header {name} is {headers.get(name)!r}, expected {value!r}")
@@ -337,7 +342,7 @@ def run_fixture(binary, path, keep):
             environment[f"FIXTURE_{name.upper()}"] = value
         forbidden = forbidden_texts(fixture, secrets, temporary)
         write_bundle(bundle, fixture, stand.base)
-        validated = clyote(binary, bundle, environment, "validate", PIPELINE)
+        validated = clyote(binary, bundle, environment, "validate", "pipeline", PIPELINE)
         if validated.returncode != 0:
             return [f"validate: exit {validated.returncode}: {validated.stderr.strip()}"]
         for number, run in enumerate(fixture["runs"], 1):

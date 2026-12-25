@@ -4,7 +4,9 @@
   "hosts": [
     "https://api.stripe.com/"
   ],
-  "config": {},
+  "config": {
+    "created_from": "{today-400}T00:00:00Z"
+  },
   "secrets": {
     "api_key": "FAKE-restricted-key-for-tests"
   },
@@ -23,7 +25,7 @@
           "path": "/v1/customers",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000"
+            "created[gte]": "{today-400:unix}"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -38,13 +40,16 @@
           "status": 429,
           "response_headers": {
             "Stripe-Rate-Limited-Reason": "endpoint-rate"
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/customers",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000"
+            "created[gte]": "{today-400:unix}"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -58,7 +63,7 @@
               {
                 "id": "cus_FAKE00000002",
                 "object": "customer",
-                "created": 1767000002,
+                "created": "{today-19:unix_number}",
                 "email": "buyer2@example.com",
                 "name": "Sample Buyer 2",
                 "balance": 0,
@@ -69,13 +74,16 @@
                 "address": null
               }
             ]
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/customers",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000",
+            "created[gte]": "{today-400:unix}",
             "starting_after": "cus_FAKE00000002"
           },
           "headers": {
@@ -90,7 +98,7 @@
               {
                 "id": "cus_FAKE00000001",
                 "object": "customer",
-                "created": 1767000001,
+                "created": "{today-20:unix_number}",
                 "email": "buyer1@example.com",
                 "name": "Sample Buyer 1",
                 "balance": 0,
@@ -101,13 +109,16 @@
                 "address": null
               }
             ]
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/charges",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000"
+            "created[gte]": "{today-400:unix}"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -121,7 +132,7 @@
               {
                 "id": "ch_FAKE00000001",
                 "object": "charge",
-                "created": 1767000010,
+                "created": "{today-18:unix_number}",
                 "amount": 1099,
                 "amount_captured": 1099,
                 "amount_refunded": 0,
@@ -135,13 +146,16 @@
                 "metadata": {}
               }
             ]
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/invoices",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000"
+            "created[gte]": "{today-400:unix}"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -152,13 +166,16 @@
             "url": "/v1/invoices",
             "has_more": false,
             "data": []
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/subscriptions",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000",
+            "created[gte]": "{today-400:unix}",
             "status": "all"
           },
           "headers": {
@@ -170,13 +187,16 @@
             "url": "/v1/subscriptions",
             "has_more": false,
             "data": []
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/refunds",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000"
+            "created[gte]": "{today-400:unix}"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -187,7 +207,10 @@
             "url": "/v1/refunds",
             "has_more": false,
             "data": []
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         }
       ],
       "rows": {
@@ -221,8 +244,7 @@
         {
           "path": "/v1/customers",
           "query": {
-            "limit": "100",
-            "created[gte]": "1766999402"
+            "limit": "100"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -236,7 +258,7 @@
               {
                 "id": "cus_FAKE00000003",
                 "object": "customer",
-                "created": 1767000500,
+                "created": "{today-17:unix_number}",
                 "email": "buyer3@example.com",
                 "name": "Sample Buyer 3",
                 "balance": 0,
@@ -249,7 +271,7 @@
               {
                 "id": "cus_FAKE00000002",
                 "object": "customer",
-                "created": 1767000002,
+                "created": "{today-19:unix_number}",
                 "email": "buyer2@example.com",
                 "name": "Sample Buyer 2",
                 "balance": 0,
@@ -260,13 +282,16 @@
                 "address": null
               }
             ]
-          }
+          },
+          "ignore_query": [
+            "created[gte]",
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/charges",
           "query": {
-            "limit": "100",
-            "created[gte]": "1766999410"
+            "limit": "100"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -280,7 +305,7 @@
               {
                 "id": "ch_FAKE00000001",
                 "object": "charge",
-                "created": 1767000010,
+                "created": "{today-18:unix_number}",
                 "amount": 1099,
                 "amount_captured": 1099,
                 "amount_refunded": 0,
@@ -294,13 +319,16 @@
                 "metadata": {}
               }
             ]
-          }
+          },
+          "ignore_query": [
+            "created[gte]",
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/invoices",
           "query": {
-            "limit": "100",
-            "created[gte]": "1262304000"
+            "limit": "100"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -311,13 +339,16 @@
             "url": "/v1/invoices",
             "has_more": false,
             "data": []
-          }
+          },
+          "ignore_query": [
+            "created[gte]",
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/subscriptions",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000",
             "status": "all"
           },
           "headers": {
@@ -329,13 +360,16 @@
             "url": "/v1/subscriptions",
             "has_more": false,
             "data": []
-          }
+          },
+          "ignore_query": [
+            "created[gte]",
+            "created[lte]"
+          ]
         },
         {
           "path": "/v1/refunds",
           "query": {
-            "limit": "100",
-            "created[gte]": "1262304000"
+            "limit": "100"
           },
           "headers": {
             "Authorization": "Bearer FAKE-restricted-key-for-tests",
@@ -346,7 +380,11 @@
             "url": "/v1/refunds",
             "has_more": false,
             "data": []
-          }
+          },
+          "ignore_query": [
+            "created[gte]",
+            "created[lte]"
+          ]
         }
       ],
       "rows": {
