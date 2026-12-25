@@ -1,0 +1,496 @@
+{
+  "source": "shopify",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.shop }}.myshopify.com/"
+  ],
+  "config": {
+    "shop": "example-shop",
+    "auth_mode": "access_token"
+  },
+  "secrets": {
+    "access_token": "FAKE-access-token-for-tests"
+  },
+  "streams": {
+    "orders": "full_refresh",
+    "customers": "full_refresh",
+    "products": "full_refresh",
+    "product_variants": "full_refresh",
+    "inventory_items": "full_refresh",
+    "locations": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "orders": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Order/1",
+                    "name": "#1001",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-05T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/100",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  customers(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id firstName lastName createdAt updatedAt state verifiedEmail taxExempt tags locale\n      numberOfOrders\n      amountSpent { amount currencyCode }\n      defaultEmailAddress { emailAddress }\n      defaultPhoneNumber { phoneNumber }\n      defaultAddress { city provinceCode countryCodeV2 zip }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "customers": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Customer/1",
+                    "firstName": "Sample",
+                    "lastName": "Person",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T09:00:00Z",
+                    "state": "ENABLED",
+                    "verifiedEmail": true,
+                    "taxExempt": false,
+                    "tags": [],
+                    "locale": "en",
+                    "numberOfOrders": "2",
+                    "amountSpent": {
+                      "amount": "25.0",
+                      "currencyCode": "NOK"
+                    },
+                    "defaultEmailAddress": {
+                      "emailAddress": "person@example.com"
+                    },
+                    "defaultPhoneNumber": null,
+                    "defaultAddress": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  products(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id title handle status vendor productType createdAt updatedAt publishedAt tags\n      totalInventory tracksInventory\n      priceRangeV2 {\n        minVariantPrice { amount currencyCode }\n        maxVariantPrice { amount currencyCode }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "products": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Product/1",
+                    "title": "Sample item",
+                    "handle": "sample-item",
+                    "status": "ACTIVE",
+                    "vendor": "Example",
+                    "productType": "",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T09:00:00Z",
+                    "publishedAt": null,
+                    "tags": [],
+                    "totalInventory": 3,
+                    "tracksInventory": true,
+                    "priceRangeV2": {
+                      "minVariantPrice": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      },
+                      "maxVariantPrice": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  productVariants(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id title displayName sku price compareAtPrice position createdAt updatedAt\n      inventoryQuantity inventoryPolicy taxable availableForSale\n      product { id }\n      inventoryItem { id }\n      selectedOptions { name value }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "productVariants": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/ProductVariant/1",
+                    "title": "Default",
+                    "displayName": "Sample item",
+                    "sku": "SKU-0",
+                    "price": "10.0",
+                    "compareAtPrice": null,
+                    "position": 1,
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T09:00:00Z",
+                    "inventoryQuantity": 3,
+                    "inventoryPolicy": "DENY",
+                    "taxable": true,
+                    "availableForSale": true,
+                    "product": {
+                      "id": "gid://shopify/Product/1"
+                    },
+                    "inventoryItem": {
+                      "id": "gid://shopify/InventoryItem/1"
+                    },
+                    "selectedOptions": [
+                      {
+                        "name": "Title",
+                        "value": "Default Title"
+                      }
+                    ]
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  inventoryItems(first: $first, after: $after, query: $query) {\n    nodes {\n      id sku tracked requiresShipping createdAt updatedAt\n      countryCodeOfOrigin provinceCodeOfOrigin harmonizedSystemCode\n      unitCost { amount currencyCode }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "inventoryItems": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/InventoryItem/1",
+                    "sku": "SKU-0",
+                    "tracked": true,
+                    "requiresShipping": true,
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T09:00:00Z",
+                    "countryCodeOfOrigin": null,
+                    "provinceCodeOfOrigin": null,
+                    "harmonizedSystemCode": null,
+                    "unitCost": {
+                      "amount": "4.0",
+                      "currencyCode": "NOK"
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String) {\n  locations(first: $first, after: $after, includeInactive: true) {\n    nodes {\n      id name isActive createdAt updatedAt deactivatedAt\n      fulfillsOnlineOrders shipsInventory isFulfillmentService\n      address { address1 city provinceCode countryCode zip }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100
+            }
+          },
+          "json": {
+            "data": {
+              "locations": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Location/1",
+                    "name": "Sample warehouse",
+                    "isActive": true,
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T09:00:00Z",
+                    "deactivatedAt": null,
+                    "fulfillsOnlineOrders": true,
+                    "shipsInventory": true,
+                    "isFulfillmentService": false,
+                    "address": {
+                      "address1": "Sample street 1",
+                      "city": "Oslo",
+                      "provinceCode": null,
+                      "countryCode": "NO",
+                      "zip": "0001"
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": true,
+                  "endCursor": "FAKE-locations-2"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String) {\n  locations(first: $first, after: $after, includeInactive: true) {\n    nodes {\n      id name isActive createdAt updatedAt deactivatedAt\n      fulfillsOnlineOrders shipsInventory isFulfillmentService\n      address { address1 city provinceCode countryCode zip }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "after": "FAKE-locations-2"
+            }
+          },
+          "json": {
+            "data": {
+              "locations": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Location/2",
+                    "name": "Sample warehouse",
+                    "isActive": false,
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T09:00:00Z",
+                    "deactivatedAt": null,
+                    "fulfillsOnlineOrders": true,
+                    "shipsInventory": true,
+                    "isFulfillmentService": false,
+                    "address": {
+                      "address1": "Sample street 1",
+                      "city": "Oslo",
+                      "provinceCode": null,
+                      "countryCode": "NO",
+                      "zip": "0001"
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/Order/1"
+            }
+          ]
+        },
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/Customer/1",
+              "numberOfOrders": "2",
+              "firstName": "Sample"
+            }
+          ]
+        },
+        "products": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/Product/1"
+            }
+          ]
+        },
+        "product_variants": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/ProductVariant/1",
+              "price": "10.0",
+              "inventoryQuantity": 3
+            }
+          ]
+        },
+        "inventory_items": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/InventoryItem/1"
+            }
+          ]
+        },
+        "locations": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/Location/1",
+              "isActive": true
+            },
+            {
+              "id": "gid://shopify/Location/2",
+              "isActive": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
