@@ -1,0 +1,46 @@
+{
+  "source": "notion",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.notion.com/"
+  ],
+  "config": {
+    "start_date": "2026-01-01T00:00:00Z",
+    "end_date": "2026-03-01T00:00:00Z"
+  },
+  "secrets": {
+    "token": "FAKE-notion-token-for-tests"
+  },
+  "streams": {
+    "pages": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v1/search",
+          "headers": {
+            "Authorization": "Bearer FAKE-notion-token-for-tests",
+            "Notion-Version": "2026-03-11"
+          },
+          "body_json": {
+            "filter": {
+              "property": "object",
+              "value": "page"
+            },
+            "page_size": 100
+          },
+          "json": {
+            "object": "list",
+            "results": [],
+            "has_more": false,
+            "next_cursor": null
+          }
+        }
+      ],
+      "fails": "http=200"
+    }
+  ]
+}

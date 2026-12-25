@@ -152,6 +152,22 @@
         }
       ]
     },
+    "notion": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.4.2",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "notion/0.1.0/manifest.yaml",
+              "sha256": "47c7adf05b3d2f18c5c4ef22d25d06758ddd87f205d92a37b0774f774335ff4a"
+            }
+          ]
+        }
+      ]
+    },
     "pokeapi": {
       "versions": [
         {
