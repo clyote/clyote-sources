@@ -74,6 +74,22 @@
         }
       ]
     },
+    "google-ads": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.4.4",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "google-ads/0.1.0/manifest.yaml",
+              "sha256": "fb13b897e9ce7abe3bf8abc164a34db0aebb8756189089a01b55c425f837dc66"
+            }
+          ]
+        }
+      ]
+    },
     "google-analytics": {
       "stability": "experimental",
       "versions": [
