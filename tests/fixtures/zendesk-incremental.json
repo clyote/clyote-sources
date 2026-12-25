@@ -1,0 +1,481 @@
+{
+  "source": "zendesk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.subdomain }}.zendesk.com/"
+  ],
+  "config": {
+    "subdomain": "example",
+    "client_id": "FAKE-client-id"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests"
+  },
+  "streams": {
+    "tickets": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/tokens",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests",
+            "scope": "tickets:read users:read organizations:read satisfaction_ratings:read"
+          },
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "bearer",
+            "expires_in": 1800
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "start_time": "0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "tickets": [
+              {
+                "id": 1,
+                "generated_timestamp": 1767300000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              },
+              {
+                "id": 2,
+                "generated_timestamp": 1767400000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              }
+            ],
+            "after_cursor": "FAKE-cursor-1",
+            "end_of_stream": false
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "cursor": "FAKE-cursor-1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "error": "TooManyRequests"
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "cursor": "FAKE-cursor-1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "tickets": [
+              {
+                "id": 3,
+                "generated_timestamp": 1767500000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "deleted",
+                "subject": "SCRUBBED",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              }
+            ],
+            "after_cursor": "FAKE-cursor-2",
+            "end_of_stream": true
+          }
+        }
+      ],
+      "rows": {
+        "tickets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "generated_timestamp": 1767300000,
+              "status": "open",
+              "subject": "Sample question"
+            },
+            {
+              "id": 2,
+              "generated_timestamp": 1767400000,
+              "status": "open",
+              "subject": "Sample question"
+            },
+            {
+              "id": 3,
+              "generated_timestamp": 1767500000,
+              "status": "deleted",
+              "subject": "SCRUBBED"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/tokens",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests",
+            "scope": "tickets:read users:read organizations:read satisfaction_ratings:read"
+          },
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "bearer",
+            "expires_in": 1800
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "start_time": "1767500000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "tickets": [
+              {
+                "id": 3,
+                "generated_timestamp": 1767500000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "deleted",
+                "subject": "SCRUBBED",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              },
+              {
+                "id": 1,
+                "generated_timestamp": 1767600000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "solved",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              },
+              {
+                "id": 4,
+                "generated_timestamp": 1767700000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              }
+            ],
+            "after_cursor": "FAKE-cursor-3",
+            "end_of_stream": true
+          }
+        }
+      ],
+      "rows": {
+        "tickets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "generated_timestamp": 1767600000,
+              "status": "solved",
+              "subject": "Sample question"
+            },
+            {
+              "id": 2,
+              "generated_timestamp": 1767400000,
+              "status": "open",
+              "subject": "Sample question"
+            },
+            {
+              "id": 3,
+              "generated_timestamp": 1767500000,
+              "status": "deleted",
+              "subject": "SCRUBBED"
+            },
+            {
+              "id": 4,
+              "generated_timestamp": 1767700000,
+              "status": "open",
+              "subject": "Sample question"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fails": "http=400",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/tokens",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests",
+            "scope": "tickets:read users:read organizations:read satisfaction_ratings:read"
+          },
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "bearer",
+            "expires_in": 1800
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "start_time": "1767700000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "tickets": [
+              {
+                "id": 5,
+                "generated_timestamp": 1767900000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              }
+            ],
+            "after_cursor": "FAKE-cursor-5",
+            "end_of_stream": false
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "cursor": "FAKE-cursor-5"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "error": "InvalidCursor",
+            "description": "A sample error."
+          },
+          "status": 400
+        }
+      ]
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/tokens",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests",
+            "scope": "tickets:read users:read organizations:read satisfaction_ratings:read"
+          },
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "bearer",
+            "expires_in": 1800
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "start_time": "1767700000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "tickets": [
+              {
+                "id": 4,
+                "generated_timestamp": 1767700000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              },
+              {
+                "id": 6,
+                "generated_timestamp": 1767800000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              },
+              {
+                "id": 5,
+                "generated_timestamp": 1767900000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              }
+            ],
+            "after_cursor": "FAKE-cursor-6",
+            "end_of_stream": true
+          }
+        }
+      ],
+      "rows": {
+        "tickets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "generated_timestamp": 1767600000,
+              "status": "solved",
+              "subject": "Sample question"
+            },
+            {
+              "id": 2,
+              "generated_timestamp": 1767400000,
+              "status": "open",
+              "subject": "Sample question"
+            },
+            {
+              "id": 3,
+              "generated_timestamp": 1767500000,
+              "status": "deleted",
+              "subject": "SCRUBBED"
+            },
+            {
+              "id": 4,
+              "generated_timestamp": 1767700000,
+              "status": "open",
+              "subject": "Sample question"
+            },
+            {
+              "id": 5,
+              "generated_timestamp": 1767900000,
+              "status": "open",
+              "subject": "Sample question"
+            },
+            {
+              "id": 6,
+              "generated_timestamp": 1767800000,
+              "status": "open",
+              "subject": "Sample question"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

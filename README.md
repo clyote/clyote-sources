@@ -28,6 +28,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `slack` | Slack: channels, users and the messages of the channels the bot was added to. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `stripe` | Stripe: customers, charges, invoices, subscriptions and refunds. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
 | `usgs-earthquakes` | Earthquakes from the U.S. Geological Survey, incremental, with no account and no setting. | 0.1.0 | The live service: 30 days, 490 events, loaded twice into one row each. |
+| `zendesk` | Zendesk Support: tickets, users, organizations, ticket metrics and satisfaction ratings. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 
 The synthetic answers are written by hand from the public documentation, with invented data. An empty cell means that no check is noted here. Names of services and products belong to their owners; naming one says only what a manifest reads and implies no endorsement.
 
