@@ -1,0 +1,42 @@
+{
+  "source": "jira",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}/"
+  ],
+  "config": {
+    "site": "example.atlassian.net",
+    "email": "reader@example.com"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "issues": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=200/config_error",
+      "exchanges": [
+        {
+          "path": "/rest/api/3/search/jql",
+          "query": {
+            "jql": "updated >= \"1970/01/01 00:00\" ORDER BY updated ASC",
+            "fields": "*all,-comment,-worklog",
+            "maxResults": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {},
+          "status": 200,
+          "response_headers": {
+            "X-Seraph-LoginReason": "AUTHENTICATED_FAILED"
+          }
+        }
+      ]
+    }
+  ]
+}

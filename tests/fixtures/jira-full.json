@@ -1,0 +1,359 @@
+{
+  "source": "jira",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}/"
+  ],
+  "config": {
+    "site": "example.atlassian.net",
+    "email": "reader@example.com"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "issues": "full_refresh",
+    "projects": "full_refresh",
+    "users": "full_refresh",
+    "fields": "full_refresh",
+    "statuses": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/rest/api/3/search/jql",
+          "query": {
+            "jql": "updated >= \"1970/01/01 00:00\" ORDER BY updated ASC",
+            "fields": "*all,-comment,-worklog",
+            "maxResults": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "issues": [
+              {
+                "expand": "",
+                "id": "10001",
+                "self": "https://example.atlassian.net/rest/api/3/issue/10001",
+                "key": "DEMO-1",
+                "fields": {
+                  "summary": "Sample issue 1",
+                  "updated": "2026-03-01T10:00:00.000+0100",
+                  "created": "2026-02-01T09:00:00.000+0100",
+                  "status": {
+                    "name": "To Do"
+                  },
+                  "customfield_10001": null
+                }
+              }
+            ],
+            "isLast": true
+          }
+        },
+        {
+          "path": "/rest/api/3/project/search",
+          "query": {
+            "maxResults": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "startAt": 0,
+            "maxResults": 100,
+            "total": 2,
+            "isLast": false,
+            "values": [
+              {
+                "expand": "description",
+                "id": "20001",
+                "key": "P1",
+                "name": "Sample project 1",
+                "projectTypeKey": "software",
+                "style": "classic",
+                "simplified": false,
+                "isPrivate": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/rest/api/3/project/search",
+          "query": {
+            "maxResults": "100",
+            "startAt": "1"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "startAt": 1,
+            "maxResults": 100,
+            "total": 2,
+            "isLast": true,
+            "values": [
+              {
+                "expand": "description",
+                "id": "20002",
+                "key": "P2",
+                "name": "Sample project 2",
+                "projectTypeKey": "software",
+                "style": "classic",
+                "simplified": false,
+                "isPrivate": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/rest/api/3/users/search",
+          "query": {
+            "maxResults": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "accountId": "FAKE-account-001",
+              "accountType": "atlassian",
+              "active": true,
+              "displayName": "Sample Person 1"
+            },
+            {
+              "accountId": "FAKE-account-002",
+              "accountType": "atlassian",
+              "active": true,
+              "displayName": "Sample Person 2"
+            },
+            {
+              "accountId": "FAKE-account-003",
+              "accountType": "atlassian",
+              "active": true,
+              "displayName": "Sample Person 3"
+            }
+          ]
+        },
+        {
+          "path": "/rest/api/3/users/search",
+          "query": {
+            "maxResults": "100",
+            "startAt": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "accountId": "FAKE-account-101",
+              "accountType": "atlassian",
+              "active": true,
+              "displayName": "Sample Person 101"
+            }
+          ]
+        },
+        {
+          "path": "/rest/api/3/users/search",
+          "query": {
+            "maxResults": "100",
+            "startAt": "200"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "accountId": "FAKE-account-201",
+              "accountType": "atlassian",
+              "active": true,
+              "displayName": "Sample Person 201"
+            },
+            {
+              "accountId": "FAKE-account-202",
+              "accountType": "atlassian",
+              "active": true,
+              "displayName": "Sample Person 202"
+            }
+          ]
+        },
+        {
+          "path": "/rest/api/3/users/search",
+          "query": {
+            "maxResults": "100",
+            "startAt": "300"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": []
+        },
+        {
+          "path": "/rest/api/3/field",
+          "query": {},
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "summary",
+              "key": "summary",
+              "name": "Summary",
+              "custom": false,
+              "navigable": true,
+              "orderable": true,
+              "searchable": true,
+              "clauseNames": [
+                "summary"
+              ],
+              "schema": {
+                "type": "string",
+                "system": "summary"
+              }
+            },
+            {
+              "id": "customfield_10001",
+              "key": "customfield_10001",
+              "name": "Sample team",
+              "custom": true,
+              "navigable": true,
+              "orderable": true,
+              "searchable": true,
+              "clauseNames": [
+                "cf[10001]",
+                "Sample team"
+              ],
+              "schema": {
+                "type": "string",
+                "customId": 10001
+              }
+            }
+          ]
+        },
+        {
+          "path": "/rest/api/3/status",
+          "query": {},
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "1",
+              "name": "To Do",
+              "description": "",
+              "statusCategory": {
+                "id": 2,
+                "key": "new"
+              }
+            },
+            {
+              "id": "3",
+              "name": "Done",
+              "description": "",
+              "statusCategory": {
+                "id": 3,
+                "key": "done"
+              }
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "10001",
+              "key": "DEMO-1",
+              "updated": "2026-03-01T09:00:00Z",
+              "fields": "{\"created\":\"2026-02-01T09:00:00.000+0100\",\"customfield_10001\":null,\"status\":{\"name\":\"To Do\"},\"summary\":\"Sample issue 1\",\"updated\":\"2026-03-01T10:00:00.000+0100\"}"
+            }
+          ]
+        },
+        "projects": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "20001",
+              "key": "P1"
+            },
+            {
+              "id": "20002",
+              "key": "P2"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "accountId"
+          ],
+          "rows": [
+            {
+              "accountId": "FAKE-account-001"
+            },
+            {
+              "accountId": "FAKE-account-002"
+            },
+            {
+              "accountId": "FAKE-account-003"
+            },
+            {
+              "accountId": "FAKE-account-101"
+            },
+            {
+              "accountId": "FAKE-account-201"
+            },
+            {
+              "accountId": "FAKE-account-202"
+            }
+          ]
+        },
+        "fields": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "summary",
+              "custom": false
+            },
+            {
+              "id": "customfield_10001",
+              "custom": true
+            }
+          ]
+        },
+        "statuses": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "1",
+              "name": "To Do"
+            },
+            {
+              "id": "3",
+              "name": "Done"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

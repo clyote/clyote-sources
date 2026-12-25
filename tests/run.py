@@ -9,6 +9,11 @@ temporary bundle with its host replaced by a loopback stand-in, and nothing else
 request that differs from the expected one, one too many or one too few fails the fixture, and so
 do rows that differ from the expected ones. No account and no credential is used, and nothing is
 sent outside this machine.
+
+An expected request with a body names it as `form` or `body_json`, and the whole body is compared.
+The fields listed in `ignore` must be sent, with any value. A secret of a fixture is a text or an
+object, written as JSON; `{fake_rsa_key}` in it is replaced by a throwaway key that `openssl`
+makes for the run. A run with `fails` must end with an error that contains that text.
 """
 
 import argparse
@@ -26,6 +31,7 @@ from urllib.parse import parse_qsl, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 PIPELINE = "trial"
+FAKE_KEY = "{fake_rsa_key}"
 
 
 class Stand:
@@ -41,6 +47,25 @@ class Stand:
 
 def form(text):
     return dict(parse_qsl(text, keep_blank_values=True))
+
+
+def canonical(value):
+    """One text for a JSON value, so that 1, 1.0 and true stay different."""
+    return json.dumps(value, sort_keys=True)
+
+
+def body_differences(label, sent, wanted, ignored):
+    """The body sent against the expected one. An ignored field must be sent, with any value."""
+    found = []
+    if isinstance(sent, dict) and isinstance(wanted, dict):
+        sent, wanted = dict(sent), dict(wanted)
+        for name in ignored:
+            if sent.pop(name, None) in (None, ""):
+                found.append(f"{label} field {name} is not sent")
+            wanted.pop(name, None)
+    if canonical(sent) != canonical(wanted):
+        found.append(f"{label} {json.dumps(sent)}, expected {json.dumps(wanted)}")
+    return found
 
 
 def differences(expected, method, target, headers, body):
@@ -63,8 +88,18 @@ def differences(expected, method, target, headers, body):
     for name in expected.get("absent_headers", []):
         if headers.get(name) is not None:
             found.append(f"header {name} must not be sent")
-    if "form" in expected and form(body) != expected["form"]:
-        found.append(f"form {json.dumps(form(body))}, expected {json.dumps(expected['form'])}")
+    ignored = expected.get("ignore", [])
+    if "form" in expected:
+        found += body_differences("form", form(body), expected["form"], ignored)
+    elif "body_json" in expected:
+        try:
+            sent = json.loads(body)
+        except ValueError:
+            found.append("the body is not JSON")
+        else:
+            found += body_differences("body", sent, expected["body_json"], ignored)
+    elif body:
+        found.append("a body is sent and the fixture expects none")
     return found
 
 
@@ -154,6 +189,59 @@ def write_bundle(bundle, fixture, base):
     (folder / "pipeline.yaml").write_text(yaml_document(pipeline), encoding="utf-8")
 
 
+def fake_rsa_key(folder):
+    """A key that signs nothing anyone trusts, made for this run and removed with its folder."""
+    path = folder / "FAKE-throwaway-key.pem"
+    if not path.exists():
+        subprocess.run(
+            ["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048",
+             "-out", str(path)],
+            check=True, capture_output=True,
+        )
+    return path.read_text(encoding="ascii")
+
+
+def secret_text(value, folder):
+    """The environment value of one secret of a fixture."""
+    if isinstance(value, dict):
+        return json.dumps({name: secret_text(item, folder) for name, item in value.items()})
+    if value == FAKE_KEY:
+        return fake_rsa_key(folder)
+    return value
+
+
+def forbidden_texts(fixture, secrets, folder):
+    """What the output of a run must not show."""
+    found = set(secrets.values())
+    key = folder / "FAKE-throwaway-key.pem"
+    if key.exists():
+        lines = key.read_text(encoding="ascii").splitlines()
+        found.update(line for line in lines if line and not line.startswith("-----"))
+    for run in fixture["runs"]:
+        for exchange in run["exchanges"]:
+            authorization = exchange.get("headers", {}).get("Authorization")
+            if authorization:
+                found.add(authorization.split()[-1])
+    return found
+
+
+def outcome_problems(run, result, forbidden):
+    """Whether a run ended as the fixture says, and kept the secrets out of its output."""
+    found = []
+    output = result.stdout + result.stderr
+    wanted = run.get("fails")
+    if wanted is None:
+        if result.returncode != 0:
+            found.append(f"run exit {result.returncode}: {result.stderr.strip()[-2000:]}")
+    elif result.returncode == 0:
+        found.append(f"the run succeeded, expected it to fail with {wanted!r}")
+    elif wanted not in output:
+        found.append(f"the error does not say {wanted!r}: {output.strip()[-2000:]}")
+    if any(value in output for value in forbidden):
+        found.append("a secret is in the output of the run")
+    return found
+
+
 def key_of(row, keys):
     return tuple(str(row.get(key)) for key in keys)
 
@@ -197,10 +285,15 @@ def run_fixture(binary, path, keep):
     home = temporary / "home"
     home.mkdir()
     environment = {"PATH": os.environ.get("PATH", ""), "HOME": str(home)}
-    for name, value in fixture.get("secrets", {}).items():
-        environment[f"FIXTURE_{name.upper()}"] = value
     problems = []
     try:
+        secrets = {
+            name: secret_text(value, temporary)
+            for name, value in fixture.get("secrets", {}).items()
+        }
+        for name, value in secrets.items():
+            environment[f"FIXTURE_{name.upper()}"] = value
+        forbidden = forbidden_texts(fixture, secrets, temporary)
         write_bundle(bundle, fixture, stand.base)
         validated = clyote(binary, bundle, environment, "validate", PIPELINE)
         if validated.returncode != 0:
@@ -213,19 +306,17 @@ def run_fixture(binary, path, keep):
             found = list(stand.problems)
             if stand.pending:
                 found.append(f"{len(stand.pending)} expected request(s) not made, the first {stand.pending[0]['path']}")
-            if result.returncode != 0:
-                found.append(f"run exit {result.returncode}: {result.stderr.strip()[-2000:]}")
-            else:
+            outcome = outcome_problems(run, result, forbidden)
+            found += outcome
+            if not outcome:
                 for stream, expected in run.get("rows", {}).items():
                     found += check_rows(binary, bundle, environment, stream, expected)
-                for value in fixture.get("secrets", {}).values():
-                    if value in result.stdout or value in result.stderr:
-                        found.append("a secret is in the output of the run")
             problems += [f"run {number}: {line}" for line in found]
             if found:
                 break
             total = sum(len(expected["rows"]) for expected in run.get("rows", {}).values())
-            print(f"  run {number}: {stand.sent} request(s) as expected, {total} row(s) as expected")
+            end = "failed as expected, " if "fails" in run else ""
+            print(f"  run {number}: {stand.sent} request(s) as expected, {end}{total} row(s) as expected")
     finally:
         server.shutdown()
         server.server_close()
