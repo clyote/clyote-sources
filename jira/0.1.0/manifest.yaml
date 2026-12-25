@@ -13,9 +13,14 @@ description: |
   what it may see in Jira; `users` also needs the global permission "Browse users and groups",
   so leave that stream out without it.
 
-  `issues` can be read incrementally, on `updated`: load it with `append_deduped`. Jira reads the
-  time of the filter in the time zone of the account and to the minute, so each run reads the
-  last day again. `updated` is written as a UTC time. `fields` holds everything else of an issue
+  `issues` can be read incrementally, on `updated`. `clyote create pipeline` writes it as
+  `full_refresh`: under `- name: issues` in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  Jira reads the time of the filter in the time zone of the account and to the minute, so each
+  run reads the last day again. `updated` is written as a UTC time. `fields` holds everything else of an issue
   as JSON, custom fields by their id: the `fields` stream names them. Comments and worklogs are
   left out, because Jira pages them on their own. `start_date` bounds a full refresh too, and is
   read in the time zone of the account.
@@ -221,14 +226,17 @@ streams:
   - name: users
     path: rest/api/3/users/search
     method: GET
+    params:
+      maxResults: "100"
     records_path: []
     primary_key:
       - accountId
+    # A page can be shorter than asked before the last one, so only an empty page ends the read.
     pagination:
-      type: offset
-      page_size: 100
-      offset_param: startAt
-      limit_param: maxResults
+      type: cursor
+      expression: "{{ (last_page_token_value or 0) + 100 }}"
+      param: startAt
+      stop_condition: "{{ last_page_size == 0 }}"
     schema:
       type: object
       additionalProperties: true
