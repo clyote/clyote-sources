@@ -1,0 +1,39 @@
+{
+  "source": "hubspot",
+  "version": "0.1.1",
+  "hosts": [
+    "https://api.hubapi.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "access_token": "FAKE-wrong-key-for-tests"
+  },
+  "streams": {
+    "contacts": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/crm/objects/2026-09/contacts",
+          "query": {
+            "limit": "100",
+            "archived": "false",
+            "properties": "email,firstname,lastname,company,jobtitle,lifecyclestage,hubspot_owner_id"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-key-for-tests"
+          },
+          "status": 401,
+          "json": {
+            "status": "error",
+            "message": "Authentication credentials not found.",
+            "category": "INVALID_AUTHENTICATION"
+          }
+        }
+      ]
+    }
+  ]
+}

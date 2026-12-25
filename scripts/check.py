@@ -206,6 +206,8 @@ def tree_problems(root):
         if not full(ID, source_id) or source_id in ROOT_NAMES:
             problems.append(f"index.json: `{source_id}` is not an id")
             continue
+        if source.get("stability", "stable") not in ("experimental", "stable"):
+            problems.append(f"index.json: {source_id}: stability is not experimental or stable")
         versions = []
         for entry in source["versions"]:
             problems += entry_problems(root, source_id, entry, listed)

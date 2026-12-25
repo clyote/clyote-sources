@@ -58,6 +58,7 @@
       ]
     },
     "github": {
+      "stability": "experimental",
       "versions": [
         {
           "version": "0.1.0",
@@ -107,6 +108,7 @@
       ]
     },
     "hubspot": {
+      "stability": "experimental",
       "versions": [
         {
           "version": "0.1.0",
@@ -116,6 +118,17 @@
             {
               "path": "hubspot/0.1.0/manifest.yaml",
               "sha256": "0bebeefbc9c7cead70436a9b598ef0aa86767607b3e4eda56a22ed79276a9eec"
+            }
+          ]
+        },
+        {
+          "version": "0.1.1",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "hubspot/0.1.1/manifest.yaml",
+              "sha256": "2e67f5993ebd633eb8924005bcf6b56a7baf145cb196081c836727dd80a9aa99"
             }
           ]
         }
@@ -148,6 +161,7 @@
       ]
     },
     "salesforce": {
+      "stability": "experimental",
       "versions": [
         {
           "version": "0.1.0",
@@ -159,10 +173,22 @@
               "sha256": "2cc274a7e89d7f67d4df59990157ff431dc94ac20e4a04c1fb1477e3c8fc2145"
             }
           ]
+        },
+        {
+          "version": "0.1.1",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "salesforce/0.1.1/manifest.yaml",
+              "sha256": "cb2cd4ad444307637c6850743a443171f1499afc1e1a92438a3c9f323339b265"
+            }
+          ]
         }
       ]
     },
     "stripe": {
+      "stability": "experimental",
       "versions": [
         {
           "version": "0.1.0",
@@ -172,6 +198,17 @@
             {
               "path": "stripe/0.1.0/manifest.yaml",
               "sha256": "aa358781fd46d9375cd69abab0351b5615f99902b06a9af04fea0f283b4f6860"
+            }
+          ]
+        },
+        {
+          "version": "0.1.1",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "stripe/0.1.1/manifest.yaml",
+              "sha256": "6b6f950ed6d0bbf534cd2cd1f6913650d0caca6bc4ac45e08451c851ab8c3ee9"
             }
           ]
         }

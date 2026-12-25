@@ -60,6 +60,17 @@ class Checks(unittest.TestCase):
     def test_a_good_tree_passes(self):
         self.assertEqual(check.tree_problems(self.root), [])
 
+    def test_stability_is_a_known_word_and_may_change(self):
+        self.commit()
+        path = self.root / "index.json"
+        index = json.loads(path.read_text(encoding="utf-8"))
+        for word, faults in (("experimental", 0), ("stable", 0), ("experimentl", 1)):
+            index["sources"]["items"]["stability"] = word
+            path.write_text(json.dumps(index), encoding="utf-8")
+            with self.subTest(word=word):
+                self.assertEqual(len(check.tree_problems(self.root)), faults)
+                self.assertEqual(check.base_problems(self.root, "HEAD"), [])
+
     def test_changed_bytes_fail_the_sha256(self):
         self.manifest.write_text(MANIFEST + "# more\n", encoding="utf-8")
         self.assert_problem("sha256", check.tree_problems(self.root))
