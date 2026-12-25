@@ -20,7 +20,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `gbif` | GBIF: sightings and specimens of a species or group by year, without the names of people, with no account. | 0.1.0 | Synthetic answers, and the live service: one species in one country for two years, 257 records. |
 | `github` | GitHub: repositories of a user or organisation, and the issues, pull requests, commits and releases of named repositories. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of the live service (no token): every stream for `octocat/git-consortium` and `octocat/boysenberry-repo-1`, which had no release, and `releases` for `dtolnay/itoa`. Signing in was not run against it. |
 | `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0, 0.1.1 | |
-| `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
+| `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0, 0.1.1, 0.1.2 | Synthetic answers only; not run against the live service. |
 | `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
 | `meta-ads` | Meta Ads: campaigns, ad sets, ads, ad creatives and daily insights by ad of one ad account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `notion` | Notion: the rows of data sources, the pages and data sources a connection can see, and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
