@@ -32,10 +32,6 @@ ROOT_NAMES = {
     "CONTRIBUTING.md", "LICENSE", "NOTICE", "README.md", "SECURITY.md", "index.json", "scripts", "tests",
 }
 
-# Published before block YAML was the rule. A published version never changes, so these stay as
-# they are. Nothing is added to this list.
-FLOW_STYLE_VERSIONS = {"api/0.1.0", "gtfs-realtime/0.1.0", "pokeapi/0.1.0"}
-
 BLOCK_SCALAR = re.compile(r"[|>][0-9+-]*\s*(#.*)?")
 PROPERTY = re.compile(r"[&!]\S*\s+")
 
@@ -119,9 +115,7 @@ def manifest_problems(name, data, source_id, version):
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         return [f"{name}: not UTF-8"]
-    problems = []
-    if f"{source_id}/{version}" not in FLOW_STYLE_VERSIONS:
-        problems = [f"{name}:{line}: a flow collection; write block YAML" for line in flow_lines(text)]
+    problems = [f"{name}:{line}: a flow collection; write block YAML" for line in flow_lines(text)]
     expected = {"api_version": "clyote/v1", "kind": "manifest", "id": source_id, "version": version}
     for key, value in expected.items():
         found = re.findall(rf"^{key}:[ \t]+[\"']?([^\"'#\s]+)[\"']?[ \t]*(?:#.*)?$", text, re.M)

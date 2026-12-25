@@ -30,7 +30,7 @@ def write(root, manifest=MANIFEST):
     path.write_text(manifest, encoding="utf-8")
     entry = {
         "version": "0.1.0",
-        "min_clyote": "0.3.0",
+        "min_clyote": "0.1.0",
         "date": "2026-12-22",
         "files": [
             {
