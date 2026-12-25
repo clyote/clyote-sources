@@ -1,0 +1,650 @@
+{
+  "source": "slack",
+  "version": "0.1.0",
+  "hosts": [
+    "https://slack.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "bot_token": "FAKE-bot-token-for-tests"
+  },
+  "streams": {
+    "messages": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00001",
+                "name": "orders",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-parents-2"
+            }
+          }
+        },
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200",
+            "cursor": "FAKE-parents-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00002",
+                "name": "support",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": false,
+            "error": "ratelimited"
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "Second order",
+                "ts": "1767000002.999999"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-history-2"
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "0",
+            "cursor": "FAKE-history-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "First order",
+                "ts": "1767000001.000247"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00002",
+            "limit": "200",
+            "oldest": "0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "A question",
+                "ts": "1767000005.000100"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        }
+      ],
+      "rows": {
+        "messages": {
+          "key": [
+            "channel_id",
+            "ts"
+          ],
+          "rows": [
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000001.000247",
+              "sent_at": 1767000001,
+              "text": "First order"
+            },
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000002.999999",
+              "sent_at": 1767000002,
+              "text": "Second order"
+            },
+            {
+              "channel_id": "C0FAKE00002",
+              "ts": "1767000005.000100",
+              "sent_at": 1767000005,
+              "text": "A question"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00001",
+                "name": "orders",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-parents-2"
+            }
+          }
+        },
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200",
+            "cursor": "FAKE-parents-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00002",
+                "name": "support",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "1767000002"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "Third order",
+                "ts": "1767000100.000001"
+              },
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "Second order",
+                "ts": "1767000002.999999"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00002",
+            "limit": "200",
+            "oldest": "1767000005"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "A question",
+                "ts": "1767000005.000100"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        }
+      ],
+      "rows": {
+        "messages": {
+          "key": [
+            "channel_id",
+            "ts"
+          ],
+          "rows": [
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000001.000247",
+              "sent_at": 1767000001,
+              "text": "First order"
+            },
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000002.999999",
+              "sent_at": 1767000002,
+              "text": "Second order"
+            },
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000100.000001",
+              "sent_at": 1767000100,
+              "text": "Third order"
+            },
+            {
+              "channel_id": "C0FAKE00002",
+              "ts": "1767000005.000100",
+              "sent_at": 1767000005,
+              "text": "A question"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fails": "http=200/system_error",
+      "exchanges": [
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00001",
+                "name": "orders",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-parents-2"
+            }
+          }
+        },
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200",
+            "cursor": "FAKE-parents-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00002",
+                "name": "support",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "1767000100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "Fifth order",
+                "ts": "1767000300.000003"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-history-3"
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "1767000100",
+            "cursor": "FAKE-history-3"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": false,
+            "error": "internal_error"
+          }
+        }
+      ]
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00001",
+                "name": "orders",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-parents-2"
+            }
+          }
+        },
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200",
+            "cursor": "FAKE-parents-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00002",
+                "name": "support",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "1767000100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "Fifth order",
+                "ts": "1767000300.000003"
+              },
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "Fourth order",
+                "ts": "1767000200.000002"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00002",
+            "limit": "200",
+            "oldest": "1767000005"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "A question",
+                "ts": "1767000005.000100"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        }
+      ],
+      "rows": {
+        "messages": {
+          "key": [
+            "channel_id",
+            "ts"
+          ],
+          "rows": [
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000001.000247",
+              "sent_at": 1767000001,
+              "text": "First order"
+            },
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000002.999999",
+              "sent_at": 1767000002,
+              "text": "Second order"
+            },
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000100.000001",
+              "sent_at": 1767000100,
+              "text": "Third order"
+            },
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000200.000002",
+              "sent_at": 1767000200,
+              "text": "Fourth order"
+            },
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000300.000003",
+              "sent_at": 1767000300,
+              "text": "Fifth order"
+            },
+            {
+              "channel_id": "C0FAKE00002",
+              "ts": "1767000005.000100",
+              "sent_at": 1767000005,
+              "text": "A question"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

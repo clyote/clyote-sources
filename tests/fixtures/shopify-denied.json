@@ -1,0 +1,82 @@
+{
+  "source": "shopify",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.shop }}.myshopify.com/"
+  ],
+  "config": {
+    "shop": "example-shop",
+    "auth_mode": "access_token"
+  },
+  "secrets": {
+    "access_token": "FAKE-access-token-for-tests"
+  },
+  "streams": {
+    "customers": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=200/config_error",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  customers(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id firstName lastName createdAt updatedAt state verifiedEmail taxExempt tags locale\n      numberOfOrders\n      amountSpent { amount currencyCode }\n      defaultEmailAddress { emailAddress }\n      defaultPhoneNumber { phoneNumber }\n      defaultAddress { city provinceCode countryCodeV2 zip }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "customers": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Customer/1",
+                    "firstName": null,
+                    "lastName": "Person",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T09:00:00Z",
+                    "state": "ENABLED",
+                    "verifiedEmail": true,
+                    "taxExempt": false,
+                    "tags": [],
+                    "locale": "en",
+                    "numberOfOrders": "2",
+                    "amountSpent": {
+                      "amount": "25.0",
+                      "currencyCode": "NOK"
+                    },
+                    "defaultEmailAddress": {
+                      "emailAddress": "person@example.com"
+                    },
+                    "defaultPhoneNumber": null,
+                    "defaultAddress": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            },
+            "errors": [
+              {
+                "message": "Access denied for firstName field.",
+                "extensions": {
+                  "code": "ACCESS_DENIED"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

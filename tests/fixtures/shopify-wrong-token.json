@@ -1,0 +1,44 @@
+{
+  "source": "shopify",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.shop }}.myshopify.com/"
+  ],
+  "config": {
+    "shop": "example-shop",
+    "auth_mode": "access_token"
+  },
+  "secrets": {
+    "access_token": "FAKE-access-token-for-tests"
+  },
+  "streams": {
+    "products": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  products(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id title handle status vendor productType createdAt updatedAt publishedAt tags\n      totalInventory tracksInventory\n      priceRangeV2 {\n        minVariantPrice { amount currencyCode }\n        maxVariantPrice { amount currencyCode }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "errors": "[API] Invalid API key or access token (unrecognized login or wrong password)"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

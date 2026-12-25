@@ -1,0 +1,1472 @@
+{
+  "source": "shopify",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.shop }}.myshopify.com/"
+  ],
+  "config": {
+    "shop": "example-shop",
+    "client_id": "FAKE-client-id"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests"
+  },
+  "streams": {
+    "orders": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/admin/oauth/access_token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests"
+          },
+          "absent_headers": [
+            "X-Shopify-Access-Token"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "scope": "read_orders",
+            "expires_in": 86399
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "errors": "Too many requests"
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "orders": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Order/1",
+                    "name": "#1001",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-05T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/100",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "gid://shopify/Order/2",
+                    "name": "#1002",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-02T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/200",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/201",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-1",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/202",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-2",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/203",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-3",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/204",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-4",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/205",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-5",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/206",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-6",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/207",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-7",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/208",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-8",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/209",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-9",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/210",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-10",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/211",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-11",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/212",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-12",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/213",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-13",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/214",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-14",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/215",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-15",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/216",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-16",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/217",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-17",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/218",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-18",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        },
+                        {
+                          "id": "gid://shopify/LineItem/219",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-19",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": true
+                      }
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": true,
+                  "endCursor": "FAKE-page-2"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'",
+              "after": "FAKE-page-2"
+            }
+          },
+          "json": {
+            "errors": [
+              {
+                "message": "Throttled",
+                "extensions": {
+                  "code": "THROTTLED"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='1970-01-01T00:00:00Z'",
+              "after": "FAKE-page-2"
+            }
+          },
+          "json": {
+            "data": {
+              "orders": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Order/3",
+                    "name": "#1003",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-03T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/300",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1001",
+              "updatedAt": "2026-01-05T10:00:00Z",
+              "line_items_truncated": false
+            },
+            {
+              "id": "gid://shopify/Order/2",
+              "name": "#1002",
+              "updatedAt": "2026-01-02T10:00:00Z",
+              "line_items_truncated": true
+            },
+            {
+              "id": "gid://shopify/Order/3",
+              "name": "#1003",
+              "updatedAt": "2026-01-03T10:00:00Z",
+              "line_items_truncated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/admin/oauth/access_token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests"
+          },
+          "absent_headers": [
+            "X-Shopify-Access-Token"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "scope": "read_orders",
+            "expires_in": 86399
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='2026-01-05T09:50:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "orders": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Order/1",
+                    "name": "#1001",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-06T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/100",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "gid://shopify/Order/4",
+                    "name": "#1004",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-07T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/400",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1001",
+              "updatedAt": "2026-01-06T10:00:00Z",
+              "line_items_truncated": false
+            },
+            {
+              "id": "gid://shopify/Order/2",
+              "name": "#1002",
+              "updatedAt": "2026-01-02T10:00:00Z",
+              "line_items_truncated": true
+            },
+            {
+              "id": "gid://shopify/Order/3",
+              "name": "#1003",
+              "updatedAt": "2026-01-03T10:00:00Z",
+              "line_items_truncated": false
+            },
+            {
+              "id": "gid://shopify/Order/4",
+              "name": "#1004",
+              "updatedAt": "2026-01-07T10:00:00Z",
+              "line_items_truncated": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fails": "system_error",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/admin/oauth/access_token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests"
+          },
+          "absent_headers": [
+            "X-Shopify-Access-Token"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "scope": "read_orders",
+            "expires_in": 86399
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='2026-01-07T09:50:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "orders": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Order/5",
+                    "name": "#1005",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-09T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/500",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": true,
+                  "endCursor": "FAKE-page-2b"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='2026-01-07T09:50:00Z'",
+              "after": "FAKE-page-2b"
+            }
+          },
+          "json": {
+            "errors": [
+              {
+                "message": "Internal error",
+                "extensions": {
+                  "code": "INTERNAL_SERVER_ERROR"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/admin/oauth/access_token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests"
+          },
+          "absent_headers": [
+            "X-Shopify-Access-Token"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "scope": "read_orders",
+            "expires_in": 86399
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/admin/api/2026-10/graphql.json",
+          "headers": {
+            "X-Shopify-Access-Token": "FAKE-issued-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $query: String) {\n  orders(first: $first, after: $after, query: $query, sortKey: ID) {\n    nodes {\n      id name createdAt updatedAt processedAt cancelledAt cancelReason closedAt\n      currencyCode displayFinancialStatus displayFulfillmentStatus test sourceName tags\n      customer { id }\n      subtotalPriceSet { shopMoney { amount currencyCode } }\n      totalPriceSet { shopMoney { amount currencyCode } }\n      totalTaxSet { shopMoney { amount currencyCode } }\n      totalDiscountsSet { shopMoney { amount currencyCode } }\n      totalShippingPriceSet { shopMoney { amount currencyCode } }\n      totalRefundedSet { shopMoney { amount currencyCode } }\n      lineItems(first: 20) {\n        nodes {\n          id title variantTitle sku quantity currentQuantity\n          variant { id }\n          product { id }\n          originalUnitPriceSet { shopMoney { amount currencyCode } }\n        }\n        pageInfo { hasNextPage }\n      }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 8,
+              "query": "updated_at:>='2026-01-07T09:50:00Z'"
+            }
+          },
+          "json": {
+            "data": {
+              "orders": {
+                "nodes": [
+                  {
+                    "id": "gid://shopify/Order/5",
+                    "name": "#1005",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-09T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/500",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "gid://shopify/Order/6",
+                    "name": "#1006",
+                    "createdAt": "2026-01-01T09:00:00Z",
+                    "updatedAt": "2026-01-08T10:00:00Z",
+                    "processedAt": "2026-01-01T09:00:00Z",
+                    "cancelledAt": null,
+                    "cancelReason": null,
+                    "closedAt": null,
+                    "currencyCode": "NOK",
+                    "displayFinancialStatus": "PAID",
+                    "displayFulfillmentStatus": "UNFULFILLED",
+                    "test": false,
+                    "sourceName": "web",
+                    "tags": [
+                      "sample"
+                    ],
+                    "customer": {
+                      "id": "gid://shopify/Customer/1"
+                    },
+                    "subtotalPriceSet": {
+                      "shopMoney": {
+                        "amount": "10.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalPriceSet": {
+                      "shopMoney": {
+                        "amount": "12.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalTaxSet": {
+                      "shopMoney": {
+                        "amount": "2.5",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalDiscountsSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalShippingPriceSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "totalRefundedSet": {
+                      "shopMoney": {
+                        "amount": "0.0",
+                        "currencyCode": "NOK"
+                      }
+                    },
+                    "lineItems": {
+                      "nodes": [
+                        {
+                          "id": "gid://shopify/LineItem/600",
+                          "title": "Sample item",
+                          "variantTitle": null,
+                          "sku": "SKU-0",
+                          "quantity": 1,
+                          "currentQuantity": 1,
+                          "variant": {
+                            "id": "gid://shopify/ProductVariant/1"
+                          },
+                          "product": {
+                            "id": "gid://shopify/Product/1"
+                          },
+                          "originalUnitPriceSet": {
+                            "shopMoney": {
+                              "amount": "10.0",
+                              "currencyCode": "NOK"
+                            }
+                          }
+                        }
+                      ],
+                      "pageInfo": {
+                        "hasNextPage": false
+                      }
+                    }
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "FAKE-last"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "gid://shopify/Order/1",
+              "name": "#1001",
+              "updatedAt": "2026-01-06T10:00:00Z",
+              "line_items_truncated": false
+            },
+            {
+              "id": "gid://shopify/Order/2",
+              "name": "#1002",
+              "updatedAt": "2026-01-02T10:00:00Z",
+              "line_items_truncated": true
+            },
+            {
+              "id": "gid://shopify/Order/3",
+              "name": "#1003",
+              "updatedAt": "2026-01-03T10:00:00Z",
+              "line_items_truncated": false
+            },
+            {
+              "id": "gid://shopify/Order/4",
+              "name": "#1004",
+              "updatedAt": "2026-01-07T10:00:00Z",
+              "line_items_truncated": false
+            },
+            {
+              "id": "gid://shopify/Order/5",
+              "name": "#1005",
+              "updatedAt": "2026-01-09T10:00:00Z",
+              "line_items_truncated": false
+            },
+            {
+              "id": "gid://shopify/Order/6",
+              "name": "#1006",
+              "updatedAt": "2026-01-08T10:00:00Z",
+              "line_items_truncated": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
