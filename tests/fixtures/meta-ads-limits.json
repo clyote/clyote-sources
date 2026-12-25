@@ -1,0 +1,307 @@
+{
+  "source": "meta-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://graph.facebook.com/"
+  ],
+  "config": {
+    "account_id": "1234567890",
+    "start_date": "2026-01-01"
+  },
+  "secrets": {
+    "access_token": "FAKE-meta-token-for-tests"
+  },
+  "streams": {
+    "campaigns": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#4) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 4,
+              "fbtrace_id": "FAKE-trace"
+            }
+          },
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#17) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 17,
+              "fbtrace_id": "FAKE-trace"
+            }
+          },
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#613) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 613,
+              "fbtrace_id": "FAKE-trace"
+            }
+          },
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#80000) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 80000,
+              "fbtrace_id": "FAKE-trace"
+            }
+          },
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#80003) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 80003,
+              "fbtrace_id": "FAKE-trace"
+            }
+          },
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "101",
+                "account_id": "1234567890",
+                "name": "Campaign 101",
+                "objective": "OUTCOME_SALES",
+                "status": "ACTIVE",
+                "effective_status": "ACTIVE",
+                "daily_budget": "5000",
+                "created_time": "2026-01-05T10:00:00+0000"
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101",
+              "daily_budget": 5000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#80004) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 80004,
+              "fbtrace_id": "FAKE-trace"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#80014) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 80014,
+              "fbtrace_id": "FAKE-trace"
+            }
+          },
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "(#341) There have been too many calls. Wait a bit and try again.",
+              "type": "OAuthException",
+              "code": 341,
+              "fbtrace_id": "FAKE-trace"
+            }
+          },
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "101",
+                "account_id": "1234567890",
+                "name": "Campaign 101",
+                "objective": "OUTCOME_SALES",
+                "status": "ACTIVE",
+                "effective_status": "ACTIVE",
+                "daily_budget": "5000",
+                "created_time": "2026-01-05T10:00:00+0000"
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101",
+              "daily_budget": 5000
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

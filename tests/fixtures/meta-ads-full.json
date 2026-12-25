@@ -1,0 +1,283 @@
+{
+  "source": "meta-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://graph.facebook.com/"
+  ],
+  "config": {
+    "account_id": "1234567890",
+    "start_date": "2026-01-01"
+  },
+  "secrets": {
+    "access_token": "FAKE-meta-token-for-tests"
+  },
+  "streams": {
+    "campaigns": "full_refresh",
+    "ad_sets": "full_refresh",
+    "ads": "full_refresh",
+    "ad_creatives": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "101",
+                "account_id": "1234567890",
+                "name": "Campaign 101",
+                "objective": "OUTCOME_SALES",
+                "status": "ACTIVE",
+                "effective_status": "ACTIVE",
+                "daily_budget": "5000",
+                "created_time": "2026-01-05T10:00:00+0000"
+              },
+              {
+                "id": "102",
+                "account_id": "1234567890",
+                "name": "Campaign 102",
+                "objective": "OUTCOME_SALES",
+                "status": "PAUSED",
+                "effective_status": "PAUSED",
+                "daily_budget": "700",
+                "created_time": "2026-01-05T10:00:00+0000"
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-page-2"
+              },
+              "next": "{base}/v27.0/act_1234567890/campaigns?access_token=FAKE-meta-token-for-tests&after=FAKE-page-2"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100",
+            "after": "FAKE-page-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "103",
+                "account_id": "1234567890",
+                "name": "Campaign 103",
+                "objective": "OUTCOME_SALES",
+                "status": "ARCHIVED",
+                "effective_status": "ARCHIVED",
+                "daily_budget": "0",
+                "created_time": "2026-01-05T10:00:00+0000"
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-page-3"
+              },
+              "next": "{base}/v27.0/act_1234567890/campaigns?access_token=FAKE-meta-token-for-tests&after=FAKE-page-3"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100",
+            "after": "FAKE-page-3"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/adsets",
+          "query": {
+            "fields": "id,account_id,campaign_id,name,status,effective_status,configured_status,billing_event,optimization_goal,destination_type,daily_budget,lifetime_budget,budget_remaining,bid_amount,created_time,start_time,end_time,updated_time,targeting,promoted_object",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "201",
+                "account_id": "1234567890",
+                "campaign_id": "101",
+                "name": "Set 201",
+                "effective_status": "CAMPAIGN_PAUSED",
+                "bid_amount": 250,
+                "lifetime_budget": "90000",
+                "targeting": {
+                  "age_min": 18,
+                  "geo_locations": {
+                    "countries": [
+                      "NO"
+                    ]
+                  }
+                }
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/ads",
+          "query": {
+            "fields": "id,account_id,campaign_id,adset_id,name,status,effective_status,configured_status,conversion_domain,creative,created_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "301",
+                "account_id": "1234567890",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "name": "Ad 301",
+                "effective_status": "ARCHIVED",
+                "creative": {
+                  "id": "401"
+                }
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/adcreatives",
+          "query": {
+            "fields": "id,account_id,name,status,title,body,call_to_action_type,object_type,object_story_id,effective_object_story_id,image_hash,image_url,thumbnail_url,video_id,link_url,url_tags,object_story_spec,asset_feed_spec",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "401",
+                "account_id": "1234567890",
+                "name": "Creative 401",
+                "status": "ACTIVE",
+                "title": "Fresh orders",
+                "object_story_spec": {
+                  "page_id": "900"
+                }
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101",
+              "daily_budget": 5000,
+              "effective_status": "ACTIVE"
+            },
+            {
+              "id": "102",
+              "daily_budget": 700,
+              "effective_status": "PAUSED"
+            },
+            {
+              "id": "103",
+              "daily_budget": 0,
+              "effective_status": "ARCHIVED"
+            }
+          ]
+        },
+        "ad_sets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "201",
+              "campaign_id": "101",
+              "bid_amount": 250,
+              "lifetime_budget": 90000
+            }
+          ]
+        },
+        "ads": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "301",
+              "adset_id": "201",
+              "effective_status": "ARCHIVED"
+            }
+          ]
+        },
+        "ad_creatives": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "401",
+              "title": "Fresh orders"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
