@@ -205,6 +205,22 @@
         }
       ]
     },
+    "slack": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "slack/0.1.0/manifest.yaml",
+              "sha256": "ac85802d5c66522cbc7762085b124f41a7c0b8321255d217fffb0bdd24fa4ff4"
+            }
+          ]
+        }
+      ]
+    },
     "stripe": {
       "stability": "experimental",
       "versions": [

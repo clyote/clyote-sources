@@ -1,0 +1,298 @@
+{
+  "source": "slack",
+  "version": "0.1.0",
+  "hosts": [
+    "https://slack.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "bot_token": "FAKE-bot-token-for-tests"
+  },
+  "streams": {
+    "channels": "full_refresh",
+    "member_channels": "full_refresh",
+    "users": "full_refresh",
+    "messages": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/conversations.list",
+          "query": {
+            "types": "public_channel",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00001",
+                "name": "orders",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-channels-2"
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.list",
+          "query": {
+            "types": "public_channel",
+            "limit": "200",
+            "cursor": "FAKE-channels-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00002",
+                "name": "support",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": false,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00001",
+                "name": "orders",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/users.list",
+          "query": {
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "members": [
+              {
+                "id": "U0FAKE00001",
+                "team_id": "T0FAKE00001",
+                "name": "person1",
+                "real_name": "Sample Person 1",
+                "deleted": false,
+                "is_bot": false,
+                "tz": "Europe/Oslo",
+                "updated": 1767000000,
+                "profile": {
+                  "email": "person1@example.com"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": "FAKE-users-2"
+            }
+          }
+        },
+        {
+          "path": "/api/users.list",
+          "query": {
+            "limit": "200",
+            "cursor": "FAKE-users-2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "members": [
+              {
+                "id": "U0FAKE00002",
+                "team_id": "T0FAKE00001",
+                "name": "person2",
+                "real_name": "Sample Person 2",
+                "deleted": true,
+                "is_bot": false,
+                "tz": "Europe/Oslo",
+                "updated": 1767000000,
+                "profile": {
+                  "email": "person2@example.com"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/users.conversations",
+          "query": {
+            "types": "public_channel",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "channels": [
+              {
+                "id": "C0FAKE00001",
+                "name": "orders",
+                "is_channel": true,
+                "is_private": false,
+                "is_archived": false,
+                "is_member": true,
+                "created": 1700000000,
+                "creator": "U0FAKE00001",
+                "num_members": 3,
+                "topic": {
+                  "value": "Sample topic"
+                }
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        },
+        {
+          "path": "/api/conversations.history",
+          "query": {
+            "channel": "C0FAKE00001",
+            "limit": "200",
+            "oldest": "0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-bot-token-for-tests"
+          },
+          "json": {
+            "ok": true,
+            "messages": [
+              {
+                "type": "message",
+                "user": "U0FAKE00001",
+                "text": "First order",
+                "ts": "1767000001.000247"
+              }
+            ],
+            "response_metadata": {
+              "next_cursor": ""
+            }
+          }
+        }
+      ],
+      "rows": {
+        "channels": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "C0FAKE00001",
+              "name": "orders",
+              "is_member": true
+            },
+            {
+              "id": "C0FAKE00002",
+              "name": "support",
+              "is_member": false
+            }
+          ]
+        },
+        "member_channels": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "C0FAKE00001",
+              "name": "orders"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "U0FAKE00001",
+              "deleted": false
+            },
+            {
+              "id": "U0FAKE00002",
+              "deleted": true
+            }
+          ]
+        },
+        "messages": {
+          "key": [
+            "channel_id",
+            "ts"
+          ],
+          "rows": [
+            {
+              "channel_id": "C0FAKE00001",
+              "ts": "1767000001.000247",
+              "sent_at": 1767000001,
+              "text": "First order"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
