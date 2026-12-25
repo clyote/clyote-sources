@@ -1,6 +1,6 @@
 {
   "source": "hubspot",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "hosts": [
     "https://api.hubapi.com/"
   ],
@@ -238,7 +238,7 @@
               {
                 "id": "12",
                 "email": "owner12@example.com",
-                "firstName": "Sample",
+                "firstName": null,
                 "lastName": "Owner 12",
                 "type": "PERSON",
                 "userId": null,
@@ -308,12 +308,16 @@
             {
               "id": "11",
               "userId": 9011,
-              "archived": false
+              "archived": false,
+              "lastname": "Owner 11",
+              "firstname": "Sample"
             },
             {
               "id": "12",
               "userId": null,
-              "archived": true
+              "archived": true,
+              "lastname": "Owner 12",
+              "firstname": null
             }
           ]
         }
@@ -504,7 +508,7 @@
               {
                 "id": "12",
                 "email": "owner12@example.com",
-                "firstName": "Sample",
+                "firstName": null,
                 "lastName": "Owner 12",
                 "type": "PERSON",
                 "userId": null,
@@ -568,12 +572,16 @@
             {
               "id": "11",
               "userId": 9011,
-              "archived": false
+              "archived": false,
+              "lastname": "Owner 11",
+              "firstname": "Sample"
             },
             {
               "id": "12",
               "userId": null,
-              "archived": true
+              "archived": true,
+              "lastname": "Owner 12",
+              "firstname": null
             }
           ]
         }

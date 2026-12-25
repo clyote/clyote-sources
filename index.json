@@ -133,6 +133,17 @@
               "sha256": "2e67f5993ebd633eb8924005bcf6b56a7baf145cb196081c836727dd80a9aa99"
             }
           ]
+        },
+        {
+          "version": "0.1.2",
+          "min_clyote": "0.3.1",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "hubspot/0.1.2/manifest.yaml",
+              "sha256": "4c66c5d0727f87dddb1a02a1f842ac06fcb2c6478f07a2ede62ee68ea5f7f3c0"
+            }
+          ]
         }
       ]
     },

@@ -1,6 +1,6 @@
 {
   "source": "hubspot",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "hosts": [
     "https://api.hubapi.com/"
   ],
