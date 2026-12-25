@@ -20,7 +20,29 @@ jobs:
           persist-credentials: false
       - name: Test the check
         run: python3 -I scripts/test_check.py
+      - name: Test the runner
+        run: python3 -I tests/test_run.py
       - name: Check the published versions
         env:
           BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: python3 -I scripts/check.py --base "$BASE"
+
+  answers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the published Clyote
+        env:
+          VERSION: 0.4.2
+          SHA256: c071567e01043d4177b6de9a3ff4781690127e6261bb1b1df9bb37e48ce4e11f
+        run: |
+          archive="$RUNNER_TEMP/clyote.tar.gz"
+          curl -fsSL -o "$archive" \
+            "https://github.com/clyote/clyote/releases/download/v$VERSION/clyote-$VERSION-linux-amd64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" clyote
+      - name: Run the synthetic answers
+        run: python3 -I tests/run.py --clyote "$RUNNER_TEMP/clyote"

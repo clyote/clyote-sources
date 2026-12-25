@@ -13,6 +13,12 @@ A contribution is a pull request that adds one folder and one entry of `index.js
 
 A manifest that needs an account can carry synthetic answers in `tests/fixtures/<name>.json`, written by hand with invented data, and `python3 -I tests/run.py --clyote <binary>` runs them. A recorded answer of the live service does not go in: it holds somebody's data.
 
+In a fixture, each run lists the requests expected, in order, and the answer to each:
+
+- A request body is named as `form` or `body_json` and compared whole. `ignore` lists fields of it that must be sent with any value, such as a signed `assertion`.
+- A secret is a text, or an object that is written as JSON. `{fake_rsa_key}` in it becomes a throwaway key made for the run: no private key is committed.
+- A run with `"fails": "<text>"` must end with an error that contains the text, for example a wrong credential.
+
 ## The version rule
 
 - A version is `x.y.z`.
@@ -37,6 +43,7 @@ Add the version to `index.json`:
 }
 ```
 
+- Beside `versions` of an id, `"stability": "experimental"` says that signing in was never run against the live service. It is not part of a version, so it can be removed later.
 - `files` lists every file of the version. `sha256sum <file>` prints the digest.
 - `min_clyote` is the first Clyote release whose manifest schema accepts every field the manifest uses. A Clyote older than that does not take the version.
 - A manifest may list up to 10 example `questions`, in plain sentences about what its streams can answer. It then says `min_clyote: 0.3.1` itself too, because earlier versions do not know the key.
@@ -52,6 +59,8 @@ Add the version to `index.json`:
 ```sh
 python3 -I scripts/test_check.py
 python3 -I scripts/check.py --base origin/main
+python3 -I tests/test_run.py
+python3 -I tests/run.py --clyote /path/to/clyote
 ```
 
-The same two commands run on every pull request. They check the ids, the versions, every SHA-256, that no file is unlisted, the block YAML, and that every published version equals the one on the base branch.
+The same commands run on every pull request. The `scripts/` ones check the ids, the versions, every SHA-256, that no file is unlisted, the block YAML, and that every published version equals the one on the base branch. The `tests/` ones run the fixtures with a published release of Clyote.
