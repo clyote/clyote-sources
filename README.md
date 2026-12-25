@@ -19,6 +19,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `artic` | Art Institute of Chicago: a search of its artworks, or the whole collection, with no account. | 0.1.0 | Synthetic answers, and the live service: a search of 200 artworks. The whole collection was not read. |
 | `gbif` | GBIF: sightings and specimens of a species or group by year, without the names of people, with no account. | 0.1.0 | Synthetic answers, and the live service: one species in one country for two years, 257 records. |
 | `github` | GitHub: repositories of a user or organisation, and the issues, pull requests, commits and releases of named repositories. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of the live service (no token): every stream for `octocat/git-consortium` and `octocat/boysenberry-repo-1`, which had no release, and `releases` for `dtolnay/itoa`. Signing in was not run against it. |
+| `google-analytics` | Google Analytics 4: six daily reports of one property. Experimental. Needs Clyote 0.4.4. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0, 0.1.1 | |
 | `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0, 0.1.1, 0.1.2 | Synthetic answers only; not run against the live service. |
 | `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
