@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tests of run.py: `python3 -I tests/test_run.py`. No Clyote is needed; the key test needs openssl."""
 
+import datetime
 import importlib.util
 import json
 import tempfile
@@ -97,6 +98,28 @@ class Secrets(unittest.TestCase):
     def test_the_credential_of_an_expected_header_is_forbidden(self):
         fixture = {"runs": [{"exchanges": [{"headers": {"Authorization": "Basic RkFLRQ=="}}]}]}
         self.assertEqual(run.forbidden_texts(fixture, {}, HERE), {"RkFLRQ=="})
+
+
+class Dates(unittest.TestCase):
+    def test_dates_are_written_from_the_day_of_the_run(self):
+        today = datetime.date(2026, 1, 3)
+        self.assertEqual(
+            run.with_dates('"{today}" "{today-3}" "{today-3:ymd}" "{base}"', today),
+            '"2026-01-03" "2025-12-31" "20251231" "{base}"',
+        )
+
+
+class Versions(unittest.TestCase):
+    def test_a_manifest_that_needs_a_newer_clyote_is_not_run(self):
+        manifest = "id: orders\nversion: 0.1.0\nmin_clyote: 0.4.4\n"
+        self.assertEqual(run.too_old(manifest, (0, 4, 2)), "needs Clyote 0.4.4, this is 0.4.2")
+        self.assertIsNone(run.too_old(manifest, (0, 4, 4)))
+        self.assertIsNone(run.too_old(manifest, (0, 10, 0)))
+        self.assertIsNone(run.too_old("id: orders\n", (0, 4, 2)))
+
+    def test_the_version_is_read_from_what_the_binary_says(self):
+        self.assertEqual(run.version_of("clyote 0.4.2\n"), (0, 4, 2))
+        self.assertIsNone(run.version_of("no version"))
 
 
 if __name__ == "__main__":

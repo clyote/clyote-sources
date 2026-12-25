@@ -18,6 +18,8 @@ In a fixture, each run lists the requests expected, in order, and the answer to 
 - A request body is named as `form` or `body_json` and compared whole. `ignore` lists fields of it that must be sent with any value, such as a signed `assertion`.
 - A secret is a text, or an object that is written as JSON. `{fake_rsa_key}` in it becomes a throwaway key made for the run: no private key is committed.
 - A run with `"fails": "<text>"` must end with an error that contains the text, for example a wrong credential.
+- `{today}`, `{today-7}` and `{today-7:ymd}` are dates counted from the day of the run, in UTC, for a manifest that reads up to the present.
+- A fixture whose manifest needs a newer Clyote than the binary given is skipped, and the output says so.
 
 ## An API version with an end
 
