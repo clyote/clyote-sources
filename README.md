@@ -19,7 +19,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `artic` | Art Institute of Chicago: a search of its artworks, or the whole collection, with no account. | 0.1.0 | Synthetic answers, and the live service: a search of 200 artworks. The whole collection was not read. |
 | `gbif` | GBIF: sightings and specimens of a species or group by year, without the names of people, with no account. | 0.1.0 | Synthetic answers, and the live service: one species in one country for two years, 257 records. |
 | `github` | GitHub: repositories of a user or organisation, and the issues, pull requests, commits and releases of named repositories. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of the live service (no token): every stream for `octocat/git-consortium` and `octocat/boysenberry-repo-1`, which had no release, and `releases` for `dtolnay/itoa`. Signing in was not run against it. |
-| `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. | 0.1.0, 0.1.1 | |
+| `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0, 0.1.1 | |
 | `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
 | `pokeapi` | The public PokeAPI list of Pokémon, with no authentication. | 0.1.0, 0.1.1 | |
 | `salesforce` | Salesforce: accounts, contacts, leads, opportunities, cases and users. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
@@ -28,7 +28,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 
 The synthetic answers are written by hand from the public documentation, with invented data. An empty cell means that no check is noted here. Names of services and products belong to their owners; naming one says only what a manifest reads and implies no endorsement.
 
-Experimental means: signing in with a real account was never run against the live service. `index.json` says so with `"stability": "experimental"` beside the versions of the id. Tell us what you find.
+Experimental means: not proven against the live service, above all the signing in with a real account. `index.json` says so with `"stability": "experimental"` beside the versions of the id, and may say what is not proven in `experimental_reason`. Tell us what you find.
 
 `questions` in a manifest lists what its streams can answer, and `clyote show manifest` prints it. A manifest that has the key needs Clyote 0.3.1.
 

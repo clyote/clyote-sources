@@ -43,7 +43,7 @@ Add the version to `index.json`:
 }
 ```
 
-- Beside `versions` of an id, `"stability": "experimental"` says that signing in was never run against the live service. It is not part of a version, so it can be removed later.
+- Beside `versions` of an id, `"stability": "experimental"` says that the API is not proven against the live service. `experimental_reason` may say what is not proven; without it Clyote says that the manifest was written from the public documentation and never run against the live service. Neither is part of a version, so both can be removed later.
 - `files` lists every file of the version. `sha256sum <file>` prints the digest.
 - `min_clyote` is the first Clyote release whose manifest schema accepts every field the manifest uses. A Clyote older than that does not take the version.
 - A manifest may list up to 10 example `questions`, in plain sentences about what its streams can answer. It then says `min_clyote: 0.3.1` itself too, because earlier versions do not know the key.
