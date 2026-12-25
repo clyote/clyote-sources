@@ -6,7 +6,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "api/0.1.0/manifest.yaml",
@@ -21,7 +21,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "artic/0.1.0/manifest.yaml",
@@ -36,7 +36,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "gbif/0.1.0/manifest.yaml",
@@ -53,7 +53,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "github/0.1.0/manifest.yaml",
@@ -69,7 +69,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "google-ads/0.1.0/manifest.yaml",
@@ -85,7 +85,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "google-analytics/0.1.0/manifest.yaml",
@@ -101,7 +101,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "gtfs-realtime/0.1.0/manifest.yaml",
@@ -121,7 +121,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "hubspot/0.1.0/manifest.yaml",
@@ -137,7 +137,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "jira/0.1.0/manifest.yaml",
@@ -153,7 +153,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "meta-ads/0.1.0/manifest.yaml",
@@ -169,7 +169,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "notion/0.1.0/manifest.yaml",
@@ -184,7 +184,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "pokeapi/0.1.0/manifest.yaml",
@@ -200,7 +200,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "salesforce/0.1.0/manifest.yaml",
@@ -216,7 +216,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "shopify/0.1.0/manifest.yaml",
@@ -232,7 +232,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "slack/0.1.0/manifest.yaml",
@@ -248,7 +248,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "stripe/0.1.0/manifest.yaml",
@@ -263,7 +263,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "usgs-earthquakes/0.1.0/manifest.yaml",
@@ -279,7 +279,7 @@
         {
           "version": "0.1.0",
           "min_clyote": "0.1.0",
-          "date": "2026-12-27",
+          "date": "2026-12-26",
           "files": [
             {
               "path": "zendesk/0.1.0/manifest.yaml",
