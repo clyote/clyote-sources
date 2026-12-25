@@ -1,0 +1,200 @@
+{
+  "source": "jira",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}/"
+  ],
+  "config": {
+    "site": "example.atlassian.net",
+    "email": "reader@example.com"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "issues": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/rest/api/3/search/jql",
+          "query": {
+            "jql": "updated >= \"1970/01/01 00:00\" ORDER BY updated ASC",
+            "fields": "*all,-comment,-worklog",
+            "maxResults": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "errorMessages": [
+              "Rate limit exceeded."
+            ]
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/rest/api/3/search/jql",
+          "query": {
+            "jql": "updated >= \"1970/01/01 00:00\" ORDER BY updated ASC",
+            "fields": "*all,-comment,-worklog",
+            "maxResults": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "issues": [
+              {
+                "expand": "",
+                "id": "10001",
+                "self": "https://example.atlassian.net/rest/api/3/issue/10001",
+                "key": "DEMO-1",
+                "fields": {
+                  "summary": "Sample issue 1",
+                  "updated": "2026-03-01T10:00:00.000+0100",
+                  "created": "2026-02-01T09:00:00.000+0100",
+                  "status": {
+                    "name": "To Do"
+                  },
+                  "customfield_10001": null
+                }
+              }
+            ],
+            "nextPageToken": "FAKE-page-2",
+            "isLast": false
+          }
+        },
+        {
+          "path": "/rest/api/3/search/jql",
+          "query": {
+            "jql": "updated >= \"1970/01/01 00:00\" ORDER BY updated ASC",
+            "fields": "*all,-comment,-worklog",
+            "maxResults": "100",
+            "nextPageToken": "FAKE-page-2"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "issues": [
+              {
+                "expand": "",
+                "id": "10002",
+                "self": "https://example.atlassian.net/rest/api/3/issue/10002",
+                "key": "DEMO-2",
+                "fields": {
+                  "summary": "Sample issue 2",
+                  "updated": "2026-03-02T03:30:45.123-0700",
+                  "created": "2026-02-01T09:00:00.000+0100",
+                  "status": {
+                    "name": "To Do"
+                  },
+                  "customfield_10001": null
+                }
+              }
+            ],
+            "isLast": true
+          }
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "10001",
+              "key": "DEMO-1",
+              "updated": "2026-03-01T09:00:00Z"
+            },
+            {
+              "id": "10002",
+              "key": "DEMO-2",
+              "updated": "2026-03-02T10:30:45.123Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/rest/api/3/search/jql",
+          "query": {
+            "jql": "updated >= \"2026/03/01 10:30\" ORDER BY updated ASC",
+            "fields": "*all,-comment,-worklog",
+            "maxResults": "100"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "issues": [
+              {
+                "expand": "",
+                "id": "10002",
+                "self": "https://example.atlassian.net/rest/api/3/issue/10002",
+                "key": "DEMO-2",
+                "fields": {
+                  "summary": "Sample issue 2",
+                  "updated": "2026-03-02T03:30:45.123-0700",
+                  "created": "2026-02-01T09:00:00.000+0100",
+                  "status": {
+                    "name": "To Do"
+                  },
+                  "customfield_10001": null
+                }
+              },
+              {
+                "expand": "",
+                "id": "10001",
+                "self": "https://example.atlassian.net/rest/api/3/issue/10001",
+                "key": "DEMO-1",
+                "fields": {
+                  "summary": "Sample issue 1",
+                  "updated": "2026-03-03T08:15:00.000+0000",
+                  "created": "2026-02-01T09:00:00.000+0100",
+                  "status": {
+                    "name": "Done"
+                  },
+                  "customfield_10001": null
+                }
+              }
+            ],
+            "isLast": true
+          }
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "10001",
+              "key": "DEMO-1",
+              "updated": "2026-03-03T08:15:00Z"
+            },
+            {
+              "id": "10002",
+              "key": "DEMO-2",
+              "updated": "2026-03-02T10:30:45.123Z"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

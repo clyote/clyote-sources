@@ -21,6 +21,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `github` | GitHub: repositories of a user or organisation, and the issues, pull requests, commits and releases of named repositories. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of the live service (no token): every stream for `octocat/git-consortium` and `octocat/boysenberry-repo-1`, which had no release, and `releases` for `dtolnay/itoa`. Signing in was not run against it. |
 | `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0, 0.1.1 | |
 | `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
+| `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `pokeapi` | The public PokeAPI list of Pokémon, with no authentication. | 0.1.0, 0.1.1 | |
 | `salesforce` | Salesforce: accounts, contacts, leads, opportunities, cases and users. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
 | `stripe` | Stripe: customers, charges, invoices, subscriptions and refunds. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
