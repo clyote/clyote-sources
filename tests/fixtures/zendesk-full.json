@@ -1,0 +1,310 @@
+{
+  "source": "zendesk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.subdomain }}.zendesk.com/"
+  ],
+  "config": {
+    "subdomain": "example",
+    "client_id": "FAKE-client-id",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests"
+  },
+  "streams": {
+    "tickets": "full_refresh",
+    "users": "full_refresh",
+    "organizations": "full_refresh",
+    "ticket_metrics": "full_refresh",
+    "satisfaction_ratings": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/tokens",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests",
+            "scope": "tickets:read users:read organizations:read satisfaction_ratings:read"
+          },
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "bearer",
+            "expires_in": 1800
+          }
+        },
+        {
+          "path": "/api/v2/incremental/tickets/cursor",
+          "query": {
+            "per_page": "1000",
+            "support_type_scope": "all",
+            "start_time": "1767225600"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "tickets": [
+              {
+                "id": 1,
+                "generated_timestamp": 1767300000,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-01T09:00:00Z",
+                "status": "open",
+                "subject": "Sample question",
+                "requester_id": 101,
+                "tags": [
+                  "sample"
+                ],
+                "custom_fields": [],
+                "via": {
+                  "channel": "web"
+                }
+              }
+            ],
+            "after_cursor": "FAKE-cursor-1",
+            "end_of_stream": true
+          }
+        },
+        {
+          "path": "/api/v2/incremental/users/cursor",
+          "query": {
+            "per_page": "1000",
+            "start_time": "1767225600"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "users": [
+              {
+                "id": 101,
+                "name": "Sample Person 101",
+                "email": "person101@example.com",
+                "role": "end-user",
+                "active": true,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-02T09:00:00Z",
+                "tags": [],
+                "user_fields": {}
+              }
+            ],
+            "after_cursor": "FAKE-users-1",
+            "end_of_stream": false
+          }
+        },
+        {
+          "path": "/api/v2/incremental/users/cursor",
+          "query": {
+            "per_page": "1000",
+            "cursor": "FAKE-users-1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "users": [
+              {
+                "id": 102,
+                "name": "Sample Person 102",
+                "email": "person102@example.com",
+                "role": "end-user",
+                "active": true,
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-03T09:00:00Z",
+                "tags": [],
+                "user_fields": {}
+              }
+            ],
+            "after_cursor": "FAKE-users-2",
+            "end_of_stream": true
+          }
+        },
+        {
+          "path": "/api/v2/organizations",
+          "query": {
+            "page[size]": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "organizations": [
+              {
+                "id": 11,
+                "name": "Sample organization",
+                "domain_names": [
+                  "example.com"
+                ],
+                "tags": [],
+                "organization_fields": {},
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-02T09:00:00Z"
+              }
+            ],
+            "meta": {
+              "has_more": true,
+              "after_cursor": "FAKE-orgs-1"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/organizations",
+          "query": {
+            "page[size]": "100",
+            "page[after]": "FAKE-orgs-1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "organizations": [
+              {
+                "id": 12,
+                "name": "Sample organization",
+                "domain_names": [
+                  "example.com"
+                ],
+                "tags": [],
+                "organization_fields": {},
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-02T09:00:00Z"
+              }
+            ],
+            "meta": {
+              "has_more": false,
+              "after_cursor": "FAKE-next"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/ticket_metrics",
+          "query": {
+            "page[size]": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "ticket_metrics": [
+              {
+                "id": 21,
+                "ticket_id": 1,
+                "reopens": 0,
+                "replies": 2,
+                "reply_time_in_minutes": {
+                  "calendar": 30,
+                  "business": 10
+                },
+                "created_at": "2026-01-01T09:00:00Z",
+                "updated_at": "2026-01-02T09:00:00Z",
+                "solved_at": null
+              }
+            ],
+            "meta": {
+              "has_more": false,
+              "after_cursor": "FAKE-next"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/satisfaction_ratings",
+          "query": {
+            "page[size]": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "satisfaction_ratings": [
+              {
+                "id": 31,
+                "ticket_id": 1,
+                "requester_id": 101,
+                "score": "good",
+                "comment": "Thank you",
+                "created_at": "2026-01-02T09:00:00Z",
+                "updated_at": "2026-01-02T09:00:00Z"
+              }
+            ],
+            "meta": {
+              "has_more": false,
+              "after_cursor": "FAKE-next"
+            }
+          }
+        }
+      ],
+      "rows": {
+        "tickets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "generated_timestamp": 1767300000,
+              "status": "open",
+              "subject": "Sample question"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 101,
+              "email": "person101@example.com"
+            },
+            {
+              "id": 102
+            }
+          ]
+        },
+        "organizations": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 11,
+              "name": "Sample organization"
+            },
+            {
+              "id": 12
+            }
+          ]
+        },
+        "ticket_metrics": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 21,
+              "ticket_id": 1,
+              "replies": 2
+            }
+          ]
+        },
+        "satisfaction_ratings": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 31,
+              "score": "good"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

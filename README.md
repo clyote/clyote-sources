@@ -22,12 +22,14 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0, 0.1.1 | |
 | `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
 | `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `notion` | Notion: the rows of data sources, the pages and data sources a connection can see, and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `pokeapi` | The public PokeAPI list of Pokémon, with no authentication. | 0.1.0, 0.1.1 | |
 | `salesforce` | Salesforce: accounts, contacts, leads, opportunities, cases and users. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
 | `shopify` | Shopify: orders, customers, products, variants, inventory items and locations of your own store. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `slack` | Slack: channels, users and the messages of the channels the bot was added to. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `stripe` | Stripe: customers, charges, invoices, subscriptions and refunds. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
 | `usgs-earthquakes` | Earthquakes from the U.S. Geological Survey, incremental, with no account and no setting. | 0.1.0 | The live service: 30 days, 490 events, loaded twice into one row each. |
+| `zendesk` | Zendesk Support: tickets, users, organizations, ticket metrics and satisfaction ratings. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 
 The synthetic answers are written by hand from the public documentation, with invented data. An empty cell means that no check is noted here. Names of services and products belong to their owners; naming one says only what a manifest reads and implies no endorsement.
 

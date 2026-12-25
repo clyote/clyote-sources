@@ -19,6 +19,10 @@ In a fixture, each run lists the requests expected, in order, and the answer to 
 - A secret is a text, or an object that is written as JSON. `{fake_rsa_key}` in it becomes a throwaway key made for the run: no private key is committed.
 - A run with `"fails": "<text>"` must end with an error that contains the text, for example a wrong credential.
 
+## An API version with an end
+
+A source that reads a version of an API with an end date says so in `<id>/README.md`, on a line of its own: `API version ends: YYYY-MM-DD`. A weekly workflow runs `python3 -I scripts/api_ends.py`, which fails from 90 days before the date. The README is not a file of a version, so the line can change when a new version of the source is published.
+
 ## The version rule
 
 - A version is `x.y.z`.
@@ -58,6 +62,7 @@ Add the version to `index.json`:
 
 ```sh
 python3 -I scripts/test_check.py
+python3 -I scripts/test_api_ends.py
 python3 -I scripts/check.py --base origin/main
 python3 -I tests/test_run.py
 python3 -I tests/run.py --clyote /path/to/clyote
