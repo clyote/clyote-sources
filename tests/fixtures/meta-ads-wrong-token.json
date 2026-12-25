@@ -1,0 +1,46 @@
+{
+  "source": "meta-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://graph.facebook.com/"
+  ],
+  "config": {
+    "account_id": "1234567890",
+    "start_date": "2026-01-01"
+  },
+  "secrets": {
+    "access_token": "FAKE-meta-token-for-tests"
+  },
+  "streams": {
+    "campaigns": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=400/config_error",
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 400,
+          "json": {
+            "error": {
+              "message": "Invalid OAuth access token - Cannot parse access token",
+              "type": "OAuthException",
+              "code": 190,
+              "fbtrace_id": "FAKE-trace"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -14,11 +14,20 @@ An expected request with a body names it as `form` or `body_json`, and the whole
 The fields listed in `ignore` must be sent, with any value. A secret of a fixture is a text or an
 object, written as JSON; `{fake_rsa_key}` in it is replaced by a throwaway key that `openssl`
 makes for the run. A run with `fails` must end with an error that contains that text.
+
+A manifest that reads up to the present makes requests with the date of the day, so a fixture
+writes dates from it: `{today}`, `{today-7}`, and `{today-7:ymd}` for one without the dashes, all
+in UTC.
+
+A fixture whose manifest says a `min_clyote` above the version of the binary is not run, and the
+output says so.
 """
 
 import argparse
+import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,6 +41,17 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 PIPELINE = "trial"
 FAKE_KEY = "{fake_rsa_key}"
+
+
+def with_dates(text, today=None):
+    """The text of a fixture with its `{today-N}` marks written as dates."""
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
+
+    def date(mark):
+        day = today + datetime.timedelta(days=int(mark[1] or 0))
+        return day.strftime("%Y%m%d" if mark[2] else "%Y-%m-%d")
+
+    return re.sub(r"\{today([+-]\d+)?(:ymd)?\}", date, text)
 
 
 class Stand:
@@ -242,6 +262,28 @@ def outcome_problems(run, result, forbidden):
     return found
 
 
+def version_of(text):
+    """The first `x.y.z` in a text as numbers, or None."""
+    found = re.search(r"(\d+)\.(\d+)\.(\d+)", text)
+    return tuple(int(part) for part in found.groups()) if found else None
+
+
+def binary_version(binary):
+    with tempfile.TemporaryDirectory() as home:
+        environment = {"PATH": os.environ.get("PATH", ""), "HOME": home}
+        return version_of(clyote(binary, home, environment, "--version").stdout)
+
+
+def too_old(manifest_text, present):
+    """Why a binary of version `present` cannot run a manifest, or None."""
+    found = re.search(r"(?m)^min_clyote:[ \t]*(.*)$", manifest_text)
+    needed = version_of(found.group(1)) if found else None
+    if not needed or not present or needed <= present:
+        return None
+    dotted = [".".join(map(str, version)) for version in (needed, present)]
+    return f"needs Clyote {dotted[0]}, this is {dotted[1]}"
+
+
 def key_of(row, keys):
     return tuple(str(row.get(key)) for key in keys)
 
@@ -274,7 +316,7 @@ def check_rows(binary, bundle, environment, stream, expected):
 
 
 def run_fixture(binary, path, keep):
-    fixture = json.loads(path.read_text(encoding="utf-8"))
+    fixture = json.loads(with_dates(path.read_text(encoding="utf-8")))
     stand = Stand()
     handler = type("StandHandler", (Handler,), {"stand": stand})
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -340,14 +382,23 @@ def main():
         return 1
     if options.keep:
         Path(options.keep).mkdir(parents=True, exist_ok=True)
-    failed = 0
+    present = binary_version(binary)
+    failed = skipped = 0
     for path in paths:
         print(path.stem)
+        fixture = json.loads(path.read_text(encoding="utf-8"))
+        manifest = ROOT / fixture["source"] / fixture["version"] / "manifest.yaml"
+        reason = too_old(manifest.read_text(encoding="utf-8"), present)
+        if reason:
+            print(f"  skipped: {reason}")
+            skipped += 1
+            continue
         problems = run_fixture(binary, path, options.keep)
         for problem in problems:
             print(f"  {problem}", file=sys.stderr)
         failed += bool(problems)
-    print(f"{len(paths) - failed} of {len(paths)} fixtures passed")
+    ran = len(paths) - skipped
+    print(f"{ran - failed} of {ran} fixtures passed" + (f", {skipped} skipped" if skipped else ""))
     return 1 if failed else 0
 
 

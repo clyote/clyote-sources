@@ -1,0 +1,621 @@
+{
+  "source": "meta-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://graph.facebook.com/"
+  ],
+  "config": {
+    "account_id": "1234567890",
+    "start_date": "{today-40}"
+  },
+  "secrets": {
+    "access_token": "FAKE-meta-token-for-tests"
+  },
+  "streams": {
+    "ads_insights": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-40}\",\"until\":\"{today-34}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today-40}",
+                "date_stop": "{today-40}",
+                "impressions": "100",
+                "clicks": "7",
+                "spend": "1.50",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-33}\",\"until\":\"{today-27}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-26}\",\"until\":\"{today-20}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today-22}",
+                "date_stop": "{today-22}",
+                "impressions": "200",
+                "clicks": "7",
+                "spend": "2.00",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-next-ad"
+              },
+              "next": "{base}/v27.0/act_1234567890/insights?access_token=FAKE-meta-token-for-tests&after=FAKE-next-ad"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-26}\",\"until\":\"{today-20}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500",
+            "after": "FAKE-next-ad"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "302",
+                "ad_name": "Ad 302",
+                "date_start": "{today-22}",
+                "date_stop": "{today-22}",
+                "impressions": "50",
+                "clicks": "7",
+                "spend": "0.40",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-19}\",\"until\":\"{today-13}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-12}\",\"until\":\"{today-6}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-5}\",\"until\":\"{today}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today-1}",
+                "date_stop": "{today-1}",
+                "impressions": "300",
+                "clicks": "7",
+                "spend": "3.25",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "ads_insights": {
+          "key": [
+            "account_id",
+            "ad_id",
+            "date_start"
+          ],
+          "rows": [
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-40}",
+              "impressions": 100,
+              "spend": 1.5
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-22}",
+              "impressions": 200,
+              "spend": 2.0
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "302",
+              "date_start": "{today-22}",
+              "impressions": 50,
+              "spend": 0.4
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-1}",
+              "impressions": 300,
+              "spend": 3.25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-29}\",\"until\":\"{today-23}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today-23}",
+                "date_stop": "{today-23}",
+                "impressions": "10",
+                "clicks": "7",
+                "spend": "0.05",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              },
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today-22}",
+                "date_stop": "{today-22}",
+                "impressions": "210",
+                "clicks": "7",
+                "spend": "2.10",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-next-ad"
+              },
+              "next": "{base}/v27.0/act_1234567890/insights?access_token=FAKE-meta-token-for-tests&after=FAKE-next-ad"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-29}\",\"until\":\"{today-23}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500",
+            "after": "FAKE-next-ad"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "302",
+                "ad_name": "Ad 302",
+                "date_start": "{today-22}",
+                "date_stop": "{today-22}",
+                "impressions": "50",
+                "clicks": "7",
+                "spend": "0.40",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-22}\",\"until\":\"{today-16}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-15}\",\"until\":\"{today-9}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": []
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-8}\",\"until\":\"{today-2}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today-2}",
+                "date_stop": "{today-2}",
+                "impressions": "40",
+                "clicks": "7",
+                "spend": "0.20",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/insights",
+          "query": {
+            "level": "ad",
+            "fields": "account_id,account_name,account_currency,campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name,objective,date_start,date_stop,impressions,reach,clicks,inline_link_clicks,frequency,spend,cpc,cpm,ctr,actions,action_values",
+            "time_range": "{\"since\":\"{today-1}\",\"until\":\"{today}\"}",
+            "time_increment": "1",
+            "filtering": "[{\"field\":\"ad.effective_status\",\"operator\":\"IN\",\"value\":[\"ACTIVE\",\"PAUSED\",\"DELETED\",\"PENDING_REVIEW\",\"DISAPPROVED\",\"PREAPPROVED\",\"PENDING_BILLING_INFO\",\"CAMPAIGN_PAUSED\",\"ARCHIVED\",\"ADSET_PAUSED\",\"IN_PROCESS\",\"WITH_ISSUES\"]}]",
+            "limit": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today-1}",
+                "date_stop": "{today-1}",
+                "impressions": "330",
+                "clicks": "7",
+                "spend": "3.60",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              },
+              {
+                "account_id": "1234567890",
+                "account_currency": "NOK",
+                "campaign_id": "101",
+                "adset_id": "201",
+                "ad_id": "301",
+                "ad_name": "Ad 301",
+                "date_start": "{today}",
+                "date_stop": "{today}",
+                "impressions": "20",
+                "clicks": "7",
+                "spend": "0.10",
+                "ctr": "1.25",
+                "actions": [
+                  {
+                    "action_type": "link_click",
+                    "value": "7"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "ads_insights": {
+          "key": [
+            "account_id",
+            "ad_id",
+            "date_start"
+          ],
+          "rows": [
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-40}",
+              "impressions": 100,
+              "spend": 1.5
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-23}",
+              "impressions": 10,
+              "spend": 0.05
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-22}",
+              "impressions": 210,
+              "spend": 2.1
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "302",
+              "date_start": "{today-22}",
+              "impressions": 50,
+              "spend": 0.4
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-2}",
+              "impressions": 40,
+              "spend": 0.2
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today-1}",
+              "impressions": 330,
+              "spend": 3.6
+            },
+            {
+              "account_id": "1234567890",
+              "ad_id": "301",
+              "date_start": "{today}",
+              "impressions": 20,
+              "spend": 0.1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

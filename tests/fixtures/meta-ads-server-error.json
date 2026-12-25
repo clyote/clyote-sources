@@ -1,0 +1,90 @@
+{
+  "source": "meta-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://graph.facebook.com/"
+  ],
+  "config": {
+    "account_id": "1234567890",
+    "start_date": "2026-01-01"
+  },
+  "secrets": {
+    "access_token": "FAKE-meta-token-for-tests"
+  },
+  "streams": {
+    "campaigns": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "status": 503,
+          "json": {
+            "error": {
+              "message": "Service temporarily unavailable",
+              "type": "OAuthException",
+              "code": 2,
+              "fbtrace_id": "FAKE-trace"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v27.0/act_1234567890/campaigns",
+          "query": {
+            "fields": "id,account_id,name,objective,status,effective_status,configured_status,buying_type,special_ad_category,source_campaign_id,daily_budget,lifetime_budget,budget_remaining,spend_cap,created_time,start_time,stop_time,updated_time",
+            "effective_status": "[\"ACTIVE\",\"PAUSED\",\"ARCHIVED\",\"IN_PROCESS\",\"WITH_ISSUES\"]",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-meta-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "101",
+                "account_id": "1234567890",
+                "name": "Campaign 101",
+                "objective": "OUTCOME_SALES",
+                "status": "ACTIVE",
+                "effective_status": "ACTIVE",
+                "daily_budget": "5000",
+                "created_time": "2026-01-05T10:00:00+0000"
+              }
+            ],
+            "paging": {
+              "cursors": {
+                "before": "FAKE-before",
+                "after": "FAKE-end"
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101",
+              "daily_budget": 5000
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -152,6 +152,22 @@
         }
       ]
     },
+    "meta-ads": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.4.2",
+          "date": "2026-12-25",
+          "files": [
+            {
+              "path": "meta-ads/0.1.0/manifest.yaml",
+              "sha256": "a0abf2815822129238ea3c3ffacf9da6a3ef23115cf93da49f6b7283f3c5efbe"
+            }
+          ]
+        }
+      ]
+    },
     "notion": {
       "stability": "experimental",
       "versions": [
