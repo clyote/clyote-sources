@@ -1,0 +1,381 @@
+{
+  "source": "mantle",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.heymantle.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_token": "FAKE-mantle-token-for-tests"
+  },
+  "streams": {
+    "customers": "full_refresh",
+    "contacts": "full_refresh",
+    "subscriptions": "full_refresh",
+    "transactions": "full_refresh",
+    "apps": "full_refresh",
+    "plans": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v1/customers",
+          "query": {
+            "take": "100",
+            "minUpdatedAt": "1970-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "cus-fake-1",
+                "name": "Sample Shop One",
+                "email": "owner1@example.com",
+                "domain": "shop1.example.com",
+                "tags": [
+                  "sample"
+                ],
+                "appInstallations": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-03-01T10:00:00.000Z"
+              }
+            ],
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "cursor": "FAKE-c1"
+          }
+        },
+        {
+          "path": "/v1/customers",
+          "query": {
+            "take": "100",
+            "minUpdatedAt": "1970-01-01T00:00:00Z",
+            "cursor": "FAKE-c1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "cus-fake-2",
+                "name": "Sample Shop Two",
+                "email": "owner2@example.com",
+                "domain": "shop2.example.com",
+                "tags": [
+                  "sample"
+                ],
+                "appInstallations": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-02-01T10:00:00.000Z"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "cursor": "FAKE-c2"
+          }
+        },
+        {
+          "path": "/v1/contacts",
+          "query": {
+            "take": "100",
+            "minUpdatedAt": "1970-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "contacts": [
+              {
+                "id": "con-fake-1",
+                "name": "Person 1",
+                "email": "person1@example.com",
+                "customers": [],
+                "tags": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        },
+        {
+          "path": "/v1/subscriptions",
+          "query": {
+            "take": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "subscriptions": [
+              {
+                "id": "sub-fake-1",
+                "active": true,
+                "total": 29.5,
+                "plan": {
+                  "id": "plan-fake-1",
+                  "name": "Basic"
+                },
+                "createdAt": "2026-01-05T08:00:00.000Z"
+              }
+            ],
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "cursor": "FAKE-s1"
+          }
+        },
+        {
+          "path": "/v1/subscriptions",
+          "query": {
+            "take": "100",
+            "cursor": "FAKE-s1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "subscriptions": [
+              {
+                "id": "sub-fake-2",
+                "active": false,
+                "total": 10,
+                "canceledAt": "2026-02-02T08:00:00.000Z"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": true
+          }
+        },
+        {
+          "path": "/v1/transactions",
+          "query": {
+            "take": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "transactions": [
+              {
+                "id": "txn-fake-1",
+                "type": "AppSubscriptionSale",
+                "date": "2026-02-05T00:00:00.000Z",
+                "netAmount": 23.6,
+                "netAmountCurrencyCode": "USD",
+                "appId": "app-fake-1",
+                "customerId": "cus-fake-1"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        },
+        {
+          "path": "/v1/apps",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "apps": [
+              {
+                "id": "app-fake-1",
+                "name": "Sample App",
+                "platform": "shopify",
+                "createdAt": "2025-06-01T00:00:00.000Z"
+              },
+              {
+                "id": "app-fake-2",
+                "name": "Second Sample App",
+                "platform": "web",
+                "createdAt": "2025-07-01T00:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/apps",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "apps": [
+              {
+                "id": "app-fake-1",
+                "name": "Sample App",
+                "platform": "shopify",
+                "createdAt": "2025-06-01T00:00:00.000Z"
+              },
+              {
+                "id": "app-fake-2",
+                "name": "Second Sample App",
+                "platform": "web",
+                "createdAt": "2025-07-01T00:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/apps/app-fake-1/plans",
+          "query": {
+            "take": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "plans": [
+              {
+                "id": "plan-fake-1",
+                "name": "Basic",
+                "amount": 29.5,
+                "currencyCode": "USD",
+                "interval": "EVERY_30_DAYS"
+              }
+            ],
+            "hasNextPage": true,
+            "nextCursor": "FAKE-p1"
+          }
+        },
+        {
+          "path": "/v1/apps/app-fake-1/plans",
+          "query": {
+            "take": "100",
+            "cursor": "FAKE-p1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "plans": [
+              {
+                "id": "plan-fake-2",
+                "name": "Pro",
+                "amount": 99,
+                "currencyCode": "USD"
+              }
+            ],
+            "hasNextPage": false,
+            "nextCursor": null
+          }
+        },
+        {
+          "path": "/v1/apps/app-fake-2/plans",
+          "query": {
+            "take": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "plans": [
+              {
+                "id": "plan-fake-3",
+                "name": "Solo",
+                "amount": 5,
+                "currencyCode": "EUR"
+              }
+            ],
+            "hasNextPage": false,
+            "nextCursor": null
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cus-fake-1",
+              "name": "Sample Shop One"
+            },
+            {
+              "id": "cus-fake-2",
+              "name": "Sample Shop Two"
+            }
+          ]
+        },
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "con-fake-1",
+              "email": "person1@example.com"
+            }
+          ]
+        },
+        "subscriptions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "sub-fake-1",
+              "active": true,
+              "total": 29.5
+            },
+            {
+              "id": "sub-fake-2",
+              "active": false
+            }
+          ]
+        },
+        "transactions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "txn-fake-1",
+              "netAmount": 23.6,
+              "appId": "app-fake-1"
+            }
+          ]
+        },
+        "apps": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "app-fake-1"
+            },
+            {
+              "id": "app-fake-2"
+            }
+          ]
+        },
+        "plans": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "plan-fake-1",
+              "appId": "app-fake-1"
+            },
+            {
+              "id": "plan-fake-2",
+              "appId": "app-fake-1"
+            },
+            {
+              "id": "plan-fake-3",
+              "appId": "app-fake-2"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

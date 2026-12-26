@@ -1,0 +1,40 @@
+{
+  "source": "mantle",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.heymantle.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_token": "FAKE-mantle-token-for-tests"
+  },
+  "streams": {
+    "subscriptions": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "next page and gives no cursor",
+      "exchanges": [
+        {
+          "path": "/v1/subscriptions",
+          "query": {
+            "take": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "subscriptions": [
+              {
+                "id": "sub-fake-1"
+              }
+            ],
+            "hasNextPage": true,
+            "hasPreviousPage": false
+          }
+        }
+      ]
+    }
+  ]
+}
