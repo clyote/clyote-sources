@@ -20,7 +20,9 @@ description: |
   `modified` it has seen. invoice_lines asks again for 90 days, so that unpaid lines turn paid.
   A line issued before that keeps the status it had: a full refresh with `overwrite` reads all
   of them again. `start_date` bounds a full refresh of these three streams too, and an earlier
-  date does not move the saved place of a Pipeline back.
+  date does not move the saved place of a Pipeline back. An invoice may have no issuing date, and
+  every run filters invoice_lines by it, so lines of an invoice that has no issuing date yet are
+  not read until it has one, by a full refresh either.
 
   The other streams have no filter on the time of a change, so they are read in full on every
   run: `users`, `invoice_profiles`, `companies` (disabled ones included) and `cost_centers`
