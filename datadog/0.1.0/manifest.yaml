@@ -30,7 +30,8 @@ description: |
 
   `dashboards` are the custom and cloned ones, not the preset ones, and only the summary of each:
   no widgets. `hosts` are those seen in the last 8 days (Datadog keeps them 7 days, and shows 3
-  hours unless asked), with the state at the time of the read: `up`, `is_muted`, `apps`. A host
+  hours unless asked), with the state at the time of the read: `up`, `is_muted`,
+  `mute_timeout`, `apps`, and in `meta` the metadata such as agent version and platform. A host
   is keyed by `name`, because the `id` of an Amazon EC2 instance is replaced by `aws_id`.
   `users` includes deactivated and unverified users, and `service_account` marks a service
   account; it holds names and e-mail addresses.
@@ -46,7 +47,8 @@ description: |
   Datadog limits the requests per endpoint and says how long to wait in `X-RateLimit-Reset`,
   which this manifest waits for. A Pipeline without `limits` stops at 100 requests, 100 pages and
   100,000 records: `events` takes a request for each 1,000, so set `limits.max_requests`,
-  `max_pages` and `max_records` for a long history.
+  `max_pages` and `max_records` for a long history. A run must be able to read more than one day
+  of events: with more than about 80,000 a day, raise the three limits.
 
   Not covered: logs, metric points and metric names, traces, RUM, synthetic tests, downtimes,
   notebooks, the widgets of dashboards, the history of SLOs, the timeline of incidents, roles and
@@ -751,6 +753,8 @@ streams:
         {{ format_datetime(str_to_datetime(format_datetime(now_utc() - duration('P8D'), '%Y-%m-%dT00:00:00Z')), '%s') }}
       sort_field: name
       sort_dir: asc
+      include_muted_hosts_data: "true"
+      include_hosts_metadata: "true"
     records_path:
       - host_list
     primary_key:

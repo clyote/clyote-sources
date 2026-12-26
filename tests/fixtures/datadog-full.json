@@ -346,7 +346,9 @@
             "sort_field": "name",
             "sort_dir": "asc",
             "start": "0",
-            "count": "1000"
+            "count": "1000",
+            "include_muted_hosts_data": "true",
+            "include_hosts_metadata": "true"
           },
           "headers": {
             "DD-API-KEY": "FAKE-datadog-api-key",
