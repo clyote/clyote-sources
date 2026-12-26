@@ -1,0 +1,485 @@
+{
+  "source": "datadog",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.{{ config.site }}/"
+  ],
+  "config": {
+    "site": "datadoghq.eu"
+  },
+  "secrets": {
+    "api_key": "FAKE-datadog-api-key",
+    "application_key": "FAKE-datadog-application-key"
+  },
+  "streams": {
+    "monitors": "full_refresh",
+    "dashboards": "full_refresh",
+    "events": "full_refresh",
+    "incidents": "full_refresh",
+    "slos": "full_refresh",
+    "users": "full_refresh",
+    "hosts": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v1/monitor",
+          "query": {
+            "page": "0",
+            "page_size": "1000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "errors": [
+              "Too many requests"
+            ]
+          },
+          "status": 429,
+          "response_headers": {
+            "X-RateLimit-Reset": "1"
+          }
+        },
+        {
+          "path": "/api/v1/monitor",
+          "query": {
+            "page": "0",
+            "page_size": "1000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 101,
+              "name": "Sample monitor 101",
+              "type": "metric alert",
+              "query": "avg(last_5m):avg:system.cpu.user{*} > 90",
+              "message": "Sample",
+              "tags": [
+                "team:sample"
+              ],
+              "priority": null,
+              "overall_state": "OK",
+              "multi": false,
+              "created": "2026-01-10T10:00:00.000000+00:00",
+              "modified": "2026-02-10T10:00:00+00:00",
+              "creator": {
+                "email": "reader@example.com",
+                "handle": "reader@example.com",
+                "name": "Sample Person"
+              },
+              "options": {},
+              "restricted_roles": null
+            },
+            {
+              "id": 102,
+              "name": "Sample monitor 102",
+              "type": "metric alert",
+              "query": "avg(last_5m):avg:system.cpu.user{*} > 90",
+              "message": "Sample",
+              "tags": [
+                "team:sample"
+              ],
+              "priority": null,
+              "overall_state": "OK",
+              "multi": false,
+              "created": "2026-01-10T10:00:00.000000+00:00",
+              "modified": "2026-02-10T10:00:00+00:00",
+              "creator": {
+                "email": "reader@example.com",
+                "handle": "reader@example.com",
+                "name": "Sample Person"
+              },
+              "options": {},
+              "restricted_roles": null
+            }
+          ]
+        },
+        {
+          "path": "/api/v1/dashboard",
+          "query": {
+            "count": "100",
+            "start": "0"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "dashboards": [
+              {
+                "id": "abc-def-ghi",
+                "title": "Sample dashboard",
+                "description": null,
+                "layout_type": "ordered",
+                "url": "/dashboard/abc-def-ghi/sample",
+                "is_read_only": false,
+                "author_handle": "reader@example.com",
+                "created_at": "2026-01-10T10:00:00.000000+00:00",
+                "modified_at": "2026-02-01T10:00:00.000000+00:00"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/events",
+          "query": {
+            "sort": "timestamp",
+            "page[limit]": "1000",
+            "filter[from]": "1420070400000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "AAAA1",
+                "type": "event",
+                "attributes": {
+                  "attributes": {
+                    "title": "First",
+                    "monitor_id": 101
+                  },
+                  "message": "Sample event",
+                  "status": "info",
+                  "host": "sample-host",
+                  "service": "sample-service",
+                  "tags": [
+                    "env:example"
+                  ],
+                  "timestamp": "2026-03-01T10:00:00.000Z"
+                }
+              }
+            ],
+            "meta": {
+              "elapsed": 5,
+              "status": "done",
+              "page": {
+                "after": "FAKE-cursor-2"
+              }
+            }
+          },
+          "ignore_query": [
+            "filter[to]"
+          ]
+        },
+        {
+          "path": "/api/v2/events",
+          "query": {
+            "sort": "timestamp",
+            "page[limit]": "1000",
+            "filter[from]": "1420070400000",
+            "page[cursor]": "FAKE-cursor-2"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "AAAA2",
+                "type": "event",
+                "attributes": {
+                  "attributes": {
+                    "title": "Second",
+                    "monitor_id": 101
+                  },
+                  "message": "Sample event",
+                  "status": "info",
+                  "host": "sample-host",
+                  "service": "sample-service",
+                  "tags": [
+                    "env:example"
+                  ],
+                  "timestamp": "2026-03-02T11:00:00.000Z"
+                }
+              }
+            ],
+            "meta": {
+              "elapsed": 5,
+              "status": "done"
+            }
+          },
+          "ignore_query": [
+            "filter[to]"
+          ]
+        },
+        {
+          "path": "/api/v2/incidents",
+          "query": {
+            "page[offset]": "0",
+            "page[size]": "100"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "type": "incidents",
+                "attributes": {
+                  "title": "Sample incident",
+                  "public_id": 1,
+                  "state": "resolved",
+                  "severity": "SEV-3",
+                  "customer_impacted": false,
+                  "created": "2026-03-01T10:00:00+00:00",
+                  "resolved": null,
+                  "time_to_resolve": 3600
+                },
+                "relationships": {}
+              }
+            ],
+            "meta": {
+              "pagination": {
+                "offset": 0,
+                "next_offset": 1,
+                "size": 100
+              }
+            }
+          }
+        },
+        {
+          "path": "/api/v1/slo",
+          "query": {
+            "offset": "0",
+            "limit": "1000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "a1b2c3",
+                "name": "Sample SLO",
+                "type": "metric",
+                "description": null,
+                "tags": [
+                  "team:sample"
+                ],
+                "thresholds": [
+                  {
+                    "timeframe": "30d",
+                    "target": 99.9
+                  }
+                ],
+                "target_threshold": 99.9,
+                "timeframe": "30d",
+                "query": {
+                  "numerator": "sum:sample.good{*}",
+                  "denominator": "sum:sample.all{*}"
+                },
+                "created_at": 1700000000,
+                "modified_at": 1700000500
+              }
+            ],
+            "errors": [],
+            "metadata": {
+              "page": {
+                "total_count": 1,
+                "total_filtered_count": 1
+              }
+            }
+          }
+        },
+        {
+          "path": "/api/v2/users",
+          "query": {
+            "page[number]": "0",
+            "page[size]": "100"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "00000000-0000-0000-0000-0000000000aa",
+                "type": "users",
+                "attributes": {
+                  "name": null,
+                  "email": "reader@example.com",
+                  "handle": "reader@example.com",
+                  "status": "Active",
+                  "disabled": false,
+                  "verified": true,
+                  "service_account": false,
+                  "created_at": "2025-05-05T05:05:05.000000+00:00",
+                  "last_login_time": null
+                },
+                "relationships": {}
+              }
+            ],
+            "meta": {
+              "page": {
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "path": "/api/v1/hosts",
+          "query": {
+            "from": "{today-8:unix}",
+            "sort_field": "name",
+            "sort_dir": "asc",
+            "start": "0",
+            "count": "1000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "host_list": [
+              {
+                "name": "sample-host",
+                "host_name": "sample-host",
+                "id": 4000000001,
+                "up": true,
+                "is_muted": false,
+                "last_reported_time": 1767000000,
+                "apps": [
+                  "agent"
+                ],
+                "sources": [
+                  "agent"
+                ],
+                "aliases": [],
+                "tags_by_source": {
+                  "Datadog": [
+                    "env:example"
+                  ]
+                }
+              }
+            ],
+            "total_matching": 1,
+            "total_returned": 1
+          }
+        }
+      ],
+      "rows": {
+        "monitors": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 101,
+              "name": "Sample monitor 101",
+              "priority": null,
+              "modified": "2026-02-10T10:00:00Z"
+            },
+            {
+              "id": 102
+            }
+          ]
+        },
+        "dashboards": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "abc-def-ghi",
+              "created_at": "2026-01-10T10:00:00Z"
+            }
+          ]
+        },
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "AAAA1",
+              "timestamp": "2026-03-01T10:00:00Z",
+              "title": "First",
+              "monitor_id": 101,
+              "host": "sample-host"
+            },
+            {
+              "id": "AAAA2"
+            }
+          ]
+        },
+        "incidents": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "00000000-0000-0000-0000-000000000001",
+              "public_id": 1,
+              "severity": "SEV-3",
+              "resolved": null,
+              "time_to_resolve": 3600,
+              "created": "2026-03-01T10:00:00Z"
+            }
+          ]
+        },
+        "slos": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "a1b2c3",
+              "target_threshold": 99.9,
+              "created_at": 1700000000
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "00000000-0000-0000-0000-0000000000aa",
+              "email": "reader@example.com",
+              "disabled": false,
+              "last_login_time": null,
+              "created_at": "2025-05-05T05:05:05Z"
+            }
+          ]
+        },
+        "hosts": {
+          "key": [
+            "name"
+          ],
+          "rows": [
+            {
+              "name": "sample-host",
+              "id": 4000000001,
+              "up": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
