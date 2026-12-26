@@ -26,6 +26,9 @@ description: |
   again and `append_deduped` keeps one row each. `payments` and `orders` are read one location at
   a time, with a cursor for each; every location is asked, inactive ones too.
 
+  Square lists only customers with a name, a company name, an e-mail address or a phone number:
+  an order or a payment can name a `customer_id` that has no row in `customers`.
+
   `start_date` bounds `payments` and `refunds` by creation time and `orders` by update time, in a
   full refresh too. It does not bound `customers` or `catalog_objects`. Without the bound sent,
   Square would list only the last year of payments and refunds. Offline orders can take up to 72
@@ -474,9 +477,12 @@ streams:
       limit: 500
       query:
         filter:
+          # Without an end it is the time of the first request: an order updated while the pages
+          # are read would leave the search. The end is the coming midnight, as for customers.
           date_time_filter:
             updated_at:
               start_at: "{{ stream_interval.start_time }}"
+              end_at: "{{ format_datetime(now_utc() + duration('P1D'), '%Y-%m-%dT00:00:00Z') }}"
         sort:
           # The sort field must be the field filtered.
           sort_field: UPDATED_AT

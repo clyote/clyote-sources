@@ -167,7 +167,8 @@
               "filter": {
                 "date_time_filter": {
                   "updated_at": {
-                    "start_at": "{today-60}T00:00:00Z"
+                    "start_at": "{today-60}T00:00:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
                   }
                 }
               },
@@ -211,7 +212,8 @@
               "filter": {
                 "date_time_filter": {
                   "updated_at": {
-                    "start_at": "{today-60}T00:00:00Z"
+                    "start_at": "{today-60}T00:00:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
                   }
                 }
               },
@@ -255,7 +257,8 @@
               "filter": {
                 "date_time_filter": {
                   "updated_at": {
-                    "start_at": "{today-60}T00:00:00Z"
+                    "start_at": "{today-60}T00:00:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
                   }
                 }
               },
@@ -635,7 +638,8 @@
               "filter": {
                 "date_time_filter": {
                   "updated_at": {
-                    "start_at": "{today-8}T09:55:00Z"
+                    "start_at": "{today-8}T09:55:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
                   }
                 }
               },
@@ -678,7 +682,8 @@
               "filter": {
                 "date_time_filter": {
                   "updated_at": {
-                    "start_at": "{today-12}T09:55:00Z"
+                    "start_at": "{today-12}T09:55:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
                   }
                 }
               },
