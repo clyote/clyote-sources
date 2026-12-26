@@ -1,0 +1,2654 @@
+{
+  "source": "freshdesk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.subdomain }}.freshdesk.com/"
+  ],
+  "config": {
+    "subdomain": "example"
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "tickets": "full_refresh",
+    "contacts": "full_refresh",
+    "companies": "full_refresh",
+    "agents": "full_refresh",
+    "groups": "full_refresh",
+    "satisfaction_ratings": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/tickets",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "include": "description,stats",
+            "order_by": "updated_at",
+            "order_type": "asc",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 1,
+              "subject": "Sample request 1",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:01:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 2,
+              "subject": "Sample request 2",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:02:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 3,
+              "subject": "Sample request 3",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:03:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 4,
+              "subject": "Sample request 4",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:04:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 5,
+              "subject": "Sample request 5",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:05:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 6,
+              "subject": "Sample request 6",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:06:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 7,
+              "subject": "Sample request 7",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:07:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 8,
+              "subject": "Sample request 8",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:08:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 9,
+              "subject": "Sample request 9",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:09:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 10,
+              "subject": "Sample request 10",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:10:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 11,
+              "subject": "Sample request 11",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:11:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 12,
+              "subject": "Sample request 12",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:12:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 13,
+              "subject": "Sample request 13",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:13:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 14,
+              "subject": "Sample request 14",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:14:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 15,
+              "subject": "Sample request 15",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:15:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 16,
+              "subject": "Sample request 16",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:16:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 17,
+              "subject": "Sample request 17",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:17:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 18,
+              "subject": "Sample request 18",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:18:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 19,
+              "subject": "Sample request 19",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:19:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 20,
+              "subject": "Sample request 20",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:20:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 21,
+              "subject": "Sample request 21",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:21:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 22,
+              "subject": "Sample request 22",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:22:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 23,
+              "subject": "Sample request 23",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:23:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 24,
+              "subject": "Sample request 24",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:24:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 25,
+              "subject": "Sample request 25",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:25:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 26,
+              "subject": "Sample request 26",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:26:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 27,
+              "subject": "Sample request 27",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:27:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 28,
+              "subject": "Sample request 28",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:28:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 29,
+              "subject": "Sample request 29",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:29:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 30,
+              "subject": "Sample request 30",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:30:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 31,
+              "subject": "Sample request 31",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:31:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 32,
+              "subject": "Sample request 32",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:32:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 33,
+              "subject": "Sample request 33",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:33:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 34,
+              "subject": "Sample request 34",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:34:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 35,
+              "subject": "Sample request 35",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:35:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 36,
+              "subject": "Sample request 36",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:36:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 37,
+              "subject": "Sample request 37",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:37:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 38,
+              "subject": "Sample request 38",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:38:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 39,
+              "subject": "Sample request 39",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:39:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 40,
+              "subject": "Sample request 40",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:40:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 41,
+              "subject": "Sample request 41",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:41:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 42,
+              "subject": "Sample request 42",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:42:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 43,
+              "subject": "Sample request 43",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:43:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 44,
+              "subject": "Sample request 44",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:44:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 45,
+              "subject": "Sample request 45",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:45:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 46,
+              "subject": "Sample request 46",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:46:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 47,
+              "subject": "Sample request 47",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:47:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 48,
+              "subject": "Sample request 48",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:48:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 49,
+              "subject": "Sample request 49",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:49:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 50,
+              "subject": "Sample request 50",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:50:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 51,
+              "subject": "Sample request 51",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:51:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 52,
+              "subject": "Sample request 52",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:52:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 53,
+              "subject": "Sample request 53",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:53:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 54,
+              "subject": "Sample request 54",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:54:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 55,
+              "subject": "Sample request 55",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:55:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 56,
+              "subject": "Sample request 56",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:56:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 57,
+              "subject": "Sample request 57",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:57:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 58,
+              "subject": "Sample request 58",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:58:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 59,
+              "subject": "Sample request 59",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:59:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 60,
+              "subject": "Sample request 60",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:00:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 61,
+              "subject": "Sample request 61",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:01:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 62,
+              "subject": "Sample request 62",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:02:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 63,
+              "subject": "Sample request 63",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:03:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 64,
+              "subject": "Sample request 64",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:04:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 65,
+              "subject": "Sample request 65",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:05:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 66,
+              "subject": "Sample request 66",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:06:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 67,
+              "subject": "Sample request 67",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:07:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 68,
+              "subject": "Sample request 68",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:08:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 69,
+              "subject": "Sample request 69",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:09:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 70,
+              "subject": "Sample request 70",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:10:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 71,
+              "subject": "Sample request 71",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:11:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 72,
+              "subject": "Sample request 72",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:12:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 73,
+              "subject": "Sample request 73",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:13:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 74,
+              "subject": "Sample request 74",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:14:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 75,
+              "subject": "Sample request 75",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:15:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 76,
+              "subject": "Sample request 76",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:16:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 77,
+              "subject": "Sample request 77",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:17:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 78,
+              "subject": "Sample request 78",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:18:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 79,
+              "subject": "Sample request 79",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:19:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 80,
+              "subject": "Sample request 80",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:20:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 81,
+              "subject": "Sample request 81",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:21:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 82,
+              "subject": "Sample request 82",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:22:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 83,
+              "subject": "Sample request 83",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:23:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 84,
+              "subject": "Sample request 84",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:24:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 85,
+              "subject": "Sample request 85",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:25:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 86,
+              "subject": "Sample request 86",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:26:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 87,
+              "subject": "Sample request 87",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:27:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 88,
+              "subject": "Sample request 88",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:28:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 89,
+              "subject": "Sample request 89",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:29:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 90,
+              "subject": "Sample request 90",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:30:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 91,
+              "subject": "Sample request 91",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:31:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 92,
+              "subject": "Sample request 92",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:32:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 93,
+              "subject": "Sample request 93",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:33:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 94,
+              "subject": "Sample request 94",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:34:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 95,
+              "subject": "Sample request 95",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:35:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 96,
+              "subject": "Sample request 96",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:36:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 97,
+              "subject": "Sample request 97",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:37:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 98,
+              "subject": "Sample request 98",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:38:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 99,
+              "subject": "Sample request 99",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:39:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 100,
+              "subject": "Sample request 100",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:40:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/tickets",
+          "query": {
+            "page": "2",
+            "per_page": "100",
+            "include": "description,stats",
+            "order_by": "updated_at",
+            "order_type": "asc",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "description": "slow down"
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/api/v2/tickets",
+          "query": {
+            "page": "2",
+            "per_page": "100",
+            "include": "description,stats",
+            "order_by": "updated_at",
+            "order_type": "asc",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 101,
+              "subject": "Sample request 101",
+              "status": 4,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:41:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 102,
+              "subject": "Sample request 102",
+              "status": 5,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T01:42:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/contacts",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 101,
+              "name": "Sample Person",
+              "email": "person101@example.com",
+              "active": true,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:02:00Z",
+              "tags": [],
+              "other_companies": [],
+              "custom_fields": {}
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/companies",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 8,
+              "name": "Example Company",
+              "domains": [
+                "example.com"
+              ],
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:05:00Z",
+              "renewal_date": null,
+              "industry": null,
+              "custom_fields": {}
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/agents",
+          "query": {
+            "page": "1",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 201,
+              "type": "support_agent",
+              "available": true,
+              "occasional": false,
+              "ticket_scope": 1,
+              "available_since": null,
+              "contact": {
+                "name": "Sample Agent",
+                "email": "agent@example.com"
+              },
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:01:00Z"
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/admin/groups",
+          "query": {
+            "page": "1",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 301,
+              "name": "Sample group",
+              "description": "An invented group",
+              "escalate_to": null,
+              "agent_ids": [
+                201
+              ],
+              "type": "support_agent_group",
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:01:00Z"
+            },
+            {
+              "id": 302,
+              "name": "Sample group 302",
+              "description": "An invented group",
+              "escalate_to": 2,
+              "agent_ids": [
+                201
+              ],
+              "type": "support_agent_group",
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:01:00Z"
+            },
+            {
+              "id": 303,
+              "name": "Sample group 303",
+              "description": "An invented group",
+              "escalate_to": [
+                6
+              ],
+              "agent_ids": [
+                201
+              ],
+              "type": "support_agent_group",
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:01:00Z"
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/surveys/satisfaction_ratings",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "created_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 401,
+              "survey_id": 1,
+              "user_id": 101,
+              "agent_id": 201,
+              "group_id": null,
+              "ticket_id": 1,
+              "feedback": "Invented feedback",
+              "ratings": {
+                "default_question": 103
+              },
+              "created_at": "2026-01-01T00:09:00Z",
+              "updated_at": "2026-01-01T00:09:00Z"
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "tickets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "subject": "Sample request 1"
+            },
+            {
+              "id": 2,
+              "subject": "Sample request 2"
+            },
+            {
+              "id": 3,
+              "subject": "Sample request 3"
+            },
+            {
+              "id": 4,
+              "subject": "Sample request 4"
+            },
+            {
+              "id": 5,
+              "subject": "Sample request 5"
+            },
+            {
+              "id": 6,
+              "subject": "Sample request 6"
+            },
+            {
+              "id": 7,
+              "subject": "Sample request 7"
+            },
+            {
+              "id": 8,
+              "subject": "Sample request 8"
+            },
+            {
+              "id": 9,
+              "subject": "Sample request 9"
+            },
+            {
+              "id": 10,
+              "subject": "Sample request 10"
+            },
+            {
+              "id": 11,
+              "subject": "Sample request 11"
+            },
+            {
+              "id": 12,
+              "subject": "Sample request 12"
+            },
+            {
+              "id": 13,
+              "subject": "Sample request 13"
+            },
+            {
+              "id": 14,
+              "subject": "Sample request 14"
+            },
+            {
+              "id": 15,
+              "subject": "Sample request 15"
+            },
+            {
+              "id": 16,
+              "subject": "Sample request 16"
+            },
+            {
+              "id": 17,
+              "subject": "Sample request 17"
+            },
+            {
+              "id": 18,
+              "subject": "Sample request 18"
+            },
+            {
+              "id": 19,
+              "subject": "Sample request 19"
+            },
+            {
+              "id": 20,
+              "subject": "Sample request 20"
+            },
+            {
+              "id": 21,
+              "subject": "Sample request 21"
+            },
+            {
+              "id": 22,
+              "subject": "Sample request 22"
+            },
+            {
+              "id": 23,
+              "subject": "Sample request 23"
+            },
+            {
+              "id": 24,
+              "subject": "Sample request 24"
+            },
+            {
+              "id": 25,
+              "subject": "Sample request 25"
+            },
+            {
+              "id": 26,
+              "subject": "Sample request 26"
+            },
+            {
+              "id": 27,
+              "subject": "Sample request 27"
+            },
+            {
+              "id": 28,
+              "subject": "Sample request 28"
+            },
+            {
+              "id": 29,
+              "subject": "Sample request 29"
+            },
+            {
+              "id": 30,
+              "subject": "Sample request 30"
+            },
+            {
+              "id": 31,
+              "subject": "Sample request 31"
+            },
+            {
+              "id": 32,
+              "subject": "Sample request 32"
+            },
+            {
+              "id": 33,
+              "subject": "Sample request 33"
+            },
+            {
+              "id": 34,
+              "subject": "Sample request 34"
+            },
+            {
+              "id": 35,
+              "subject": "Sample request 35"
+            },
+            {
+              "id": 36,
+              "subject": "Sample request 36"
+            },
+            {
+              "id": 37,
+              "subject": "Sample request 37"
+            },
+            {
+              "id": 38,
+              "subject": "Sample request 38"
+            },
+            {
+              "id": 39,
+              "subject": "Sample request 39"
+            },
+            {
+              "id": 40,
+              "subject": "Sample request 40"
+            },
+            {
+              "id": 41,
+              "subject": "Sample request 41"
+            },
+            {
+              "id": 42,
+              "subject": "Sample request 42"
+            },
+            {
+              "id": 43,
+              "subject": "Sample request 43"
+            },
+            {
+              "id": 44,
+              "subject": "Sample request 44"
+            },
+            {
+              "id": 45,
+              "subject": "Sample request 45"
+            },
+            {
+              "id": 46,
+              "subject": "Sample request 46"
+            },
+            {
+              "id": 47,
+              "subject": "Sample request 47"
+            },
+            {
+              "id": 48,
+              "subject": "Sample request 48"
+            },
+            {
+              "id": 49,
+              "subject": "Sample request 49"
+            },
+            {
+              "id": 50,
+              "subject": "Sample request 50"
+            },
+            {
+              "id": 51,
+              "subject": "Sample request 51"
+            },
+            {
+              "id": 52,
+              "subject": "Sample request 52"
+            },
+            {
+              "id": 53,
+              "subject": "Sample request 53"
+            },
+            {
+              "id": 54,
+              "subject": "Sample request 54"
+            },
+            {
+              "id": 55,
+              "subject": "Sample request 55"
+            },
+            {
+              "id": 56,
+              "subject": "Sample request 56"
+            },
+            {
+              "id": 57,
+              "subject": "Sample request 57"
+            },
+            {
+              "id": 58,
+              "subject": "Sample request 58"
+            },
+            {
+              "id": 59,
+              "subject": "Sample request 59"
+            },
+            {
+              "id": 60,
+              "subject": "Sample request 60"
+            },
+            {
+              "id": 61,
+              "subject": "Sample request 61"
+            },
+            {
+              "id": 62,
+              "subject": "Sample request 62"
+            },
+            {
+              "id": 63,
+              "subject": "Sample request 63"
+            },
+            {
+              "id": 64,
+              "subject": "Sample request 64"
+            },
+            {
+              "id": 65,
+              "subject": "Sample request 65"
+            },
+            {
+              "id": 66,
+              "subject": "Sample request 66"
+            },
+            {
+              "id": 67,
+              "subject": "Sample request 67"
+            },
+            {
+              "id": 68,
+              "subject": "Sample request 68"
+            },
+            {
+              "id": 69,
+              "subject": "Sample request 69"
+            },
+            {
+              "id": 70,
+              "subject": "Sample request 70"
+            },
+            {
+              "id": 71,
+              "subject": "Sample request 71"
+            },
+            {
+              "id": 72,
+              "subject": "Sample request 72"
+            },
+            {
+              "id": 73,
+              "subject": "Sample request 73"
+            },
+            {
+              "id": 74,
+              "subject": "Sample request 74"
+            },
+            {
+              "id": 75,
+              "subject": "Sample request 75"
+            },
+            {
+              "id": 76,
+              "subject": "Sample request 76"
+            },
+            {
+              "id": 77,
+              "subject": "Sample request 77"
+            },
+            {
+              "id": 78,
+              "subject": "Sample request 78"
+            },
+            {
+              "id": 79,
+              "subject": "Sample request 79"
+            },
+            {
+              "id": 80,
+              "subject": "Sample request 80"
+            },
+            {
+              "id": 81,
+              "subject": "Sample request 81"
+            },
+            {
+              "id": 82,
+              "subject": "Sample request 82"
+            },
+            {
+              "id": 83,
+              "subject": "Sample request 83"
+            },
+            {
+              "id": 84,
+              "subject": "Sample request 84"
+            },
+            {
+              "id": 85,
+              "subject": "Sample request 85"
+            },
+            {
+              "id": 86,
+              "subject": "Sample request 86"
+            },
+            {
+              "id": 87,
+              "subject": "Sample request 87"
+            },
+            {
+              "id": 88,
+              "subject": "Sample request 88"
+            },
+            {
+              "id": 89,
+              "subject": "Sample request 89"
+            },
+            {
+              "id": 90,
+              "subject": "Sample request 90"
+            },
+            {
+              "id": 91,
+              "subject": "Sample request 91"
+            },
+            {
+              "id": 92,
+              "subject": "Sample request 92"
+            },
+            {
+              "id": 93,
+              "subject": "Sample request 93"
+            },
+            {
+              "id": 94,
+              "subject": "Sample request 94"
+            },
+            {
+              "id": 95,
+              "subject": "Sample request 95"
+            },
+            {
+              "id": 96,
+              "subject": "Sample request 96"
+            },
+            {
+              "id": 97,
+              "subject": "Sample request 97"
+            },
+            {
+              "id": 98,
+              "subject": "Sample request 98"
+            },
+            {
+              "id": 99,
+              "subject": "Sample request 99"
+            },
+            {
+              "id": 100,
+              "subject": "Sample request 100"
+            },
+            {
+              "id": 101,
+              "status": 4
+            },
+            {
+              "id": 102,
+              "status": 5
+            }
+          ]
+        },
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 101,
+              "email": "person101@example.com"
+            }
+          ]
+        },
+        "companies": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 8,
+              "name": "Example Company"
+            }
+          ]
+        },
+        "agents": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 201,
+              "ticket_scope": 1
+            }
+          ]
+        },
+        "groups": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 301,
+              "name": "Sample group",
+              "escalate_to": null
+            },
+            {
+              "id": 302,
+              "name": "Sample group 302",
+              "escalate_to": "2"
+            },
+            {
+              "id": 303,
+              "name": "Sample group 303",
+              "escalate_to": "[6]"
+            }
+          ]
+        },
+        "satisfaction_ratings": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 401,
+              "ticket_id": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

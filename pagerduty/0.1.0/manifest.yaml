@@ -1,0 +1,801 @@
+api_version: clyote/v1
+kind: manifest
+id: pagerduty
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  PagerDuty: incidents, log entries, services, users, teams, escalation policies and schedules of
+  one account, through REST API version 2 and, for shift-based schedules, `v3/schedules`. Read
+  only.
+
+  Sign-in is a REST API key given as a secret. An account administrator can make an account key
+  and mark it read-only, which is enough and the least this needs. A user key, where the account
+  has them, reads what its user may see. `api_host` names the service region: `api.pagerduty.com`
+  (US, the default) or `api.eu.pagerduty.com` (EU).
+
+  `services`, `users`, `teams`, `escalation_policies`, `schedules` and `shift_schedules` are read in
+  full on every run; `overwrite` fits them. `teams` needs the ability `teams` of the account:
+  without it the API answers 402 and the run fails, so leave the stream out.
+
+  PagerDuty has two kinds of schedule, each with a list of its own: `schedules` holds the
+  layer-based ones only, and `shift_schedules` the shift-based ones, so load both. A schedule
+  upgraded to shifts keeps its id, leaves `schedules` and is listed in `shift_schedules`. That
+  list gives only `id`, `type`, `summary` (the name), `self` and `html_url`: rotations, users
+  and teams are not read. A schedule that the key may not read is left out of it with no error.
+  PagerDuty says that some accounts may not have shift-based schedules yet, and not what
+  `v3/schedules` answers to them: if the run fails on `shift_schedules`, leave the stream out.
+
+  `incidents` and `log_entries` can be read incrementally by `created_at`; load them with
+  `append_deduped`, in a Pipeline of their own. Both are asked in windows of 30 days from
+  `start_date` (365 days before the run by default) with `since` and `until`, which bound a full
+  refresh too. `since` and `until` are sent with milliseconds, and a window ends one millisecond
+  before the next one starts.
+
+  The API has no filter by the time of change of an incident. `incidents` therefore reads again
+  the incidents created in the `incident_lookback_days` (30) before the newest one seen: a change
+  of status, assignment or priority of an older incident is not read. `log_entries` records what
+  happens to incidents as entries of their own, each read once when it is made; each run asks
+  again from one hour before the newest. The documentation does not say by which time `since` and
+  `until` choose incidents and log entries; the manifest takes it to be `created_at`.
+
+  A deleted record is not reported: an incremental load keeps its last row, and a full refresh
+  with `overwrite` drops it.
+
+  Limits that can lose or repeat rows. The API reaches at most 10,000 records of one query by
+  offset, so a window whose total is more is cut in two, down to one minute, below which the run
+  fails. The lists are counted by position: a record that is deleted while a list is being paged
+  can make the next page skip one. A skipped row of an incremental stream is read again only if it
+  is still inside the lookback. The six lists read in full have no time filter, so one with more
+  than 10,000 records fails.
+
+  An `overwrite` in which a selected stream has no record at all, as `schedules` or
+  `shift_schedules` of an account without schedules of that kind, is refused unless the
+  destination sets `reject_empty_overwrite: false`.
+
+  Rate limits: 960 requests a minute for each key. Clyote sends at most 900 a minute, and on a 429
+  waits the seconds `ratelimit-reset` says.
+
+  Not covered: alerts, notes, on-call entries, priorities, business services, maintenance windows,
+  notifications, analytics, audit records and event orchestrations.
+
+  Written from the public documentation and the published OpenAPI document, without an account.
+  Never run against the live service. Tell us what you find. The pages read:
+  https://docs.pagerduty.com/developer/authentication
+  https://docs.pagerduty.com/developer/pagination
+  https://docs.pagerduty.com/developer/rest-api-rate-limits
+  https://docs.pagerduty.com/developer/rest-api-overview
+  https://docs.pagerduty.com/developer/versioning
+  https://docs.pagerduty.com/developer/api-concepts
+  https://docs.pagerduty.com/developer/types
+  https://docs.pagerduty.com/developer/errors
+  https://docs.pagerduty.com/get-started/service-regions
+  https://docs.pagerduty.com/account-admin/api-access-keys
+  https://docs.pagerduty.com/developer/schedules-v2-to-v3-upgrade
+  https://docs.pagerduty.com/incident-management/schedules/shift-based-schedules
+  https://docs.pagerduty.com/developer/api/reference/rest/schedules_v3/list-schedules-v3
+  https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_key
+  properties:
+    api_key:
+      description: A REST API key of the account or of a user. A read-only key is enough.
+      type: string
+      secret: true
+    api_host:
+      description: >-
+        The host of the service region of the account: `api.pagerduty.com` (US) or
+        `api.eu.pagerduty.com` (EU).
+      type: string
+      enum:
+        - api.pagerduty.com
+        - api.eu.pagerduty.com
+      default: api.pagerduty.com
+    start_date:
+      description: >-
+        Read incidents created and log entries made at or after this UTC time. The default is
+        365 days before the run. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+    incident_lookback_days:
+      description: >-
+        How many days before the newest incident seen an incremental load reads again, to bring
+        the changes of those incidents.
+      type: integer
+      minimum: 0
+      maximum: 365
+      default: 30
+base_url: "https://{{ config.api_host }}/"
+auth:
+  type: api_key
+  header: Authorization
+  token: "Token token={{ config.api_key }}"
+headers:
+  Accept: application/vnd.pagerduty+json;version=2
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 900
+  backoff:
+    # The seconds left until the limit is reset.
+    - from_header:
+        header: ratelimit-reset
+        max_wait_seconds: 120
+    - exponential:
+        factor: 2
+  rules:
+    - action: fail
+      http_codes:
+        - 400
+        - 401
+        - 402
+        - 403
+        - 404
+    - action: rate_limited
+      http_codes:
+        - 429
+    - action: retry
+      http_codes:
+        - 408
+        - 500
+        - 502
+        - 503
+        - 504
+# Below the 960 requests a minute of one key.
+api_budget:
+  max_requests: 900
+  window_seconds: 60
+  max_concurrency: 1
+check:
+  stream_names:
+    - services
+streams:
+  - name: incidents
+    path: incidents
+    method: GET
+    params:
+      limit: "100"
+      time_zone: UTC
+      total: "true"
+      sort_by: "created_at:asc"
+    records_path:
+      - incidents
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    incremental:
+      cursor_field: created_at
+      format: "%Y-%m-%dT%H:%M:%S.%_msZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: >-
+        {{ config.start_date if config.start_date is defined
+        else format_datetime(now_utc() - duration('P365D'), '%Y-%m-%dT%H:%M:%SZ') }}
+      step: P30D
+      # A window ends a millisecond before the next one starts, so that the whole second on the
+      # edge is in one window whether `until` includes its instant or not.
+      granularity: PT0.001S
+      lookback: "P{{ config.incident_lookback_days }}D"
+      start_param: since
+      end_param: until
+      split_window:
+        min_window: PT1M
+        failure_message: "More than 10,000 records in a time too short to split."
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 900
+      backoff:
+        - from_header:
+            header: ratelimit-reset
+            max_wait_seconds: 120
+        - exponential:
+            factor: 2
+      rules:
+        - action: fail
+          http_codes:
+            - 400
+            - 401
+            - 402
+            - 403
+            - 404
+        - action: rate_limited
+          http_codes:
+            - 429
+        - action: retry
+          http_codes:
+            - 408
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: split_request_window
+          predicate: >-
+            {{ response.total is defined and response.total is not none
+            and response.total > 10000 }}
+    transformations:
+      add_fields:
+        service_id:
+          value: >-
+            {{ record.service.id if record.service else '' }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        incident_number:
+          type:
+            - integer
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        summary:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        urgency:
+          type:
+            - string
+            - "null"
+        incident_key:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        resolved_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_status_change_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        service_id:
+          type:
+            - string
+            - "null"
+        service:
+          type:
+            - object
+            - "null"
+        priority:
+          type:
+            - object
+            - "null"
+        assigned_via:
+          type:
+            - string
+            - "null"
+        assignments:
+          type:
+            - array
+            - "null"
+        acknowledgements:
+          type:
+            - array
+            - "null"
+        escalation_policy:
+          type:
+            - object
+            - "null"
+        teams:
+          type:
+            - array
+            - "null"
+        alert_counts:
+          type:
+            - object
+            - "null"
+        incident_type:
+          type:
+            - object
+            - "null"
+        resolve_reason:
+          type:
+            - object
+            - "null"
+        last_status_change_by:
+          type:
+            - object
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  - name: log_entries
+    path: log_entries
+    method: GET
+    params:
+      limit: "100"
+      time_zone: UTC
+      total: "true"
+    records_path:
+      - log_entries
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    incremental:
+      cursor_field: created_at
+      format: "%Y-%m-%dT%H:%M:%S.%_msZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: >-
+        {{ config.start_date if config.start_date is defined
+        else format_datetime(now_utc() - duration('P365D'), '%Y-%m-%dT%H:%M:%SZ') }}
+      step: P30D
+      # A window ends a millisecond before the next one starts, so that the whole second on the
+      # edge is in one window whether `until` includes its instant or not.
+      granularity: PT0.001S
+      lookback: PT1H
+      start_param: since
+      end_param: until
+      split_window:
+        min_window: PT1M
+        failure_message: "More than 10,000 records in a time too short to split."
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 900
+      backoff:
+        - from_header:
+            header: ratelimit-reset
+            max_wait_seconds: 120
+        - exponential:
+            factor: 2
+      rules:
+        - action: fail
+          http_codes:
+            - 400
+            - 401
+            - 402
+            - 403
+            - 404
+        - action: rate_limited
+          http_codes:
+            - 429
+        - action: retry
+          http_codes:
+            - 408
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: split_request_window
+          predicate: >-
+            {{ response.total is defined and response.total is not none
+            and response.total > 10000 }}
+    transformations:
+      add_fields:
+        incident_id:
+          value: >-
+            {{ record.incident.id if record.incident else '' }}
+          value_type: string
+        service_id:
+          value: >-
+            {{ record.service.id if record.service else '' }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        summary:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        incident_id:
+          type:
+            - string
+            - "null"
+        service_id:
+          type:
+            - string
+            - "null"
+        agent:
+          type:
+            - object
+            - "null"
+        channel:
+          type:
+            - object
+            - "null"
+        incident:
+          type:
+            - object
+            - "null"
+        service:
+          type:
+            - object
+            - "null"
+        teams:
+          type:
+            - array
+            - "null"
+        contexts:
+          type:
+            - array
+            - "null"
+        event_details:
+          type:
+            - object
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  - name: services
+    path: services
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - services
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_incident_timestamp:
+          type:
+            - string
+            - "null"
+          format: date-time
+        acknowledgement_timeout:
+          type:
+            - integer
+            - "null"
+        auto_resolve_timeout:
+          type:
+            - integer
+            - "null"
+        alert_creation:
+          type:
+            - string
+            - "null"
+        escalation_policy:
+          type:
+            - object
+            - "null"
+        teams:
+          type:
+            - array
+            - "null"
+        integrations:
+          type:
+            - array
+            - "null"
+        incident_urgency_rule:
+          type:
+            - object
+            - "null"
+        support_hours:
+          type:
+            - object
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  - name: users
+    path: users
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - users
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        role:
+          type:
+            - string
+            - "null"
+        job_title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        time_zone:
+          type:
+            - string
+            - "null"
+        invitation_sent:
+          type:
+            - boolean
+            - "null"
+        teams:
+          type:
+            - array
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  - name: teams
+    path: teams
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - teams
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        summary:
+          type:
+            - string
+            - "null"
+        default_role:
+          type:
+            - string
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  - name: escalation_policies
+    path: escalation_policies
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - escalation_policies
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        num_loops:
+          type:
+            - integer
+            - "null"
+        on_call_handoff_notifications:
+          type:
+            - string
+            - "null"
+        escalation_rules:
+          type:
+            - array
+            - "null"
+        services:
+          type:
+            - array
+            - "null"
+        teams:
+          type:
+            - array
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  - name: schedules
+    path: schedules
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - schedules
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        time_zone:
+          type:
+            - string
+            - "null"
+        users:
+          type:
+            - array
+            - "null"
+        teams:
+          type:
+            - array
+            - "null"
+        escalation_policies:
+          type:
+            - array
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  # The shift-based schedules, which the `schedules` list does not hold.
+  - name: shift_schedules
+    path: v3/schedules
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - schedules
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        summary:
+          type:
+            - string
+            - "null"
+        self:
+          type:
+            - string
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+questions:
+  - "How many incidents did each service have in each week, by urgency?"
+  - "What is the median time from created_at to resolved_at, by service?"
+  - "What is the median time to the first acknowledgement, by team?"
+  - "Which incidents are not resolved, and how old are they?"
+  - "How many times was each incident escalated?"
+  - "Which users were notified the most outside working hours?"
+  - "Which services have had no incident in the last 90 days?"
+  - "Which escalation policies have only one level?"

@@ -1,0 +1,37 @@
+{
+  "source": "acuity-scheduling",
+  "version": "0.1.0",
+  "hosts": [
+    "https://acuityscheduling.com/"
+  ],
+  "config": {
+    "user_id": "12345678",
+    "start_date": "{today-100}"
+  },
+  "secrets": {
+    "api_key": "FAKE-wrong-key-for-tests"
+  },
+  "streams": {
+    "calendars": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "401",
+      "exchanges": [
+        {
+          "path": "/api/v1/calendars",
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS13cm9uZy1rZXktZm9yLXRlc3Rz"
+          },
+          "status": 401,
+          "json": {
+            "status_code": 401,
+            "message": "Unauthorized",
+            "error": "unauthorized"
+          }
+        }
+      ]
+    }
+  ]
+}

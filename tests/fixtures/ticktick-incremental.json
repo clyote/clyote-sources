@@ -1,0 +1,165 @@
+{
+  "source": "ticktick",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.ticktick.com/"
+  ],
+  "config": {
+    "completed_from": "{today-100}T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "completed_tasks": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/open/v1/task/completed",
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-100}T00:00:00.000+0000",
+            "endDate": "sent"
+          },
+          "json": [
+            {
+              "id": "task-004",
+              "projectId": "project-001",
+              "title": "Sample task 4",
+              "status": 2,
+              "priority": 1,
+              "isAllDay": false,
+              "timeZone": "America/Los_Angeles",
+              "tags": [
+                "work"
+              ],
+              "startDate": "2026-03-05T09:00:00+0000",
+              "dueDate": "2026-03-06T09:00:00.000+0000",
+              "items": [],
+              "kind": "TEXT",
+              "sortOrder": -1099511627776,
+              "completedTime": "{today-30}T10:00:00.000+0000"
+            },
+            {
+              "id": "task-005",
+              "projectId": "project-001",
+              "title": "Sample task 5",
+              "status": 2,
+              "priority": 1,
+              "isAllDay": false,
+              "timeZone": "America/Los_Angeles",
+              "tags": [
+                "work"
+              ],
+              "startDate": "2026-03-05T09:00:00+0000",
+              "dueDate": "2026-03-06T09:00:00.000+0000",
+              "items": [],
+              "kind": "TEXT",
+              "sortOrder": -1099511627776,
+              "completedTime": "{today-20}T10:00:00.000+0000"
+            }
+          ],
+          "ignore": [
+            "endDate"
+          ]
+        }
+      ],
+      "rows": {
+        "completed_tasks": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "task-004"
+            },
+            {
+              "id": "task-005",
+              "title": "Sample task 5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/open/v1/task/completed",
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-27}T10:00:00.000+0000",
+            "endDate": "sent"
+          },
+          "json": [
+            {
+              "id": "task-005",
+              "projectId": "project-001",
+              "title": "Sample task 5",
+              "status": 2,
+              "priority": 1,
+              "isAllDay": false,
+              "timeZone": "America/Los_Angeles",
+              "tags": [
+                "work"
+              ],
+              "startDate": "2026-03-05T09:00:00+0000",
+              "dueDate": "2026-03-06T09:00:00.000+0000",
+              "items": [],
+              "kind": "TEXT",
+              "sortOrder": -1099511627776,
+              "completedTime": "{today-20}T10:00:00.000+0000"
+            },
+            {
+              "id": "task-006",
+              "projectId": "project-001",
+              "title": "Sample task 6",
+              "status": 2,
+              "priority": 1,
+              "isAllDay": false,
+              "timeZone": "America/Los_Angeles",
+              "tags": [
+                "work"
+              ],
+              "startDate": "2026-03-05T09:00:00+0000",
+              "dueDate": "2026-03-06T09:00:00.000+0000",
+              "items": [],
+              "kind": "TEXT",
+              "sortOrder": -1099511627776,
+              "completedTime": "{today-1}T08:00:00.000+0000"
+            }
+          ],
+          "ignore": [
+            "endDate"
+          ]
+        }
+      ],
+      "rows": {
+        "completed_tasks": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "task-004"
+            },
+            {
+              "id": "task-005"
+            },
+            {
+              "id": "task-006"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

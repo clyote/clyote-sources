@@ -1,0 +1,674 @@
+{
+  "source": "pipedrive",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.company_domain }}.pipedrive.com/"
+  ],
+  "config": {
+    "company_domain": "example"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "deals": "incremental",
+    "persons": "incremental",
+    "organizations": "incremental",
+    "activities": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/deals",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "status": "open,won,lost,deleted"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "title": "Sample deal 1",
+                "owner_id": 11,
+                "person_id": 21,
+                "org_id": 31,
+                "pipeline_id": 1,
+                "stage_id": 2,
+                "value": 100,
+                "currency": "EUR",
+                "status": "open",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "expected_close_date": "2026-05-01",
+                "is_deleted": false,
+                "label_ids": [],
+                "custom_fields": {
+                  "0000000000000000000000000000000000000000": "x"
+                }
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-deals"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/deals",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "status": "open,won,lost,deleted",
+            "cursor": "FAKE-deals"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "title": "Sample deal 2",
+                "owner_id": 11,
+                "person_id": 21,
+                "org_id": 31,
+                "pipeline_id": 1,
+                "stage_id": 2,
+                "value": 200,
+                "currency": "EUR",
+                "status": "open",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "expected_close_date": "2026-05-01",
+                "is_deleted": false,
+                "label_ids": [],
+                "custom_fields": {
+                  "0000000000000000000000000000000000000000": "x"
+                }
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/persons",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "name": "Person 1",
+                "owner_id": 11,
+                "org_id": 31,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "emails": [
+                  {
+                    "value": "person1@example.com",
+                    "primary": true,
+                    "label": "work"
+                  }
+                ],
+                "phones": [],
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-persons"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/persons",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "cursor": "FAKE-persons"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Person 2",
+                "owner_id": 11,
+                "org_id": 31,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "emails": [
+                  {
+                    "value": "person2@example.com",
+                    "primary": true,
+                    "label": "work"
+                  }
+                ],
+                "phones": [],
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/organizations",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "name": "Sample Organization 1",
+                "owner_id": 11,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "address": {
+                  "value": "1 Sample Street"
+                },
+                "website": "https://example.com",
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-organizations"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/organizations",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "cursor": "FAKE-organizations"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Sample Organization 2",
+                "owner_id": 11,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "address": {
+                  "value": "1 Sample Street"
+                },
+                "website": "https://example.com",
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/activities",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "include_fields": "attendees"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "subject": "Sample call 1",
+                "type": "call",
+                "owner_id": 11,
+                "deal_id": 1,
+                "done": false,
+                "due_date": "2026-04-10",
+                "due_time": "10:00",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "participants": [],
+                "is_deleted": false
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-activities"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/activities",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "cursor": "FAKE-activities",
+            "include_fields": "attendees"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "subject": "Sample call 2",
+                "type": "call",
+                "owner_id": 11,
+                "deal_id": 1,
+                "done": false,
+                "due_date": "2026-04-10",
+                "due_time": "10:00",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "participants": [],
+                "is_deleted": false
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "deals": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            }
+          ]
+        },
+        "persons": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            }
+          ]
+        },
+        "organizations": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            }
+          ]
+        },
+        "activities": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/deals",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "status": "open,won,lost,deleted",
+            "updated_since": "2026-03-01T08:50:00Z"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "title": "Sample deal 2",
+                "owner_id": 11,
+                "person_id": 21,
+                "org_id": 31,
+                "pipeline_id": 1,
+                "stage_id": 2,
+                "value": 200,
+                "currency": "EUR",
+                "status": "open",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "expected_close_date": "2026-05-01",
+                "is_deleted": false,
+                "label_ids": [],
+                "custom_fields": {
+                  "0000000000000000000000000000000000000000": "x"
+                }
+              },
+              {
+                "id": 1,
+                "title": "Sample deal 1",
+                "owner_id": 11,
+                "person_id": 21,
+                "org_id": 31,
+                "pipeline_id": 1,
+                "stage_id": 2,
+                "value": 100,
+                "currency": "EUR",
+                "status": "deleted",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-04-01T09:00:00Z",
+                "expected_close_date": "2026-05-01",
+                "is_deleted": true,
+                "label_ids": [],
+                "custom_fields": {
+                  "0000000000000000000000000000000000000000": "x"
+                }
+              },
+              {
+                "id": 3,
+                "title": "Sample deal 3",
+                "owner_id": 11,
+                "person_id": 21,
+                "org_id": 31,
+                "pipeline_id": 1,
+                "stage_id": 2,
+                "value": 300,
+                "currency": "EUR",
+                "status": "open",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-04-01T09:00:00Z",
+                "expected_close_date": "2026-05-01",
+                "is_deleted": false,
+                "label_ids": [],
+                "custom_fields": {
+                  "0000000000000000000000000000000000000000": "x"
+                }
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/persons",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "updated_since": "2026-03-01T08:50:00Z"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Person 2",
+                "owner_id": 11,
+                "org_id": 31,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "emails": [
+                  {
+                    "value": "person2@example.com",
+                    "primary": true,
+                    "label": "work"
+                  }
+                ],
+                "phones": [],
+                "is_deleted": false,
+                "custom_fields": {}
+              },
+              {
+                "id": 3,
+                "name": "Person 3",
+                "owner_id": 11,
+                "org_id": 31,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-04-01T09:00:00Z",
+                "emails": [
+                  {
+                    "value": "person3@example.com",
+                    "primary": true,
+                    "label": "work"
+                  }
+                ],
+                "phones": [],
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/organizations",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "updated_since": "2026-03-01T08:50:00Z"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Sample Organization 2",
+                "owner_id": 11,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "address": {
+                  "value": "1 Sample Street"
+                },
+                "website": "https://example.com",
+                "is_deleted": false,
+                "custom_fields": {}
+              },
+              {
+                "id": 3,
+                "name": "Sample Organization 3",
+                "owner_id": 11,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-04-01T09:00:00Z",
+                "address": {
+                  "value": "1 Sample Street"
+                },
+                "website": "https://example.com",
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/activities",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "updated_since": "2026-03-01T08:50:00Z",
+            "include_fields": "attendees"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "subject": "Sample call 2",
+                "type": "call",
+                "owner_id": 11,
+                "deal_id": 1,
+                "done": false,
+                "due_date": "2026-04-10",
+                "due_time": "10:00",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "participants": [],
+                "is_deleted": false
+              },
+              {
+                "id": 3,
+                "subject": "Sample call 3",
+                "type": "call",
+                "owner_id": 11,
+                "deal_id": 1,
+                "done": false,
+                "due_date": "2026-04-10",
+                "due_time": "10:00",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-04-01T09:00:00Z",
+                "participants": [],
+                "is_deleted": false
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "deals": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "status": "deleted",
+              "is_deleted": true
+            },
+            {
+              "id": 2
+            },
+            {
+              "id": 3
+            }
+          ]
+        },
+        "persons": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            },
+            {
+              "id": 3
+            }
+          ]
+        },
+        "organizations": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            },
+            {
+              "id": 3
+            }
+          ]
+        },
+        "activities": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            },
+            {
+              "id": 3
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

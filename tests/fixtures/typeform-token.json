@@ -1,0 +1,174 @@
+{
+  "source": "typeform",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "page_size": 2
+  },
+  "secrets": {
+    "access_token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "responses": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/forms",
+          "query": {
+            "page": "1",
+            "page_size": "200",
+            "sort_by": "created_at",
+            "order_by": "asc"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 1,
+            "page_count": 1,
+            "items": [
+              {
+                "id": "FAKEformA",
+                "title": "Sample survey",
+                "created_at": "2026-01-01T09:00:00+00:00",
+                "last_updated_at": "2026-01-02T09:00:00+00:00",
+                "settings": {
+                  "is_public": true
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms/FAKEformA/responses",
+          "query": {
+            "page_size": "2",
+            "since": "1325376000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 2,
+            "page_count": 1,
+            "items": [
+              {
+                "landing_id": "t3",
+                "token": "t3",
+                "landed_at": "2026-02-01T08:00:00Z",
+                "submitted_at": "2026-02-03T10:00:00Z",
+                "metadata": {
+                  "platform": "other"
+                },
+                "hidden": {},
+                "calculated": {
+                  "score": 1
+                },
+                "answers": [
+                  {
+                    "field": {
+                      "id": "q1",
+                      "type": "short_text"
+                    },
+                    "type": "text",
+                    "text": "yes"
+                  }
+                ]
+              },
+              {
+                "landing_id": "t2",
+                "token": "t2",
+                "landed_at": "2026-02-01T08:00:00Z",
+                "submitted_at": "2026-02-02T10:00:00Z",
+                "metadata": {
+                  "platform": "other"
+                },
+                "hidden": {},
+                "calculated": {
+                  "score": 1
+                },
+                "answers": [
+                  {
+                    "field": {
+                      "id": "q1",
+                      "type": "short_text"
+                    },
+                    "type": "text",
+                    "text": "yes"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms/FAKEformA/responses",
+          "query": {
+            "page_size": "2",
+            "since": "1325376000",
+            "before": "t2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 1,
+            "page_count": 1,
+            "items": [
+              {
+                "landing_id": "t1",
+                "token": "t1",
+                "landed_at": "2026-02-01T08:00:00Z",
+                "submitted_at": "2026-02-01T10:00:00Z",
+                "metadata": {
+                  "platform": "other"
+                },
+                "hidden": {},
+                "calculated": {
+                  "score": 1
+                },
+                "answers": [
+                  {
+                    "field": {
+                      "id": "q1",
+                      "type": "short_text"
+                    },
+                    "type": "text",
+                    "text": "yes"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "responses": {
+          "key": [
+            "form_id",
+            "response_id"
+          ],
+          "rows": [
+            {
+              "form_id": "FAKEformA",
+              "response_id": "t1"
+            },
+            {
+              "form_id": "FAKEformA",
+              "response_id": "t2"
+            },
+            {
+              "form_id": "FAKEformA",
+              "response_id": "t3"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

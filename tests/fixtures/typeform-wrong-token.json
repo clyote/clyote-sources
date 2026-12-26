@@ -1,0 +1,39 @@
+{
+  "source": "typeform",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {},
+  "secrets": {
+    "access_token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "forms": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/forms",
+          "query": {
+            "page": "1",
+            "page_size": "200",
+            "sort_by": "created_at",
+            "order_by": "asc"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "code": "AUTHENTICATION_ERROR",
+            "description": "Invalid token"
+          },
+          "status": 403
+        }
+      ],
+      "fails": "Typeform refused the token"
+    }
+  ]
+}

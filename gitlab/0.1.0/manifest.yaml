@@ -1,0 +1,941 @@
+api_version: clyote/v1
+kind: manifest
+id: gitlab
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  GitLab: the projects of one group and its subgroups, with their issues, merge requests, commits,
+  pipelines and releases. REST API version 4, of GitLab.com or a self-managed instance (`host`).
+  Read only.
+
+  Public projects of a public group need no account: leave `auth_mode` at `none`. With `auth_mode:
+  token`, give a personal access token, or an access token of the group, with the scope
+  `read_api` and nothing more. It reads what its role lets it see; the Reporter role covers code,
+  pipelines and confidential issues of private projects. A token that lacks the scope fails the
+  run.
+
+  `group` is the numeric id or the full path of the group. Projects shared into the group from
+  elsewhere are not read, nor are the projects of a user's personal namespace. Archived projects
+  are included.
+
+  `issues`, `merge_requests` and `pipelines` can be read incrementally by `updated_at`; load them
+  with `append_deduped`, in a Pipeline of their own, and `projects`, `commits` and `releases` with
+  `overwrite` in another. Each run asks again from ten minutes before the newest row it saw. The
+  documentation does not say which changes move `updated_at`, so a change that does not move it is
+  read only by a full refresh. `commits` and `releases` are read in full. `commits` has no
+  incremental load on purpose: GitLab filters commits by date, so a branch merged later with older
+  commits would be skipped without a sign. It holds the history of the default branch;
+  `commits_since` shortens it. Releases have an `updated_after` filter but no `updated_at` field
+  to resume from.
+
+  A deleted record is not reported: an incremental load keeps its last row, and a full refresh
+  with `overwrite` drops it. An issue moved to another project appears there as a new issue.
+
+  Limits that can lose or repeat rows. The lists are read by page number: a record that is deleted
+  while a list is being paged can make the next page skip one, and a new commit can make one come
+  twice. A skipped row of an incremental stream is not asked for again. `commits`, `pipelines` and
+  `releases` ignore a project that answers 403 or 404, as one with its repository or CI turned
+  off, or one the token may not read: no error says that a project gave no rows. `pipelines` does
+  not include child pipelines. `commits`, `pipelines` and `releases` send at least one request for
+  each project, and a run stops when the projects pass `limits.max_partitions` of the Pipeline
+  (1,000 by default, 10,000 at most).
+
+  An `overwrite` in which a selected stream has no record at all, as `releases` of a group that
+  never had one, is refused unless the destination sets `reject_empty_overwrite: false`.
+
+  A next-page link of GitLab repeats the time that was asked for, written with `+00:00`, and
+  Clyote sends it that way. An instance that writes it otherwise fails the run with
+  `CLY-EXECUTION-NEXT-PAGE-URL-REJECTED` instead of reading a wrong page.
+
+  Rate limits: GitLab.com allows a signed-in user of the Free plan 100 requests a minute and 5,000
+  an hour, and an address that does not sign in 60 an hour. A self-managed instance has its own.
+  Clyote sends at most 100 a minute and, on a 429, waits as `Retry-After` says; a wait that does
+  not fit in what remains of the run (`limits.deadline_seconds`) ends it with
+  `CLY-EXECUTION-WAIT-EXCEEDS-BUDGET`.
+
+  Not covered: comments, jobs, branches, tags, members, users, subgroups as a list, epics,
+  milestones as a list, merge request diffs and approvals, and instances served under a path.
+
+  Written from the public documentation, without an account. On 2026-12-26 all six streams were
+  read anonymously from GitLab.com for the small public group `gitlab-org/examples`, also with
+  pages of one to ten records and with a second incremental run; that group has no release, so
+  `releases` gave no row. Signing in and a self-managed instance were not run. The pages read:
+  https://docs.gitlab.com/api/rest/
+  https://docs.gitlab.com/api/rest/authentication/
+  https://docs.gitlab.com/api/groups/
+  https://docs.gitlab.com/api/issues/
+  https://docs.gitlab.com/api/merge_requests/
+  https://docs.gitlab.com/api/commits/
+  https://docs.gitlab.com/api/pipelines/
+  https://docs.gitlab.com/api/releases/
+  https://docs.gitlab.com/security/tokens/access_token_scopes/
+  https://docs.gitlab.com/user/permissions/
+  https://docs.gitlab.com/user/gitlab_com/rate_limits/
+  https://docs.gitlab.com/administration/settings/user_and_ip_rate_limits/
+  https://docs.gitlab.com/administration/instance_limits/
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - group
+  properties:
+    host:
+      description: >-
+        The host of the GitLab instance, without `https://` and without a path, such as
+        `gitlab.example.com`.
+      type: string
+      maxLength: 253
+      pattern: '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$'
+      default: gitlab.com
+    group:
+      description: >-
+        The group: its numeric id, or its full path such as `example-group/example-subgroup`.
+      type: string
+      maxLength: 255
+      pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$'
+    auth_mode:
+      description: '`token` to sign in with `token`, `none` to read public data without one.'
+      type: string
+      enum:
+        - none
+        - token
+      default: none
+    token:
+      description: >-
+        A personal or group access token with the scope `read_api`. Only with `auth_mode` set to
+        `token`.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Where an incremental load of issues, merge requests and pipelines starts, by update time.
+        It bounds a full refresh of them too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1970-01-01T00:00:00Z"
+    commits_since:
+      description: Read only commits dated at or after this UTC time.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  # A token is never ignored, and `auth_mode: token` never runs without one.
+  dependentSchemas:
+    token:
+      required:
+        - auth_mode
+      properties:
+        auth_mode:
+          const: token
+  if:
+    required:
+      - auth_mode
+    properties:
+      auth_mode:
+        const: token
+  then:
+    required:
+      - token
+base_url: "https://{{ config.host }}/api/v4/"
+auth:
+  type: selective
+  selection_path:
+    - auth_mode
+  authenticators:
+    none:
+      type: none
+    token:
+      type: bearer
+      token: "{{ config.token }}"
+headers:
+  Accept: application/json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 3600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 3600
+    - exponential:
+        factor: 2
+  rules:
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+        - 404
+    - action: rate_limited
+      http_codes:
+        - 429
+    - action: retry
+      http_codes:
+        - 500
+        - 502
+        - 503
+        - 504
+# The burst limit GitLab.com gives a user of the Free plan.
+api_budget:
+  max_requests: 100
+  window_seconds: 60
+  max_concurrency: 1
+check:
+  stream_names:
+    - projects
+streams:
+  - name: projects
+    path: groups/{{ config.group | replace('/', '%2F') }}/projects
+    method: GET
+    params:
+      include_subgroups: "true"
+      with_shared: "false"
+      order_by: id
+      sort: asc
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        path:
+          type:
+            - string
+            - "null"
+        path_with_namespace:
+          type:
+            - string
+            - "null"
+        name_with_namespace:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        visibility:
+          type:
+            - string
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+        default_branch:
+          type:
+            - string
+            - "null"
+        web_url:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_activity_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        star_count:
+          type:
+            - integer
+            - "null"
+        forks_count:
+          type:
+            - integer
+            - "null"
+        open_issues_count:
+          type:
+            - integer
+            - "null"
+        topics:
+          type:
+            - array
+            - "null"
+        namespace:
+          type:
+            - object
+            - "null"
+  - name: issues
+    path: groups/{{ config.group | replace('/', '%2F') }}/issues
+    method: GET
+    params:
+      non_archived: "false"
+      order_by: updated_at
+      sort: desc
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+    incremental:
+      cursor_field: updated_at
+      # GitLab writes the time back in the next-page URL with `+00:00`, and Clyote follows that
+      # URL only when the value is the one it sent.
+      format: "%Y-%m-%dT%H:%M:%S+00:00"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: updated_after
+    transformations:
+      add_fields:
+        author_username:
+          value: >-
+            {{ record.author.username if record.author else '' }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        iid:
+          type:
+            - integer
+            - "null"
+        project_id:
+          type:
+            - integer
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        issue_type:
+          type:
+            - string
+            - "null"
+        confidential:
+          type:
+            - boolean
+            - "null"
+        author_username:
+          type:
+            - string
+            - "null"
+        author:
+          type:
+            - object
+            - "null"
+        assignees:
+          type:
+            - array
+            - "null"
+        labels:
+          type:
+            - array
+            - "null"
+        milestone:
+          type:
+            - object
+            - "null"
+        weight:
+          type:
+            - integer
+            - "null"
+        due_date:
+          type:
+            - string
+            - "null"
+        user_notes_count:
+          type:
+            - integer
+            - "null"
+        merge_requests_count:
+          type:
+            - integer
+            - "null"
+        upvotes:
+          type:
+            - integer
+            - "null"
+        downvotes:
+          type:
+            - integer
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        closed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        closed_by:
+          type:
+            - object
+            - "null"
+        web_url:
+          type:
+            - string
+            - "null"
+        references:
+          type:
+            - object
+            - "null"
+        time_stats:
+          type:
+            - object
+            - "null"
+  - name: merge_requests
+    path: groups/{{ config.group | replace('/', '%2F') }}/merge_requests
+    method: GET
+    params:
+      non_archived: "false"
+      order_by: updated_at
+      sort: desc
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+    incremental:
+      cursor_field: updated_at
+      # GitLab writes the time back in the next-page URL with `+00:00`, and Clyote follows that
+      # URL only when the value is the one it sent.
+      format: "%Y-%m-%dT%H:%M:%S+00:00"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: updated_after
+    transformations:
+      add_fields:
+        author_username:
+          value: >-
+            {{ record.author.username if record.author else '' }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        iid:
+          type:
+            - integer
+            - "null"
+        project_id:
+          type:
+            - integer
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        draft:
+          type:
+            - boolean
+            - "null"
+        source_branch:
+          type:
+            - string
+            - "null"
+        target_branch:
+          type:
+            - string
+            - "null"
+        source_project_id:
+          type:
+            - integer
+            - "null"
+        target_project_id:
+          type:
+            - integer
+            - "null"
+        author_username:
+          type:
+            - string
+            - "null"
+        author:
+          type:
+            - object
+            - "null"
+        assignees:
+          type:
+            - array
+            - "null"
+        reviewers:
+          type:
+            - array
+            - "null"
+        labels:
+          type:
+            - array
+            - "null"
+        milestone:
+          type:
+            - object
+            - "null"
+        user_notes_count:
+          type:
+            - integer
+            - "null"
+        upvotes:
+          type:
+            - integer
+            - "null"
+        downvotes:
+          type:
+            - integer
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        merged_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        closed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        merge_user:
+          type:
+            - object
+            - "null"
+        closed_by:
+          type:
+            - object
+            - "null"
+        sha:
+          type:
+            - string
+            - "null"
+        merge_commit_sha:
+          type:
+            - string
+            - "null"
+        squash_commit_sha:
+          type:
+            - string
+            - "null"
+        detailed_merge_status:
+          type:
+            - string
+            - "null"
+        web_url:
+          type:
+            - string
+            - "null"
+        references:
+          type:
+            - object
+            - "null"
+  - name: commits
+    path: projects/{{ stream_partition.project }}/repository/commits
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: projects
+        parent_key: id
+        param: project
+        inject_into: path
+    params:
+      since: >-
+        {{ config.commits_since | replace('Z', '+00:00') if config.commits_since else '' }}
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - project_id
+      - id
+    pagination:
+      type: link_header
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 3600
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 3600
+        - exponential:
+            factor: 2
+      rules:
+        - action: fail
+          predicate: >-
+            {{ response.error is defined and response.error == 'insufficient_scope' }}
+          failure_type: config_error
+        - action: fail
+          http_codes:
+            - 401
+        # A project whose repository, pipelines or releases are off, or that the token may not
+        # read, answers 403 or 404: it gives no rows.
+        - action: ignore
+          http_codes:
+            - 403
+            - 404
+        - action: rate_limited
+          http_codes:
+            - 429
+        - action: retry
+          http_codes:
+            - 500
+            - 502
+            - 503
+            - 504
+    transformations:
+      add_fields:
+        project_id:
+          value: >-
+            {{ stream_partition.project }}
+          value_type: integer
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        project_id:
+          type:
+            - integer
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        short_id:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        message:
+          type:
+            - string
+            - "null"
+        author_name:
+          type:
+            - string
+            - "null"
+        author_email:
+          type:
+            - string
+            - "null"
+        authored_date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        committer_name:
+          type:
+            - string
+            - "null"
+        committer_email:
+          type:
+            - string
+            - "null"
+        committed_date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        parent_ids:
+          type:
+            - array
+            - "null"
+        web_url:
+          type:
+            - string
+            - "null"
+  - name: pipelines
+    path: projects/{{ stream_partition.project }}/pipelines
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: projects
+        parent_key: id
+        param: project
+        inject_into: path
+    params:
+      order_by: updated_at
+      sort: desc
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 3600
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 3600
+        - exponential:
+            factor: 2
+      rules:
+        - action: fail
+          predicate: >-
+            {{ response.error is defined and response.error == 'insufficient_scope' }}
+          failure_type: config_error
+        - action: fail
+          http_codes:
+            - 401
+        # A project whose repository, pipelines or releases are off, or that the token may not
+        # read, answers 403 or 404: it gives no rows.
+        - action: ignore
+          http_codes:
+            - 403
+            - 404
+        - action: rate_limited
+          http_codes:
+            - 429
+        - action: retry
+          http_codes:
+            - 500
+            - 502
+            - 503
+            - 504
+    incremental:
+      cursor_field: updated_at
+      # GitLab writes the time back in the next-page URL with `+00:00`, and Clyote follows that
+      # URL only when the value is the one it sent.
+      format: "%Y-%m-%dT%H:%M:%S+00:00"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: updated_after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        iid:
+          type:
+            - integer
+            - "null"
+        project_id:
+          type:
+            - integer
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        source:
+          type:
+            - string
+            - "null"
+        ref:
+          type:
+            - string
+            - "null"
+        sha:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        web_url:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: releases
+    path: projects/{{ stream_partition.project }}/releases
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: projects
+        parent_key: id
+        param: project
+        inject_into: path
+    params:
+      order_by: released_at
+      sort: asc
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - project_id
+      - tag_name
+    pagination:
+      type: link_header
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 3600
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 3600
+        - exponential:
+            factor: 2
+      rules:
+        - action: fail
+          predicate: >-
+            {{ response.error is defined and response.error == 'insufficient_scope' }}
+          failure_type: config_error
+        - action: fail
+          http_codes:
+            - 401
+        # A project whose repository, pipelines or releases are off, or that the token may not
+        # read, answers 403 or 404: it gives no rows.
+        - action: ignore
+          http_codes:
+            - 403
+            - 404
+        - action: rate_limited
+          http_codes:
+            - 429
+        - action: retry
+          http_codes:
+            - 500
+            - 502
+            - 503
+            - 504
+    transformations:
+      add_fields:
+        project_id:
+          value: >-
+            {{ stream_partition.project }}
+          value_type: integer
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        project_id:
+          type:
+            - integer
+            - "null"
+        tag_name:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        released_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        upcoming_release:
+          type:
+            - boolean
+            - "null"
+        author:
+          type:
+            - object
+            - "null"
+        commit:
+          type:
+            - object
+            - "null"
+        milestones:
+          type:
+            - array
+            - "null"
+        assets:
+          type:
+            - object
+            - "null"
+        _links:
+          type:
+            - object
+            - "null"
+questions:
+  - "Which projects of the group had no commit in the last 90 days?"
+  - "How many issues are open in each project, and how old is the oldest?"
+  - "What is the median time from opening a merge request to merging it, by project?"
+  - "Which merge requests have been open for more than 14 days?"
+  - "What share of the pipelines of each project failed in each week?"
+  - "Which authors made the most commits in each month?"
+  - "How many releases did each project publish in each quarter?"
+  - "Which labels are on the most open issues?"

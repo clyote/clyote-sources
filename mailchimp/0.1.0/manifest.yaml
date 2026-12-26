@@ -1,0 +1,708 @@
+api_version: clyote/v1
+kind: manifest
+id: mailchimp
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Mailchimp: audiences, their contacts, campaigns and campaign reports, through the Marketing API
+  (3.0). Read only.
+
+  Sign-in is an API key or an OAuth 2 access token, given as a secret and sent as a bearer token.
+  An API key has full access to the account and cannot be made read only; it also has no more
+  than the user level of the person who made it, and stops working when that user is removed.
+  This manifest only reads.
+
+  `server_prefix` is the data centre of the account, such as `us19`: it is the start of the
+  address of the account in the browser (`us19.admin.mailchimp.com`), and an API key ends in a
+  hyphen and this prefix. Requests go to `https://<server_prefix>.api.mailchimp.com/3.0/`, the
+  form of the published API description and of the official client. The developer guides now
+  show `api.mailchimp.com` with no prefix and do not say how a key names its data centre.
+
+  `lists` is the audiences. `members` is the contacts of every audience, one row for each
+  contact of an audience, with the key `list_id` and `contact_id`. The `id` of a contact is a
+  hash of its email address in lower case, and Mailchimp says that there may come to be
+  contacts without one, so the key is `contact_id`, which it describes as not resting on the
+  address. The documentation does not promise that every contact carries it: an
+  `append_deduped` load stops with an error at a contact without a `contact_id`, rather than
+  join two contacts in one row. `archived_members` asks for the archived contacts of each audience, since the
+  documentation does not say whether the list without a status holds them. `reports` has the
+  report of each campaign that Mailchimp has one for.
+
+  `members` is incremental: each audience is asked with `since_last_changed` and keeps its own
+  cursor on `last_changed`, asked for again from ten minutes before it. Load it with
+  `append_deduped`. `start_date` bounds the first run, and every run of a full refresh: contacts
+  not changed since then are not read. The documentation does not say which changes move
+  `last_changed`: run a full refresh from time to time if tags, groups or statistics matter. The
+  other streams are read in full on every run; use `overwrite` for them.
+
+  Deletions. A contact deleted for good, or a deleted campaign or audience, is no longer listed,
+  and nothing says so: in an incremental load its row stays. A contact that is archived may stay
+  in `members` with its old values: `archived_members` says which are archived. A full refresh
+  with `overwrite` drops what is gone. The documentation does not say whether `contact_id` stays
+  when the address of a contact changes; if it does not, the old row stays beside the new one.
+
+  Limits. An account takes 10 requests at once for each user, and Mailchimp says that going past
+  its limits can get API access disabled; the manifest keeps at most 4 in flight and waits on
+  status 429. At very high volume a 429 or a 403 may come without a body: a 403 fails the run.
+  A request is cut off after 120 seconds; lower `page_size` if that happens. Pages are counted by
+  position, so a record that leaves a list while it is read can make the run skip one, and a
+  skipped contact comes back only when it changes again or in a full refresh. `members` is read
+  newest change first, so that a change during the run repeats a row rather than skips one.
+  A contact carries at most 50 tags.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so for an
+  account without, say, any archived contact, leave `archived_members` out, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  Times are UTC with their offset; an empty time is written as null. Merge fields, interests and
+  statistics are objects, keyed as Mailchimp keys them. The share link and password of a report
+  are not asked for. Not covered: segments and tags as streams, automations, the activity of each
+  email (opens and clicks by contact), click details, stores and orders, and the newer
+  audiences endpoints (beta).
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://mailchimp.com/developer/marketing/api-concepts/authentication.md
+  https://mailchimp.com/developer/marketing/api-concepts/authentication/api-keys.md
+  https://mailchimp.com/developer/marketing/api-concepts/authentication/oauth-2.md
+  https://mailchimp.com/developer/marketing/api-concepts/api-structure.md
+  https://mailchimp.com/developer/marketing/api-concepts/methods-and-parameters.md
+  https://mailchimp.com/developer/marketing/api-concepts/rate-limits-and-timeouts.md
+  https://mailchimp.com/developer/marketing/api-concepts/errors.md
+  https://mailchimp.com/developer/marketing/api/list-members/list-members-info.md
+  https://mailchimp.com/developer/marketing/concepts/audiences/contacts.md
+  https://mailchimp.com/developer/marketing/build/get-started/generate-your-api-key.md
+  https://api.mailchimp.com/schema/3.0/Swagger.json?expand
+  https://github.com/mailchimp/mailchimp-marketing-node (README)
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+    - server_prefix
+  properties:
+    access_token:
+      description: An API key, or an OAuth 2 access token.
+      type: string
+      secret: true
+    server_prefix:
+      description: The data centre of the account, such as us19.
+      type: string
+      pattern: '^[a-z]+[0-9]+$'
+    start_date:
+      description: >-
+        Read contacts changed at or after this UTC time. It bounds a full refresh of members too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2000-01-01T00:00:00Z"
+    page_size:
+      description: Records asked for in one request.
+      type: integer
+      minimum: 1
+      maximum: 1000
+      default: 500
+base_url: "https://{{ config.server_prefix }}.api.mailchimp.com/3.0/"
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 2
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+api_budget:
+  max_concurrency: 4
+check:
+  stream_names:
+    - lists
+streams:
+  - name: lists
+    path: lists
+    method: GET
+    params:
+      sort_field: date_created
+      sort_dir: ASC
+      exclude_fields: "lists._links,_links"
+    records_path:
+      - lists
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      offset_param: offset
+      limit_param: count
+      page_size: "{{ config.page_size }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        web_id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+          format: date-time
+        list_rating:
+          type:
+            - integer
+            - "null"
+        double_optin:
+          type:
+            - boolean
+            - "null"
+        marketing_permissions:
+          type:
+            - boolean
+            - "null"
+        email_type_option:
+          type:
+            - boolean
+            - "null"
+        permission_reminder:
+          type:
+            - string
+            - "null"
+        contact:
+          type:
+            - object
+            - "null"
+        campaign_defaults:
+          type:
+            - object
+            - "null"
+        stats:
+          type:
+            - object
+            - "null"
+  - name: members
+    path: "lists/{{ stream_partition.list_id }}/members"
+    method: GET
+    params:
+      sort_field: last_changed
+      sort_dir: DESC
+      exclude_fields: "members._links,_links"
+    records_path:
+      - members
+    primary_key:
+      - list_id
+      - contact_id
+    partitions:
+      resolve:
+        parent_stream: lists
+        parent_key: id
+        param: list_id
+        inject_into: path
+    pagination:
+      type: offset
+      offset_param: offset
+      limit_param: count
+      page_size: "{{ config.page_size }}"
+    incremental:
+      cursor_field: last_changed
+      format: "%Y-%m-%dT%H:%M:%S+00:00"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: since_last_changed
+    transformations:
+      add_fields:
+        # An empty key is written as null: a deduplicated load then fails and joins no rows.
+        contact_id:
+          value: >-
+            {{ record.contact_id if record.contact_id else none }}
+          value_type: string
+        timestamp_signup:
+          value: >-
+            {{ record.timestamp_signup if record.timestamp_signup else none }}
+          value_type: string
+        timestamp_opt:
+          value: >-
+            {{ record.timestamp_opt if record.timestamp_opt else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        list_id:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        email_address:
+          type:
+            - string
+            - "null"
+        unique_email_id:
+          type:
+            - string
+            - "null"
+        contact_id:
+          type:
+            - string
+            - "null"
+        full_name:
+          type:
+            - string
+            - "null"
+        web_id:
+          type:
+            - integer
+            - "null"
+        email_type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        unsubscribe_reason:
+          type:
+            - string
+            - "null"
+        vip:
+          type:
+            - boolean
+            - "null"
+        member_rating:
+          type:
+            - integer
+            - "null"
+        language:
+          type:
+            - string
+            - "null"
+        email_client:
+          type:
+            - string
+            - "null"
+        source:
+          type:
+            - string
+            - "null"
+        timestamp_signup:
+          type:
+            - string
+            - "null"
+          format: date-time
+        timestamp_opt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_changed:
+          type:
+            - string
+            - "null"
+          format: date-time
+        tags_count:
+          type:
+            - integer
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        merge_fields:
+          type:
+            - object
+            - "null"
+        interests:
+          type:
+            - object
+            - "null"
+        stats:
+          type:
+            - object
+            - "null"
+        location:
+          type:
+            - object
+            - "null"
+        marketing_permissions:
+          type:
+            - array
+            - "null"
+  - name: archived_members
+    path: "lists/{{ stream_partition.list_id }}/members"
+    method: GET
+    params:
+      status: archived
+      exclude_fields: "members._links,_links"
+    records_path:
+      - members
+    primary_key:
+      - list_id
+      - contact_id
+    partitions:
+      resolve:
+        parent_stream: lists
+        parent_key: id
+        param: list_id
+        inject_into: path
+    pagination:
+      type: offset
+      offset_param: offset
+      limit_param: count
+      page_size: "{{ config.page_size }}"
+    transformations:
+      add_fields:
+        # An empty key is written as null: a deduplicated load then fails and joins no rows.
+        contact_id:
+          value: >-
+            {{ record.contact_id if record.contact_id else none }}
+          value_type: string
+        timestamp_signup:
+          value: >-
+            {{ record.timestamp_signup if record.timestamp_signup else none }}
+          value_type: string
+        timestamp_opt:
+          value: >-
+            {{ record.timestamp_opt if record.timestamp_opt else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        list_id:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        email_address:
+          type:
+            - string
+            - "null"
+        unique_email_id:
+          type:
+            - string
+            - "null"
+        contact_id:
+          type:
+            - string
+            - "null"
+        full_name:
+          type:
+            - string
+            - "null"
+        web_id:
+          type:
+            - integer
+            - "null"
+        email_type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        unsubscribe_reason:
+          type:
+            - string
+            - "null"
+        vip:
+          type:
+            - boolean
+            - "null"
+        member_rating:
+          type:
+            - integer
+            - "null"
+        language:
+          type:
+            - string
+            - "null"
+        email_client:
+          type:
+            - string
+            - "null"
+        source:
+          type:
+            - string
+            - "null"
+        timestamp_signup:
+          type:
+            - string
+            - "null"
+          format: date-time
+        timestamp_opt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_changed:
+          type:
+            - string
+            - "null"
+          format: date-time
+        tags_count:
+          type:
+            - integer
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        merge_fields:
+          type:
+            - object
+            - "null"
+        interests:
+          type:
+            - object
+            - "null"
+        stats:
+          type:
+            - object
+            - "null"
+        location:
+          type:
+            - object
+            - "null"
+        marketing_permissions:
+          type:
+            - array
+            - "null"
+  - name: campaigns
+    path: campaigns
+    method: GET
+    params:
+      sort_field: create_time
+      sort_dir: ASC
+      exclude_fields: "campaigns._links,_links"
+    records_path:
+      - campaigns
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      offset_param: offset
+      limit_param: count
+      page_size: "{{ config.page_size }}"
+    transformations:
+      add_fields:
+        send_time:
+          value: >-
+            {{ record.send_time if record.send_time else none }}
+          value_type: string
+        list_id:
+          value: >-
+            {{ record.recipients.list_id if record.recipients else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        web_id:
+          type:
+            - integer
+            - "null"
+        parent_campaign_id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        create_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        send_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        emails_sent:
+          type:
+            - integer
+            - "null"
+        content_type:
+          type:
+            - string
+            - "null"
+        list_id:
+          type:
+            - string
+            - "null"
+        archive_url:
+          type:
+            - string
+            - "null"
+        long_archive_url:
+          type:
+            - string
+            - "null"
+        recipients:
+          type:
+            - object
+            - "null"
+        settings:
+          type:
+            - object
+            - "null"
+        tracking:
+          type:
+            - object
+            - "null"
+        report_summary:
+          type:
+            - object
+            - "null"
+  - name: reports
+    path: reports
+    method: GET
+    params:
+      exclude_fields: "reports._links,reports.share_report,_links"
+    records_path:
+      - reports
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      offset_param: offset
+      limit_param: count
+      page_size: "{{ config.page_size }}"
+    transformations:
+      add_fields:
+        send_time:
+          value: >-
+            {{ record.send_time if record.send_time else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        campaign_title:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        list_id:
+          type:
+            - string
+            - "null"
+        list_name:
+          type:
+            - string
+            - "null"
+        subject_line:
+          type:
+            - string
+            - "null"
+        send_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        emails_sent:
+          type:
+            - integer
+            - "null"
+        abuse_reports:
+          type:
+            - integer
+            - "null"
+        unsubscribed:
+          type:
+            - integer
+            - "null"
+        bounces:
+          type:
+            - object
+            - "null"
+        forwards:
+          type:
+            - object
+            - "null"
+        opens:
+          type:
+            - object
+            - "null"
+        clicks:
+          type:
+            - object
+            - "null"
+        ecommerce:
+          type:
+            - object
+            - "null"
+        industry_stats:
+          type:
+            - object
+            - "null"
+        list_stats:
+          type:
+            - object
+            - "null"
+        ab_split:
+          type:
+            - object
+            - "null"
+        delivery_status:
+          type:
+            - object
+            - "null"
+        timeseries:
+          type:
+            - array
+            - "null"
+questions:
+  - "How many contacts does each audience hold, by status?"
+  - "How many contacts signed up in each month, by audience?"
+  - "Which campaigns had the highest open rate and click rate?"
+  - "How many emails bounced or were unsubscribed from, by campaign?"
+  - "Which contacts changed in the last week?"
+  - "Which tags are the most used among subscribed contacts?"

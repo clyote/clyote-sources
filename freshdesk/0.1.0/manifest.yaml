@@ -1,0 +1,906 @@
+api_version: clyote/v1
+kind: manifest
+id: freshdesk
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Freshdesk: tickets, contacts, companies, agents, groups and customer satisfaction (survey
+  responses, and the ratings of the legacy surveys) of one helpdesk, through the API v2. Read
+  only.
+
+  Sign-in is the API key of an agent, shown in the profile settings of that agent, sent with
+  HTTP Basic authentication. The key has the rights of its agent, and there is no narrower
+  key. The agent needs admin privileges for `agents` and `groups`, and must be allowed to see
+  every ticket (global ticket scope): an agent limited to a group or to their own tickets gives
+  only those. `subdomain` is the part of your address before `.freshdesk.com`; the API does not
+  work on a custom domain.
+
+  Archived tickets are missing from a plain load. Freshdesk archives closed tickets by itself,
+  by its documentation those without activity for 120 days, depending on the ticket traffic,
+  and it reads an archived ticket only one at a time, by id: there is no list of them. Take it
+  that `tickets` does not hold them. A first load of an older helpdesk can lack most of its
+  closed tickets with no error, and a full refresh with `overwrite` drops those archived since
+  the last run. Load `tickets` incrementally with `append_deduped`, as below, so that a ticket
+  read before it was archived stays; one archived before your first run is not read at all.
+
+  `tickets`, `contacts` and `companies` can be read incrementally. `clyote create pipeline`
+  writes them as `full_refresh`: under `- name: tickets`, `- name: contacts` or
+  `- name: companies` in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  A run then asks with `updated_since` for what changed since the newest `updated_at` read,
+  less five minutes. `start_date` bounds a full refresh of `tickets`, `contacts`, `companies`,
+  `satisfaction_ratings` and `survey_responses` too. Without a time filter Freshdesk lists only
+  the tickets created in the last 30 days, so the filter is always sent.
+
+  Customer satisfaction has two APIs. `satisfaction_ratings` reads the legacy one, documented
+  for accounts that signed up before December 2025 and have not moved to the new customer
+  satisfaction surveys. `surveys` and `survey_responses` read the new one, documented for
+  accounts that signed up from December 2025 on or have moved to it. An account moved by the
+  Freshdesk upgrade flow is still answered by the legacy API until its surveys are changed or
+  one is added. The documentation does not say how either API answers an account it is not
+  for: an error fails the run, and an empty or old list looks like success. Keep the streams
+  that fit your account and take the others out of the Pipeline.
+
+  `satisfaction_ratings` and `survey_responses` can be filtered by creation time only. Load
+  them in full: an incremental load brings new entries and never a change to one already read,
+  such as a partial response completed later. `survey_responses` is asked for survey by survey,
+  for the surveys that `surveys` lists. The documentation names no date form for the
+  `created_since` of the new API: the manifest sends the UTC form of the other filters. In
+  `survey_responses`, `user_id`, `agent_id` and `group_id` are texts, since the documented
+  answers give ids as texts there, while the ids on tickets are numbers: convert one side to
+  join them.
+
+  Freshdesk returns at most 300 pages of the ticket list, 30000 tickets, and does not say what
+  it answers after that. A full refresh of more tickets than that fails or comes out short:
+  raise `start_date`, or load `tickets` incrementally. Tickets are asked for oldest change
+  first, so an incremental run that ends early is carried on by the next one. Unless the
+  `limits` of the Pipeline say otherwise, a run makes at most 100 requests and lasts at most
+  600 seconds, in which the pace of the ticket pages below allows about 8000 tickets: an
+  incremental load of `tickets` alone into a database commits on the way and says there is
+  more to read; elsewhere, and for a full refresh, raise `limits.deadline_seconds`,
+  `max_requests`, `max_pages` and `max_records`.
+
+  Rows can be missed. The pages are numbered, so a ticket that changes while the tickets are
+  read moves to the end of the list and can let another one slip between two pages; the same
+  holds for a contact or a company added, removed or renamed during a read. A slipped row that
+  does not change again is not read by a later incremental run: run a full refresh from time
+  to time (for `tickets`, remember that `overwrite` drops the archived ones).
+
+  A deleted ticket, or one marked as spam, is not listed any more, and neither is a deleted or
+  blocked contact: an incremental load keeps the row as it was. Load with `full_refresh` and
+  `overwrite` to drop them, which for `tickets` also drops the archived ones. An `overwrite`
+  in which a selected stream has no record at all is refused by default, so leave out a stream
+  with nothing to read, or set `reject_empty_overwrite: false` in the destination's config.
+
+  The limit is in calls a minute for the whole account and depends on the plan: 50 on a trial,
+  from 100 on paid plans, with lower limits for the ticket and contact lists. Each page of
+  tickets asks for the description and the statistics too, which Freshdesk counts as extra
+  calls (five for one page). The manifest asks for at most 8 ticket pages (40 calls), 40
+  contact pages and 50 other pages a minute, and waits as long as a 429 says. Other tools and
+  agents on the account use the same limit.
+
+  `status`, `priority` and `source` are numbers: status 2 open, 3 pending, 4 resolved, 5
+  closed; priority 1 low to 4 urgent; your account can have statuses of its own. `stats` holds
+  `first_responded_at`, `resolved_at` and `closed_at`. In a satisfaction rating, `ratings`
+  holds `default_question`: from -103 to 103 on current surveys (100 is neutral), 1, 2 or 3
+  (happy, neutral, unhappy) on classic ones. In a survey response, `answers` holds each
+  question with the value given; the scale of a question is in `questions` of `surveys`.
+  `escalate_to` of a group is a text, since the documented answers give a user id in one place
+  and a list of ids in another.
+
+  Not covered: ticket conversations, time entries, ticket fields, the survey list of the
+  legacy API, products, solutions, forums, and archived tickets.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The page read:
+  https://developers.freshdesk.com/api/
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - subdomain
+    - api_key
+  properties:
+    subdomain:
+      description: >-
+        The part of your Freshdesk address before `.freshdesk.com`.
+      type: string
+      pattern: '^[A-Za-z0-9][A-Za-z0-9-]*$'
+    api_key:
+      description: The API key of an agent.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read tickets, contacts and companies updated, and ratings and survey responses created,
+        at or after this UTC time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2000-01-01T00:00:00Z"
+base_url: "https://{{ config.subdomain }}.freshdesk.com/api/v2/"
+auth:
+  # The key is the user name. Freshdesk takes any text as the password, so it is sent twice.
+  type: basic
+  username: "{{ config.api_key }}"
+  password: "{{ config.api_key }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 900
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 600
+    - exponential:
+        factor: 2
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+      failure_type: config_error
+      error_message: "Freshdesk refused the API key."
+    - action: fail
+      http_codes:
+        - 403
+      failure_type: config_error
+      error_message: "Freshdesk denied access: the agent of the key lacks a right, the plan lacks the feature, or the account is blocked."
+api_budget:
+  policies:
+    # A page with the description and the statistics counts as five calls.
+    - type: fixed_window
+      max_requests: 8
+      window: PT1M
+      matchers:
+        - method: GET
+          path_pattern: "/api/v2/tickets"
+    - type: fixed_window
+      max_requests: 40
+      window: PT1M
+      matchers:
+        - method: GET
+          path_pattern: "/api/v2/contacts"
+    - type: fixed_window
+      max_requests: 50
+      window: PT1M
+      matchers:
+        - method: GET
+  # A 429 waits for its `Retry-After`, and not for the rest of the minute.
+  rate_limit_statuses: []
+check:
+  stream_names:
+    - tickets
+streams:
+  - name: tickets
+    path: tickets
+    method: GET
+    params:
+      include: "description,stats"
+      order_by: updated_at
+      order_type: asc
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      start_param: updated_since
+      oldest_first: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        subject:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        description_text:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - integer
+            - "null"
+        priority:
+          type:
+            - integer
+            - "null"
+        source:
+          type:
+            - integer
+            - "null"
+        source_info:
+          type:
+            - integer
+            - "null"
+        requester_id:
+          type:
+            - integer
+            - "null"
+        responder_id:
+          type:
+            - integer
+            - "null"
+        company_id:
+          type:
+            - integer
+            - "null"
+        group_id:
+          type:
+            - integer
+            - "null"
+        product_id:
+          type:
+            - integer
+            - "null"
+        email_config_id:
+          type:
+            - integer
+            - "null"
+        spam:
+          type:
+            - boolean
+            - "null"
+        is_escalated:
+          type:
+            - boolean
+            - "null"
+        fr_escalated:
+          type:
+            - boolean
+            - "null"
+        due_by:
+          type:
+            - string
+            - "null"
+          format: date-time
+        fr_due_by:
+          type:
+            - string
+            - "null"
+          format: date-time
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        tags:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        cc_emails:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        to_emails:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        fwd_emails:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        reply_cc_emails:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        stats:
+          type:
+            - object
+            - "null"
+        custom_fields:
+          type:
+            - object
+            - "null"
+  - name: contacts
+    path: contacts
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      start_param: updated_since
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        mobile:
+          type:
+            - string
+            - "null"
+        company_id:
+          type:
+            - integer
+            - "null"
+        active:
+          type:
+            - boolean
+            - "null"
+        job_title:
+          type:
+            - string
+            - "null"
+        language:
+          type:
+            - string
+            - "null"
+        time_zone:
+          type:
+            - string
+            - "null"
+        address:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        unique_external_id:
+          type:
+            - string
+            - "null"
+        twitter_id:
+          type:
+            - string
+            - "null"
+        contact_type:
+          type:
+            - string
+            - "null"
+        other_emails:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        other_companies:
+          type:
+            - array
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        custom_fields:
+          type:
+            - object
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: companies
+    path: companies
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      start_param: updated_since
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        note:
+          type:
+            - string
+            - "null"
+        domains:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        health_score:
+          type:
+            - string
+            - "null"
+        account_tier:
+          type:
+            - string
+            - "null"
+        renewal_date:
+          type:
+            - string
+            - "null"
+        industry:
+          type:
+            - string
+            - "null"
+        custom_fields:
+          type:
+            - object
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: agents
+    path: agents
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        available:
+          type:
+            - boolean
+            - "null"
+        occasional:
+          type:
+            - boolean
+            - "null"
+        ticket_scope:
+          type:
+            - integer
+            - "null"
+        available_since:
+          type:
+            - string
+            - "null"
+          format: date-time
+        contact:
+          type:
+            - object
+            - "null"
+        group_ids:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        role_ids:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        skill_ids:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: groups
+    path: admin/groups
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        agent_ids:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        escalate_to:
+          type:
+            - integer
+            - array
+            - "null"
+        business_calendar_id:
+          type:
+            - integer
+            - "null"
+        allow_agents_to_change_availability:
+          type:
+            - boolean
+            - "null"
+        automatic_agent_assignment:
+          type:
+            - object
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: satisfaction_ratings
+    path: surveys/satisfaction_ratings
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: created_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      start_param: created_since
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        survey_id:
+          type:
+            - integer
+            - "null"
+        user_id:
+          type:
+            - integer
+            - "null"
+        agent_id:
+          type:
+            - integer
+            - "null"
+        group_id:
+          type:
+            - integer
+            - "null"
+        ticket_id:
+          type:
+            - integer
+            - "null"
+        feedback:
+          type:
+            - string
+            - "null"
+        ratings:
+          type:
+            - object
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: surveys
+    path: customer-satisfaction/surveys
+    method: GET
+    params:
+      per_page: "100"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - paging
+        - next
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        header_message:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        language:
+          type:
+            - string
+            - "null"
+        questions:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: survey_responses
+    path: "customer-satisfaction/surveys/{{ stream_partition.survey_id }}/responses"
+    method: GET
+    params:
+      per_page: "100"
+    records_path:
+      - data
+    primary_key:
+      - survey_id
+      - id
+    partitions:
+      resolve:
+        parent_stream: surveys
+        parent_key: id
+        param: survey_id
+        inject_into: path
+    pagination:
+      type: next_url
+      next_url_path:
+        - paging
+        - next
+    incremental:
+      cursor_field: created_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      start_param: created_since
+    # The documented answers give these ids as texts. A number would be written as null in a
+    # text column, so it is turned into text.
+    transformations:
+      add_fields:
+        user_id:
+          value: >-
+            {{ record.user_id if record.user_id is not none else none }}
+          value_type: string
+        agent_id:
+          value: >-
+            {{ record.agent_id if record.agent_id is not none else none }}
+          value_type: string
+        group_id:
+          value: >-
+            {{ record.group_id if record.group_id is not none else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        survey_id:
+          type:
+            - string
+            - "null"
+        survey_version_id:
+          type:
+            - string
+            - "null"
+        user_id:
+          type:
+            - string
+            - "null"
+        agent_id:
+          type:
+            - string
+            - "null"
+        group_id:
+          type:
+            - string
+            - "null"
+        ticket_id:
+          type:
+            - integer
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        answers:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+questions:
+  - "How many tickets were created in each week, by source and priority?"
+  - "How many tickets are open or pending, by group and agent?"
+  - "What is the median time to first response in the last 30 days?"
+  - "How long do tickets take to be resolved, by priority?"
+  - "Which companies opened the most tickets?"
+  - "How many unresolved tickets are past their due_by time?"
+  - "What share of the satisfaction ratings was positive, by agent?"
+  - "Which tags are on the most tickets?"
+  - "How many survey responses came in each week, by survey and agent?"

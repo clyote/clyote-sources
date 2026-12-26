@@ -1,0 +1,487 @@
+api_version: clyote/v1
+kind: manifest
+id: ticktick
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  TickTick: projects, project folders, tags, open tasks and completed tasks, through the TickTick
+  Open API. Read only.
+
+  Sign-in is a bearer token, given as `access_token`. For your own account, make an API token in
+  the TickTick web app, under your avatar, Settings, Account, API Token. That token gives access
+  to the whole account and the documentation describes no narrower one, so keep it as a secret.
+  An application that serves other people gets a token through OAuth 2 with the scope
+  `tasks:read`; this manifest sends that token the same way, but does not run the OAuth flow, and
+  the documentation describes no refresh token. Both kinds can be revoked. This manifest only
+  reads; `completed_tasks` reads with a `POST`, which changes nothing.
+
+  `tasks` holds the open tasks of each project in the list of projects, one request for each
+  project. The list does not include the inbox, so the open tasks of the inbox are not read.
+
+  A run makes 100 requests by default: with more than about 80 projects, raise the limit of the
+  Pipeline (`limits`) or leave `tasks` out.
+
+  `completed_tasks` is read by the time of completion, a year at a time from `completed_from` to
+  the start of the run. An answer holds at most 200 tasks: when it holds 200, the run asks
+  again for shorter periods, down to one second, and stops with an error if one second still
+  answers 200. It can be read incrementally. `clyote create pipeline` writes it as
+  `full_refresh`: under `- name: completed_tasks` in the Pipeline, write these two lines
+  instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  A run then asks from seven days before the newest completion it has seen, so that a task
+  completed on a device that was offline still comes. A task that syncs later than that is
+  missed, as are a change made to a completed task afterwards, and a task reopened or deleted,
+  which keeps its row. A full refresh with `overwrite` corrects all of these.
+
+  The other streams are read in full; use `overwrite`, which drops what was deleted. The
+  documentation does not say whether abandoned (won't do) tasks are among the completed ones.
+  Times are kept as the texts TickTick sends, with their offset, except `completedTime` of
+  `completed_tasks`, which is written as a timestamp.
+
+  The documentation states no limit on the number of requests; a 429 or a server error is
+  retried. An `overwrite` in which a selected stream has no record at all is refused by default,
+  so leave out a stream with nothing to read, or set `reject_empty_overwrite: false` in the
+  destination's config.
+
+  Not covered: the open tasks of the inbox, because the documentation describes no request that
+  lists them all: the inbox is not in the list of projects, its name `inbox` is given only for
+  the undone tasks of a range of at most 14 days, and the task filter, which answers at most 200
+  tasks, does not say that it takes that name. Also not covered: the columns and members of
+  projects, comments, habits, focus records, countdowns, and the Chinese service Dida365.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The page read:
+  https://developer.ticktick.com/docs/openapi.md
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+  properties:
+    access_token:
+      description: An API token of the account, or an OAuth access token with the scope tasks:read.
+      type: string
+      secret: true
+    completed_from:
+      description: >-
+        Read tasks completed at or after this UTC time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2013-01-01T00:00:00Z"
+base_url: https://api.ticktick.com/open/v1/
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 120
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+check:
+  stream_names:
+    - projects
+streams:
+  - name: projects
+    path: project
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 200
+      offset_param: offset
+      limit_param: limit
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        sortOrder:
+          type:
+            - integer
+            - "null"
+        closed:
+          type:
+            - boolean
+            - "null"
+        groupId:
+          type:
+            - string
+            - "null"
+        viewMode:
+          type:
+            - string
+            - "null"
+        permission:
+          type:
+            - string
+            - "null"
+        kind:
+          type:
+            - string
+            - "null"
+  - name: project_groups
+    path: project/group
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        sortOrder:
+          type:
+            - integer
+            - "null"
+        showAll:
+          type:
+            - boolean
+            - "null"
+        viewMode:
+          type:
+            - string
+            - "null"
+  - name: tags
+    path: tag
+    method: GET
+    records_path: []
+    primary_key:
+      - name
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        name:
+          type:
+            - string
+            - "null"
+        label:
+          type:
+            - string
+            - "null"
+        sortOrder:
+          type:
+            - integer
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - integer
+            - "null"
+  - name: tasks
+    path: "project/{{ stream_partition.project_id }}/data"
+    method: GET
+    records_path:
+      - tasks
+    primary_key:
+      - id
+    partitions:
+      resolve:
+        parent_stream: projects
+        parent_key: id
+        param: project_id
+        inject_into: path
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        projectId:
+          type:
+            - string
+            - "null"
+        parentId:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        content:
+          type:
+            - string
+            - "null"
+        desc:
+          type:
+            - string
+            - "null"
+        kind:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - integer
+            - "null"
+        priority:
+          type:
+            - integer
+            - "null"
+        isAllDay:
+          type:
+            - boolean
+            - "null"
+        startDate:
+          type:
+            - string
+            - "null"
+        dueDate:
+          type:
+            - string
+            - "null"
+        completedTime:
+          type:
+            - string
+            - "null"
+        timeZone:
+          type:
+            - string
+            - "null"
+        repeatFlag:
+          type:
+            - string
+            - "null"
+        repeatFrom:
+          type:
+            - string
+            - "null"
+        reminders:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        tags:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        items:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        assigneeUsername:
+          type:
+            - string
+            - "null"
+        focusSummaries:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        sortOrder:
+          type:
+            - integer
+            - "null"
+        etag:
+          type:
+            - string
+            - "null"
+  - name: completed_tasks
+    path: task/completed
+    method: POST
+    records_path: []
+    primary_key:
+      - id
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 300
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 120
+        - exponential:
+            factor: 1
+            jitter_seconds: 0.5
+      rules:
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: split_request_window
+          predicate: "{{ response is sequence and response | length >= 200 }}"
+    incremental:
+      cursor_field: completedTime
+      format: "%Y-%m-%dT%H:%M:%S.%_ms+0000"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.completed_from }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P7D
+      step: P1Y
+      # Both ends are inclusive: a window ends a millisecond before the next one starts.
+      granularity: PT0.001S
+      start_param: startDate
+      end_param: endDate
+      inject_into: body_json
+      split_window:
+        min_window: PT1S
+        failure_message: >-
+          One second answered 200 completed tasks, so some may be missing.
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        projectId:
+          type:
+            - string
+            - "null"
+        parentId:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        content:
+          type:
+            - string
+            - "null"
+        desc:
+          type:
+            - string
+            - "null"
+        kind:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - integer
+            - "null"
+        priority:
+          type:
+            - integer
+            - "null"
+        isAllDay:
+          type:
+            - boolean
+            - "null"
+        startDate:
+          type:
+            - string
+            - "null"
+        dueDate:
+          type:
+            - string
+            - "null"
+        completedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        timeZone:
+          type:
+            - string
+            - "null"
+        repeatFlag:
+          type:
+            - string
+            - "null"
+        repeatFrom:
+          type:
+            - string
+            - "null"
+        reminders:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        tags:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        items:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        assigneeUsername:
+          type:
+            - string
+            - "null"
+        focusSummaries:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        sortOrder:
+          type:
+            - integer
+            - "null"
+        etag:
+          type:
+            - string
+            - "null"
+questions:
+  - "How many tasks are open in each project, and how many are overdue?"
+  - "How many tasks were completed in each week?"
+  - "Which tags are on the most open tasks?"
+  - "How long after their due date are tasks completed?"
+  - "Which high priority tasks are open and due this week?"
+  - "What share of completed tasks was done by the due date?"

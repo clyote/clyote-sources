@@ -1,0 +1,391 @@
+{
+  "source": "gitlab",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "host": "gitlab.example.com",
+    "group": "example-group/tools",
+    "auth_mode": "token",
+    "commits_since": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "projects": "full_refresh",
+    "commits": "full_refresh",
+    "releases": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 101,
+              "name": "parser",
+              "path": "parser",
+              "path_with_namespace": "example-group/tools/parser",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/groups/example-group%2Ftools/projects?include_subgroups=true&with_shared=false&order_by=id&sort=asc&per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 102,
+              "name": "site",
+              "path": "site",
+              "path_with_namespace": "example-group/tools/site",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 101,
+              "name": "parser",
+              "path": "parser",
+              "path_with_namespace": "example-group/tools/parser",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/groups/example-group%2Ftools/projects?include_subgroups=true&with_shared=false&order_by=id&sort=asc&per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 102,
+              "name": "site",
+              "path": "site",
+              "path_with_namespace": "example-group/tools/site",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/101/repository/commits",
+          "query": {
+            "since": "2026-01-01T00:00:00+00:00",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "short_id": "aaaaaaaa",
+              "title": "Add the parser",
+              "message": "Add the parser",
+              "author_name": "Sample Dev",
+              "author_email": "dev@example.com",
+              "authored_date": "2026-02-03T08:00:00.000+00:00",
+              "committer_name": "Sample Dev",
+              "committer_email": "dev@example.com",
+              "committed_date": "2026-02-03T08:00:00.000+00:00",
+              "created_at": "2026-02-03T08:00:00.000+00:00",
+              "parent_ids": [],
+              "web_url": "https://gitlab.example.com/c/a"
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/projects/101/repository/commits?per_page=100&since=2026-01-01T00%3A00%3A00%2B00%3A00&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/projects/101/repository/commits",
+          "query": {
+            "since": "2026-01-01T00:00:00+00:00",
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "short_id": "bbbbbbbb",
+              "title": "123",
+              "message": "123",
+              "author_name": "Sample Dev",
+              "author_email": "dev@example.com",
+              "authored_date": "2026-02-02T08:00:00.000+00:00",
+              "committer_name": "Sample Dev",
+              "committer_email": "dev@example.com",
+              "committed_date": "2026-02-02T08:00:00.000+00:00",
+              "created_at": "2026-02-02T08:00:00.000+00:00",
+              "parent_ids": [],
+              "web_url": "https://gitlab.example.com/c/b"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/102/repository/commits",
+          "query": {
+            "since": "2026-01-01T00:00:00+00:00",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "cccccccccccccccccccccccccccccccccccccccc",
+              "short_id": "cccccccc",
+              "title": "First page",
+              "message": "First page",
+              "author_name": "Sample Dev",
+              "author_email": "dev@example.com",
+              "authored_date": "2026-02-04T08:00:00.000+00:00",
+              "committer_name": "Sample Dev",
+              "committer_email": "dev@example.com",
+              "committed_date": "2026-02-04T08:00:00.000+00:00",
+              "created_at": "2026-02-04T08:00:00.000+00:00",
+              "parent_ids": [],
+              "web_url": "https://gitlab.example.com/c/c"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/101/releases",
+          "query": {
+            "order_by": "released_at",
+            "sort": "asc",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "tag_name": "v1.0.0",
+              "name": "Release v1.0.0",
+              "description": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "released_at": "2026-02-01T10:00:00.000Z",
+              "upcoming_release": false,
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assets": {
+                "count": 0
+              }
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/projects/101/releases?order_by=released_at&sort=asc&per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/projects/101/releases",
+          "query": {
+            "order_by": "released_at",
+            "sort": "asc",
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "tag_name": "v1.1.0",
+              "name": "Release v1.1.0",
+              "description": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "released_at": "2026-02-01T10:00:00.000Z",
+              "upcoming_release": false,
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assets": {
+                "count": 0
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/102/releases",
+          "query": {
+            "order_by": "released_at",
+            "sort": "asc",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": {
+            "message": "403 Forbidden"
+          },
+          "status": 403
+        }
+      ],
+      "rows": {
+        "projects": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 101,
+              "name": "parser"
+            },
+            {
+              "id": 102,
+              "name": "site"
+            }
+          ]
+        },
+        "commits": {
+          "key": [
+            "project_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "project_id": 101,
+              "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "message": "Add the parser"
+            },
+            {
+              "project_id": 101,
+              "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "message": "123"
+            },
+            {
+              "project_id": 102,
+              "id": "cccccccccccccccccccccccccccccccccccccccc"
+            }
+          ]
+        },
+        "releases": {
+          "key": [
+            "project_id",
+            "tag_name"
+          ],
+          "rows": [
+            {
+              "project_id": 101,
+              "tag_name": "v1.0.0"
+            },
+            {
+              "project_id": 101,
+              "tag_name": "v1.1.0"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

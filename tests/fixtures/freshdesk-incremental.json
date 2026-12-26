@@ -1,0 +1,280 @@
+{
+  "source": "freshdesk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.subdomain }}.freshdesk.com/"
+  ],
+  "config": {
+    "subdomain": "example"
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "tickets": "incremental",
+    "contacts": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/tickets",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "include": "description,stats",
+            "order_by": "updated_at",
+            "order_type": "asc",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 1,
+              "subject": "Sample request 1",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-02-01T10:00:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 2,
+              "subject": "Sample request 2",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-02-02T10:00:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/contacts",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 102,
+              "name": "Second Person",
+              "email": "person102@example.com",
+              "active": true,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-02-03T08:00:00Z",
+              "tags": [],
+              "other_companies": [],
+              "custom_fields": {}
+            },
+            {
+              "id": 101,
+              "name": "First Person",
+              "email": "person101@example.com",
+              "active": true,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-15T08:00:00Z",
+              "tags": [],
+              "other_companies": [],
+              "custom_fields": {}
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "tickets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "status": 2
+            },
+            {
+              "id": 2,
+              "status": 2
+            }
+          ]
+        },
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 101
+            },
+            {
+              "id": 102
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/tickets",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "include": "description,stats",
+            "order_by": "updated_at",
+            "order_type": "asc",
+            "updated_since": "2026-02-02T09:55:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 2,
+              "subject": "Sample request 2",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-02-02T10:00:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 1,
+              "subject": "Sample request 1",
+              "status": 4,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-02-05T10:00:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            },
+            {
+              "id": 3,
+              "subject": "Sample request 3",
+              "status": 2,
+              "priority": 1,
+              "source": 2,
+              "requester_id": 101,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-02-06T10:00:00Z",
+              "tags": [],
+              "stats": {
+                "first_responded_at": null,
+                "resolved_at": null,
+                "closed_at": null
+              },
+              "custom_fields": {
+                "category": null
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v2/contacts",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "updated_since": "2026-02-03T07:55:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": [
+            {
+              "id": 101,
+              "name": "First Person Renamed",
+              "email": "person101@example.com",
+              "active": true,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-02-07T08:00:00Z",
+              "tags": [],
+              "other_companies": [],
+              "custom_fields": {}
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "tickets": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "status": 4
+            },
+            {
+              "id": 2,
+              "status": 2
+            },
+            {
+              "id": 3,
+              "status": 2
+            }
+          ]
+        },
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 101,
+              "name": "First Person Renamed"
+            },
+            {
+              "id": 102,
+              "name": "Second Person"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

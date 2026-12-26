@@ -1,0 +1,518 @@
+{
+  "source": "pagerduty",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "start_date": "{today-45}T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-key-for-tests"
+  },
+  "streams": {
+    "incidents": "incremental",
+    "log_entries": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/incidents",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-45}T00:00:00.000Z",
+            "sort_by": "created_at:asc",
+            "until": "{today-16}T23:59:59.999Z"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "incidents": [
+              {
+                "id": "PINC001",
+                "incident_number": 1,
+                "title": "Alert 1",
+                "status": "resolved",
+                "urgency": "high",
+                "created_at": "{today-40}T08:00:00Z",
+                "updated_at": "{today-40}T08:00:00Z",
+                "resolved_at": null,
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "priority": null,
+                "assignments": [],
+                "teams": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true,
+            "total": 1
+          }
+        },
+        {
+          "path": "/incidents",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-45}T00:00:00.000Z",
+            "sort_by": "created_at:asc",
+            "until": "{today-16}T23:59:59.999Z",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "incidents": [
+              {
+                "id": "PINC002",
+                "incident_number": 2,
+                "title": "Alert 2",
+                "status": "resolved",
+                "urgency": "high",
+                "created_at": "{today-20}T08:00:00Z",
+                "updated_at": "{today-20}T08:00:00Z",
+                "resolved_at": null,
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "priority": null,
+                "assignments": [],
+                "teams": []
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          }
+        },
+        {
+          "path": "/incidents",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-15}T00:00:00.000Z",
+            "sort_by": "created_at:asc"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "incidents": [
+              {
+                "id": "PINC003",
+                "incident_number": 3,
+                "title": "Alert 3",
+                "status": "triggered",
+                "urgency": "high",
+                "created_at": "{today-5}T10:00:00Z",
+                "updated_at": "{today-5}T10:00:00Z",
+                "resolved_at": null,
+                "service": {
+                  "id": "PSVC002",
+                  "type": "service_reference",
+                  "summary": "PSVC002"
+                },
+                "priority": null,
+                "assignments": [],
+                "teams": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          },
+          "ignore_query": [
+            "until"
+          ]
+        },
+        {
+          "path": "/log_entries",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-45}T00:00:00.000Z",
+            "until": "{today-16}T23:59:59.999Z"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "log_entries": [
+              {
+                "id": "QLOG001",
+                "type": "trigger_log_entry",
+                "summary": "trigger_log_entry",
+                "created_at": "{today-40}T08:00:00Z",
+                "incident": {
+                  "id": "PINC001",
+                  "type": "incident_reference",
+                  "summary": "PINC001"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true,
+            "total": 1
+          }
+        },
+        {
+          "path": "/log_entries",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-45}T00:00:00.000Z",
+            "until": "{today-16}T23:59:59.999Z",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "log_entries": [
+              {
+                "id": "QLOG002",
+                "type": "resolve_log_entry",
+                "summary": "resolve_log_entry",
+                "created_at": "{today-40}T09:00:00Z",
+                "incident": {
+                  "id": "PINC001",
+                  "type": "incident_reference",
+                  "summary": "PINC001"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          }
+        },
+        {
+          "path": "/log_entries",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-15}T00:00:00.000Z"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "log_entries": [
+              {
+                "id": "QLOG003",
+                "type": "trigger_log_entry",
+                "summary": "trigger_log_entry",
+                "created_at": "{today-5}T10:00:00Z",
+                "incident": {
+                  "id": "PINC003",
+                  "type": "incident_reference",
+                  "summary": "PINC003"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          },
+          "ignore_query": [
+            "until"
+          ]
+        }
+      ],
+      "rows": {
+        "incidents": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PINC001",
+              "service_id": "PSVC001"
+            },
+            {
+              "id": "PINC002"
+            },
+            {
+              "id": "PINC003",
+              "status": "triggered",
+              "service_id": "PSVC002"
+            }
+          ]
+        },
+        "log_entries": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "QLOG001",
+              "incident_id": "PINC001"
+            },
+            {
+              "id": "QLOG002"
+            },
+            {
+              "id": "QLOG003",
+              "incident_id": "PINC003"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/incidents",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-35}T10:00:00.000Z",
+            "sort_by": "created_at:asc",
+            "until": "{today-5}T09:59:59.999Z"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "incidents": [
+              {
+                "id": "PINC002",
+                "incident_number": 2,
+                "title": "Alert 2",
+                "status": "resolved",
+                "urgency": "high",
+                "created_at": "{today-20}T08:00:00Z",
+                "updated_at": "{today-20}T08:00:00Z",
+                "resolved_at": null,
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "priority": null,
+                "assignments": [],
+                "teams": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          }
+        },
+        {
+          "path": "/incidents",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-5}T10:00:00.000Z",
+            "sort_by": "created_at:asc"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "incidents": [
+              {
+                "id": "PINC003",
+                "incident_number": 3,
+                "title": "Alert 3",
+                "status": "resolved",
+                "urgency": "high",
+                "created_at": "{today-5}T10:00:00Z",
+                "updated_at": "{today-5}T10:00:00Z",
+                "resolved_at": null,
+                "service": {
+                  "id": "PSVC002",
+                  "type": "service_reference",
+                  "summary": "PSVC002"
+                },
+                "priority": null,
+                "assignments": [],
+                "teams": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          },
+          "ignore_query": [
+            "until"
+          ]
+        },
+        {
+          "path": "/log_entries",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-5}T09:00:00.000Z"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "log_entries": [
+              {
+                "id": "QLOG003",
+                "type": "trigger_log_entry",
+                "summary": "trigger_log_entry",
+                "created_at": "{today-5}T10:00:00Z",
+                "incident": {
+                  "id": "PINC003",
+                  "type": "incident_reference",
+                  "summary": "PINC003"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              },
+              {
+                "id": "QLOG004",
+                "type": "resolve_log_entry",
+                "summary": "resolve_log_entry",
+                "created_at": "{today-2}T10:00:00Z",
+                "incident": {
+                  "id": "PINC003",
+                  "type": "incident_reference",
+                  "summary": "PINC003"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 2
+          },
+          "ignore_query": [
+            "until"
+          ]
+        }
+      ],
+      "rows": {
+        "incidents": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PINC001"
+            },
+            {
+              "id": "PINC002"
+            },
+            {
+              "id": "PINC003",
+              "status": "resolved"
+            }
+          ]
+        },
+        "log_entries": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "QLOG001"
+            },
+            {
+              "id": "QLOG002"
+            },
+            {
+              "id": "QLOG003"
+            },
+            {
+              "id": "QLOG004"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

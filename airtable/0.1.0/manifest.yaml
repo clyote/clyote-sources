@@ -1,0 +1,319 @@
+api_version: clyote/v1
+kind: manifest
+id: airtable
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Airtable: the bases a token can see, and the tables, fields, views and records of one base,
+  through the Web API (v0). Read only.
+
+  Sign-in is a personal access token, given as a secret. It needs two scopes and no more,
+  `data.records:read` and `schema.bases:read`, and access to the one base to be read; the user
+  who makes it needs no more than read access to that base. An OAuth access token with the same
+  scopes is sent the same way, but this manifest does not refresh it. `base_id` is the id of the
+  base, which starts with `app` and is in the address of the base in the browser.
+
+  `tables`, `fields`, `views` and `records` are of the base of `base_id`. `bases` lists every
+  base the token was given, whatever `base_id` says. `records` reads every table of the base,
+  one after another; `table_id` says which table a row is from.
+
+  The columns of an Airtable table differ from base to base, so the cells of a record are not
+  made into columns: they are one object, `fields`, keyed by the name of the field. The `fields`
+  stream lists the name, id and type of each. Airtable leaves empty cells out of a record (an
+  empty text, an empty list, an unchecked box), so a key that is missing means an empty cell.
+  Renaming a field renames its key from the next run on. The addresses of attachments stop
+  working two hours after they are read: a stored one is not a link to the file.
+
+  Every stream is read in full on every run; use `overwrite`. The list of records has no
+  parameter for what changed since a time, and a record does not say when it was last changed,
+  so there is no incremental load. A deleted record, table or field is dropped by the next full
+  refresh.
+
+  Limits. Airtable allows 5 requests a second for a base, and asks to wait 30 seconds after
+  status 429; the manifest keeps to both. A page holds at most 100 records, so a table of
+  100,000 records takes 1,000 requests. A workspace on the Free plan has 1,000 API calls a month
+  and one on the Team plan 100,000, shared by everything that calls the API, so a run can use up
+  a month of the Free plan. Airtable may drop the position of a long read
+  (`LIST_RECORDS_ITERATOR_NOT_AVAILABLE`): the run then fails, so that no record is written
+  twice; run it again. The records come in no set order, and the documentation does not say
+  what a read returns for a record added, changed or deleted while the pages are being read.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so for a
+  base whose tables are all empty, leave `records` out, or set `reject_empty_overwrite: false`
+  in the destination's config.
+
+  Not covered: comments, the collaborators of a base, webhooks, the files of attachments, reading
+  through one view, and the enterprise endpoints.
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://airtable.com/developers/web/api/authentication.md
+  https://airtable.com/developers/web/api/scopes.md
+  https://airtable.com/developers/web/guides/personal-access-tokens.md
+  https://airtable.com/developers/web/api/list-bases.md
+  https://airtable.com/developers/web/api/get-base-schema.md
+  https://airtable.com/developers/web/api/model/table-model.md
+  https://airtable.com/developers/web/api/list-records.md
+  https://airtable.com/developers/web/api/field-model.md
+  https://airtable.com/developers/web/api/rate-limits.md
+  https://airtable.com/developers/web/api/errors.md
+  https://support.airtable.com/docs/managing-api-call-limits-in-airtable
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+    - base_id
+  properties:
+    access_token:
+      description: >-
+        A personal access token with the scopes data.records:read and schema.bases:read.
+      type: string
+      secret: true
+    base_id:
+      description: The id of the base to read, such as appXXXXXXXXXXXXXX.
+      type: string
+      pattern: '^app[A-Za-z0-9]+$'
+base_url: https://api.airtable.com/v0/
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+retry:
+  handlers:
+    - max_attempts: 6
+      max_total_wait_seconds: 300
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 300
+        - constant:
+            delay_seconds: 30
+      rules:
+        - action: retry
+          http_codes:
+            - 429
+    - backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 300
+        - exponential:
+            factor: 2
+      rules:
+        - action: retry
+          http_codes:
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: fail
+          predicate: >-
+            {{ response.error and response.error.type == 'LIST_RECORDS_ITERATOR_NOT_AVAILABLE' }}
+          error_message: >-
+            Airtable dropped the position of this read of the records. Run again.
+        - action: fail
+          http_codes:
+            - 422
+api_budget:
+  max_requests: 5
+  window_seconds: 1
+check:
+  stream_names:
+    - tables
+streams:
+  - name: bases
+    path: meta/bases
+    method: GET
+    records_path:
+      - bases
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - offset
+      param: offset
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        permissionLevel:
+          type:
+            - string
+            - "null"
+  - name: tables
+    path: "meta/bases/{{ config.base_id }}/tables"
+    method: GET
+    records_path:
+      - tables
+    primary_key:
+      - id
+    transformations:
+      remove_fields:
+        - fields
+        - views
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        primaryFieldId:
+          type:
+            - string
+            - "null"
+  - name: fields
+    path: "meta/bases/{{ config.base_id }}/tables"
+    method: GET
+    records_path:
+      - tables
+    primary_key:
+      - table_id
+      - id
+    transformations:
+      expand:
+        field_path:
+          - fields
+        on_no_records: skip
+        parent_fields:
+          - parent_path:
+              - id
+            record_path:
+              - table_id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        table_id:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        options:
+          type:
+            - object
+            - "null"
+  - name: views
+    path: "meta/bases/{{ config.base_id }}/tables"
+    method: GET
+    records_path:
+      - tables
+    primary_key:
+      - table_id
+      - id
+    transformations:
+      expand:
+        field_path:
+          - views
+        on_no_records: skip
+        parent_fields:
+          - parent_path:
+              - id
+            record_path:
+              - table_id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        table_id:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+  - name: records
+    path: "{{ config.base_id }}/{{ stream_partition.table_id }}"
+    method: GET
+    params:
+      pageSize: "100"
+    records_path:
+      - records
+    primary_key:
+      - id
+    partitions:
+      resolve:
+        parent_stream: tables
+        parent_key: id
+        param: table_id
+        inject_into: path
+    pagination:
+      type: cursor
+      cursor_path:
+        - offset
+      param: offset
+    transformations:
+      add_fields:
+        table_id:
+          value: "{{ stream_partition.table_id }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        table_id:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        createdTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        fields:
+          type:
+            - object
+            - "null"
+questions:
+  - "How many records does each table hold?"
+  - "How many records were created in each month, by table?"
+  - "Which field types does the base use, and how often?"
+  - "Which tables or fields have no description?"
+  - "Which records of one table have no value in a given field?"

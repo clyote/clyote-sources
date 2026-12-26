@@ -1,0 +1,417 @@
+{
+  "source": "freshdesk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.subdomain }}.freshdesk.com/"
+  ],
+  "config": {
+    "subdomain": "example",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "survey_responses": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/customer-satisfaction/surveys",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "survey-1",
+                "title": "Sample survey 1",
+                "description": "",
+                "header_message": "An invented message",
+                "state": "ACTIVE",
+                "language": "en",
+                "questions": [
+                  {
+                    "type": "range",
+                    "id": "Q_1",
+                    "text": "An invented question?"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "next": "{base}/api/v2/customer-satisfaction/surveys?per_page=100&next_token=s2",
+              "previous": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/customer-satisfaction/surveys",
+          "query": {
+            "per_page": "100",
+            "next_token": "s2"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "survey-2",
+                "title": "Sample survey 2",
+                "description": "",
+                "header_message": "An invented message",
+                "state": "PAUSE",
+                "language": "en",
+                "questions": [
+                  {
+                    "type": "range",
+                    "id": "Q_1",
+                    "text": "An invented question?"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "next": null,
+              "previous": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/customer-satisfaction/surveys/survey-1/responses",
+          "query": {
+            "per_page": "100",
+            "created_since": "2026-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "_4-1",
+                "survey_id": "survey-1",
+                "survey_version_id": "V1",
+                "user_id": "101",
+                "agent_id": "201",
+                "group_id": null,
+                "ticket_id": 1,
+                "status": "COMPLETE",
+                "answers": [
+                  {
+                    "question_id": "Q_1",
+                    "question_text": "An invented question?",
+                    "value": 5
+                  }
+                ],
+                "created_at": "2026-02-02T17:09:45.703Z",
+                "updated_at": "2026-02-02T17:09:45.703Z"
+              },
+              {
+                "id": "_4-2",
+                "survey_id": "survey-1",
+                "survey_version_id": "V1",
+                "user_id": "101",
+                "agent_id": "201",
+                "group_id": null,
+                "ticket_id": 2,
+                "status": "COMPLETE",
+                "answers": [
+                  {
+                    "question_id": "Q_1",
+                    "question_text": "An invented question?",
+                    "value": 5
+                  }
+                ],
+                "created_at": "2026-02-01T10:00:00.000Z",
+                "updated_at": "2026-02-01T10:00:00.000Z"
+              }
+            ],
+            "paging": {
+              "next": null,
+              "previous": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/customer-satisfaction/surveys/survey-2/responses",
+          "query": {
+            "per_page": "100",
+            "created_since": "2026-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "_4-3",
+                "survey_id": "survey-2",
+                "survey_version_id": "V1",
+                "user_id": "101",
+                "agent_id": "201",
+                "group_id": null,
+                "ticket_id": 3,
+                "status": "COMPLETE",
+                "answers": [
+                  {
+                    "question_id": "Q_1",
+                    "question_text": "An invented question?",
+                    "value": 5
+                  }
+                ],
+                "created_at": "2026-01-20T08:30:00.000Z",
+                "updated_at": "2026-01-20T08:30:00.000Z"
+              }
+            ],
+            "paging": {
+              "next": null,
+              "previous": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "survey_responses": {
+          "key": [
+            "survey_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "_4-1",
+              "survey_id": "survey-1",
+              "ticket_id": 1,
+              "user_id": "101",
+              "agent_id": "201",
+              "status": "COMPLETE"
+            },
+            {
+              "id": "_4-2",
+              "survey_id": "survey-1",
+              "ticket_id": 2,
+              "user_id": "101",
+              "agent_id": "201",
+              "status": "COMPLETE"
+            },
+            {
+              "id": "_4-3",
+              "survey_id": "survey-2",
+              "ticket_id": 3,
+              "user_id": "101",
+              "agent_id": "201",
+              "status": "COMPLETE"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/customer-satisfaction/surveys",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "survey-1",
+                "title": "Sample survey 1",
+                "description": "",
+                "header_message": "An invented message",
+                "state": "ACTIVE",
+                "language": "en",
+                "questions": [
+                  {
+                    "type": "range",
+                    "id": "Q_1",
+                    "text": "An invented question?"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "next": "{base}/api/v2/customer-satisfaction/surveys?per_page=100&next_token=s2",
+              "previous": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/customer-satisfaction/surveys",
+          "query": {
+            "per_page": "100",
+            "next_token": "s2"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "survey-2",
+                "title": "Sample survey 2",
+                "description": "",
+                "header_message": "An invented message",
+                "state": "PAUSE",
+                "language": "en",
+                "questions": [
+                  {
+                    "type": "range",
+                    "id": "Q_1",
+                    "text": "An invented question?"
+                  }
+                ]
+              }
+            ],
+            "paging": {
+              "next": null,
+              "previous": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/customer-satisfaction/surveys/survey-1/responses",
+          "query": {
+            "per_page": "100",
+            "created_since": "2026-02-02T17:04:45Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "_4-1",
+                "survey_id": "survey-1",
+                "survey_version_id": "V1",
+                "user_id": "101",
+                "agent_id": "201",
+                "group_id": null,
+                "ticket_id": 1,
+                "status": "COMPLETE",
+                "answers": [
+                  {
+                    "question_id": "Q_1",
+                    "question_text": "An invented question?",
+                    "value": 5
+                  }
+                ],
+                "created_at": "2026-02-02T17:09:45.703Z",
+                "updated_at": "2026-02-02T17:09:45.703Z"
+              },
+              {
+                "id": "_4-4",
+                "survey_id": "survey-1",
+                "survey_version_id": "V1",
+                "user_id": "101",
+                "agent_id": "201",
+                "group_id": null,
+                "ticket_id": 4,
+                "status": "COMPLETE",
+                "answers": [
+                  {
+                    "question_id": "Q_1",
+                    "question_text": "An invented question?",
+                    "value": 5
+                  }
+                ],
+                "created_at": "2026-02-05T09:00:00.000Z",
+                "updated_at": "2026-02-05T09:00:00.000Z"
+              }
+            ],
+            "paging": {
+              "next": null,
+              "previous": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/customer-satisfaction/surveys/survey-2/responses",
+          "query": {
+            "per_page": "100",
+            "created_since": "2026-01-20T08:25:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "_4-3",
+                "survey_id": "survey-2",
+                "survey_version_id": "V1",
+                "user_id": "101",
+                "agent_id": "201",
+                "group_id": null,
+                "ticket_id": 3,
+                "status": "COMPLETE",
+                "answers": [
+                  {
+                    "question_id": "Q_1",
+                    "question_text": "An invented question?",
+                    "value": 5
+                  }
+                ],
+                "created_at": "2026-01-20T08:30:00.000Z",
+                "updated_at": "2026-01-20T08:30:00.000Z"
+              }
+            ],
+            "paging": {
+              "next": null,
+              "previous": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "survey_responses": {
+          "key": [
+            "survey_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "_4-1",
+              "survey_id": "survey-1",
+              "ticket_id": 1,
+              "user_id": "101",
+              "agent_id": "201",
+              "status": "COMPLETE"
+            },
+            {
+              "id": "_4-2",
+              "survey_id": "survey-1",
+              "ticket_id": 2,
+              "user_id": "101",
+              "agent_id": "201",
+              "status": "COMPLETE"
+            },
+            {
+              "id": "_4-3",
+              "survey_id": "survey-2",
+              "ticket_id": 3,
+              "user_id": "101",
+              "agent_id": "201",
+              "status": "COMPLETE"
+            },
+            {
+              "id": "_4-4",
+              "survey_id": "survey-1",
+              "ticket_id": 4
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

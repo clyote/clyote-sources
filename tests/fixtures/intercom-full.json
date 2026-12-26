@@ -1,0 +1,499 @@
+{
+  "source": "intercom",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-access-token-for-tests"
+  },
+  "streams": {
+    "contacts": "full_refresh",
+    "conversations": "full_refresh",
+    "companies": "full_refresh",
+    "admins": "full_refresh",
+    "teams": "full_refresh",
+    "tags": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/contacts/search",
+          "query": {
+            "escape_identity": "false"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "body_json": {
+            "query": {
+              "field": "updated_at",
+              "operator": ">",
+              "value": "1767225600"
+            },
+            "sort": {
+              "field": "updated_at",
+              "order": "ascending"
+            },
+            "pagination": {
+              "per_page": 150
+            }
+          },
+          "json": {
+            "type": "list",
+            "data": [
+              {
+                "type": "contact",
+                "id": "CONTACT-FAKE-1",
+                "role": "user",
+                "email": "person1@example.com",
+                "name": "Person 1",
+                "created_at": 1767225600,
+                "updated_at": 1769936400,
+                "unsubscribed_from_emails": false,
+                "custom_attributes": {
+                  "plan": "free"
+                },
+                "location": {
+                  "type": "location",
+                  "country": "Exampleland"
+                }
+              }
+            ],
+            "total_count": 1,
+            "pages": {
+              "type": "pages",
+              "page": 1,
+              "per_page": 150,
+              "total_pages": 1,
+              "next": {
+                "page": 2,
+                "starting_after": "FAKE-contacts"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/contacts/search",
+          "query": {
+            "escape_identity": "false"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "body_json": {
+            "query": {
+              "field": "updated_at",
+              "operator": ">",
+              "value": "1767225600"
+            },
+            "sort": {
+              "field": "updated_at",
+              "order": "ascending"
+            },
+            "pagination": {
+              "per_page": 150,
+              "starting_after": "FAKE-contacts"
+            }
+          },
+          "json": {
+            "type": "list",
+            "data": [
+              {
+                "type": "contact",
+                "id": "CONTACT-FAKE-2",
+                "role": "user",
+                "email": "person2@example.com",
+                "name": "Person 2",
+                "created_at": 1767225600,
+                "updated_at": 1772355600,
+                "unsubscribed_from_emails": false,
+                "custom_attributes": {
+                  "plan": "free"
+                },
+                "location": {
+                  "type": "location",
+                  "country": "Exampleland"
+                }
+              }
+            ],
+            "total_count": 1,
+            "pages": {
+              "type": "pages",
+              "page": 1,
+              "per_page": 150,
+              "total_pages": 1
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/conversations/search",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "body_json": {
+            "query": {
+              "field": "updated_at",
+              "operator": ">",
+              "value": "1767225600"
+            },
+            "sort": {
+              "field": "updated_at",
+              "order": "ascending"
+            },
+            "pagination": {
+              "per_page": 150
+            }
+          },
+          "json": {
+            "type": "list",
+            "conversations": [
+              {
+                "type": "conversation",
+                "id": "101",
+                "title": "Sample question 1",
+                "created_at": 1767225600,
+                "updated_at": 1769936400,
+                "state": "open",
+                "open": true,
+                "priority": "none",
+                "admin_assignee_id": 9001,
+                "team_assignee_id": 0,
+                "source": {
+                  "type": "conversation",
+                  "delivered_as": "customer_initiated"
+                }
+              }
+            ],
+            "total_count": 1,
+            "pages": {
+              "type": "pages",
+              "page": 1,
+              "per_page": 150,
+              "total_pages": 1,
+              "next": {
+                "page": 2,
+                "starting_after": "FAKE-conversations"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/conversations/search",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "body_json": {
+            "query": {
+              "field": "updated_at",
+              "operator": ">",
+              "value": "1767225600"
+            },
+            "sort": {
+              "field": "updated_at",
+              "order": "ascending"
+            },
+            "pagination": {
+              "per_page": 150,
+              "starting_after": "FAKE-conversations"
+            }
+          },
+          "json": {
+            "type": "list",
+            "conversations": [
+              {
+                "type": "conversation",
+                "id": "102",
+                "title": "Sample question 2",
+                "created_at": 1767225600,
+                "updated_at": 1772355600,
+                "state": "open",
+                "open": true,
+                "priority": "none",
+                "admin_assignee_id": 9001,
+                "team_assignee_id": 0,
+                "source": {
+                  "type": "conversation",
+                  "delivered_as": "customer_initiated"
+                }
+              }
+            ],
+            "total_count": 1,
+            "pages": {
+              "type": "pages",
+              "page": 1,
+              "per_page": 150,
+              "total_pages": 1
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/companies/search",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "body_json": {
+            "query": {
+              "field": "updated_at",
+              "operator": ">",
+              "value": "1767225600"
+            },
+            "sort": {
+              "field": "updated_at",
+              "order": "ascending"
+            },
+            "pagination": {
+              "per_page": 150
+            }
+          },
+          "json": {
+            "type": "list",
+            "data": [
+              {
+                "type": "company",
+                "id": "COMPANY-FAKE-1",
+                "company_id": "sample-1",
+                "name": "Sample Company 1",
+                "created_at": 1767225600,
+                "updated_at": 1769936400,
+                "user_count": 1,
+                "monthly_spend": 10,
+                "custom_attributes": {}
+              }
+            ],
+            "total_count": 1,
+            "pages": {
+              "type": "pages",
+              "page": 1,
+              "per_page": 150,
+              "total_pages": 1,
+              "next": {
+                "page": 2,
+                "starting_after": "FAKE-companies"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/companies/search",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "body_json": {
+            "query": {
+              "field": "updated_at",
+              "operator": ">",
+              "value": "1767225600"
+            },
+            "sort": {
+              "field": "updated_at",
+              "order": "ascending"
+            },
+            "pagination": {
+              "per_page": 150,
+              "starting_after": "FAKE-companies"
+            }
+          },
+          "json": {
+            "type": "list",
+            "data": [
+              {
+                "type": "company",
+                "id": "COMPANY-FAKE-2",
+                "company_id": "sample-2",
+                "name": "Sample Company 2",
+                "created_at": 1767225600,
+                "updated_at": 1772355600,
+                "user_count": 2,
+                "monthly_spend": 20,
+                "custom_attributes": {}
+              }
+            ],
+            "total_count": 1,
+            "pages": {
+              "type": "pages",
+              "page": 1,
+              "per_page": 150,
+              "total_pages": 1
+            }
+          }
+        },
+        {
+          "path": "/admins",
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "json": {
+            "type": "list",
+            "admins": [
+              {
+                "type": "admin",
+                "id": "9001",
+                "name": "Admin One",
+                "email": "admin1@example.com",
+                "away_mode_enabled": false,
+                "team_ids": [
+                  7001
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/teams",
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "json": {
+            "type": "list",
+            "teams": [
+              {
+                "type": "team",
+                "id": "7001",
+                "name": "Sample team",
+                "admin_ids": [
+                  9001
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/tags",
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Intercom-Version": "2.19",
+            "Accept": "application/json"
+          },
+          "json": {
+            "type": "list",
+            "data": [
+              {
+                "type": "tag",
+                "id": "5001",
+                "name": "Sample tag",
+                "archived": false
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "CONTACT-FAKE-1",
+              "email": "person1@example.com",
+              "updated_at": 1769936400
+            },
+            {
+              "id": "CONTACT-FAKE-2",
+              "email": "person2@example.com",
+              "updated_at": 1772355600
+            }
+          ]
+        },
+        "conversations": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101",
+              "state": "open",
+              "admin_assignee_id": 9001
+            },
+            {
+              "id": "102",
+              "state": "open",
+              "admin_assignee_id": 9001
+            }
+          ]
+        },
+        "companies": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "COMPANY-FAKE-1",
+              "monthly_spend": 10
+            },
+            {
+              "id": "COMPANY-FAKE-2",
+              "monthly_spend": 20
+            }
+          ]
+        },
+        "admins": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "9001",
+              "email": "admin1@example.com"
+            }
+          ]
+        },
+        "teams": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "7001",
+              "name": "Sample team"
+            }
+          ]
+        },
+        "tags": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "5001",
+              "name": "Sample tag",
+              "archived": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "source": "woocommerce",
+  "version": "0.1.0",
+  "hosts": [
+    "{{ config.store_url }}/"
+  ],
+  "config": {
+    "store_url": "https://shop.example.com"
+  },
+  "secrets": {
+    "consumer_key": "ck_FAKE_for_tests",
+    "consumer_secret": "cs_FAKE_for_tests"
+  },
+  "streams": {
+    "orders": "incremental",
+    "refunds": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/wp-json/wc/v3/orders",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "orderby": "id",
+            "order": "asc",
+            "dates_are_gmt": "true",
+            "modified_after": "2000-01-01T00:00:00"
+          },
+          "headers": {
+            "Authorization": "Basic Y2tfRkFLRV9mb3JfdGVzdHM6Y3NfRkFLRV9mb3JfdGVzdHM="
+          },
+          "json": [
+            {
+              "id": 1,
+              "parent_id": 0,
+              "number": "1",
+              "status": "processing",
+              "currency": "USD",
+              "total": "10.00",
+              "customer_id": 0,
+              "date_created": "2026-01-01T00:00:00",
+              "date_created_gmt": "2026-01-01T00:00:00",
+              "date_modified": "2026-02-01T10:00:00",
+              "date_modified_gmt": "2026-02-01T10:00:00",
+              "date_paid": null,
+              "date_paid_gmt": null,
+              "date_completed": null,
+              "date_completed_gmt": null,
+              "billing": {
+                "email": "buyer@example.com"
+              },
+              "line_items": [
+                {
+                  "id": 1,
+                  "product_id": 5,
+                  "quantity": 1,
+                  "total": "10.00"
+                }
+              ],
+              "refunds": []
+            },
+            {
+              "id": 2,
+              "parent_id": 0,
+              "number": "2",
+              "status": "processing",
+              "currency": "USD",
+              "total": "10.00",
+              "customer_id": 0,
+              "date_created": "2026-01-01T00:00:00",
+              "date_created_gmt": "2026-01-01T00:00:00",
+              "date_modified": "2026-02-02T10:00:00",
+              "date_modified_gmt": "2026-02-02T10:00:00",
+              "date_paid": null,
+              "date_paid_gmt": null,
+              "date_completed": null,
+              "date_completed_gmt": null,
+              "billing": {
+                "email": "buyer@example.com"
+              },
+              "line_items": [
+                {
+                  "id": 1,
+                  "product_id": 5,
+                  "quantity": 1,
+                  "total": "10.00"
+                }
+              ],
+              "refunds": []
+            }
+          ]
+        },
+        {
+          "path": "/wp-json/wc/v3/refunds",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "orderby": "id",
+            "order": "asc",
+            "after": "2000-01-01T00:00:00"
+          },
+          "headers": {
+            "Authorization": "Basic Y2tfRkFLRV9mb3JfdGVzdHM6Y3NfRkFLRV9mb3JfdGVzdHM="
+          },
+          "json": [
+            {
+              "id": 300,
+              "parent_id": 1,
+              "amount": "5.00",
+              "reason": "",
+              "date_created": "2026-02-03T10:00:00",
+              "date_created_gmt": "2026-02-03T10:00:00",
+              "line_items": []
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "status": "processing"
+            },
+            {
+              "id": 2,
+              "status": "processing"
+            }
+          ]
+        },
+        "refunds": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 300
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/wp-json/wc/v3/orders",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "orderby": "id",
+            "order": "asc",
+            "dates_are_gmt": "true",
+            "modified_after": "2026-02-02T09:50:00"
+          },
+          "headers": {
+            "Authorization": "Basic Y2tfRkFLRV9mb3JfdGVzdHM6Y3NfRkFLRV9mb3JfdGVzdHM="
+          },
+          "json": [
+            {
+              "id": 1,
+              "parent_id": 0,
+              "number": "1",
+              "status": "refunded",
+              "currency": "USD",
+              "total": "10.00",
+              "customer_id": 0,
+              "date_created": "2026-01-01T00:00:00",
+              "date_created_gmt": "2026-01-01T00:00:00",
+              "date_modified": "2026-02-05T10:00:00",
+              "date_modified_gmt": "2026-02-05T10:00:00",
+              "date_paid": null,
+              "date_paid_gmt": null,
+              "date_completed": null,
+              "date_completed_gmt": null,
+              "billing": {
+                "email": "buyer@example.com"
+              },
+              "line_items": [
+                {
+                  "id": 1,
+                  "product_id": 5,
+                  "quantity": 1,
+                  "total": "10.00"
+                }
+              ],
+              "refunds": []
+            },
+            {
+              "id": 3,
+              "parent_id": 0,
+              "number": "3",
+              "status": "processing",
+              "currency": "USD",
+              "total": "10.00",
+              "customer_id": 0,
+              "date_created": "2026-01-01T00:00:00",
+              "date_created_gmt": "2026-01-01T00:00:00",
+              "date_modified": "2026-02-06T10:00:00",
+              "date_modified_gmt": "2026-02-06T10:00:00",
+              "date_paid": null,
+              "date_paid_gmt": null,
+              "date_completed": null,
+              "date_completed_gmt": null,
+              "billing": {
+                "email": "buyer@example.com"
+              },
+              "line_items": [
+                {
+                  "id": 1,
+                  "product_id": 5,
+                  "quantity": 1,
+                  "total": "10.00"
+                }
+              ],
+              "refunds": []
+            }
+          ]
+        },
+        {
+          "path": "/wp-json/wc/v3/refunds",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "orderby": "id",
+            "order": "asc",
+            "after": "2026-02-02T10:00:00"
+          },
+          "headers": {
+            "Authorization": "Basic Y2tfRkFLRV9mb3JfdGVzdHM6Y3NfRkFLRV9mb3JfdGVzdHM="
+          },
+          "json": [
+            {
+              "id": 300,
+              "parent_id": 1,
+              "amount": "5.00",
+              "reason": "",
+              "date_created": "2026-02-03T10:00:00",
+              "date_created_gmt": "2026-02-03T10:00:00",
+              "line_items": []
+            },
+            {
+              "id": 301,
+              "parent_id": 1,
+              "amount": "5.00",
+              "reason": "",
+              "date_created": "2026-02-07T10:00:00",
+              "date_created_gmt": "2026-02-07T10:00:00",
+              "line_items": []
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "status": "refunded",
+              "date_modified_gmt": "2026-02-05T10:00:00Z"
+            },
+            {
+              "id": 2,
+              "status": "processing"
+            },
+            {
+              "id": 3,
+              "status": "processing"
+            }
+          ]
+        },
+        "refunds": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 300
+            },
+            {
+              "id": 301
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

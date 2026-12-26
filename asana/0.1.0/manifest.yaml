@@ -1,0 +1,533 @@
+api_version: clyote/v1
+kind: manifest
+id: asana
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Asana: workspaces, and the projects, tasks, users, teams and tags of one workspace, through the
+  REST API (1.0). Read only.
+
+  Sign-in is a token sent as a bearer token and given as a secret: a personal access token, made
+  in the developer console; a service account token (Enterprise, made by a super admin); or an
+  OAuth access token, which this manifest does not refresh. A personal access token reads what
+  its user can see and nothing narrower, so for the least rights use an account that sees only
+  the projects to load. An OAuth token needs only `workspaces:read`, `projects:read`,
+  `tasks:read`, `users:read`, `teams:read` and `tags:read`.
+
+  `workspace_gid` is the workspace or organization to read; the `workspaces` stream, which does
+  not need it to be right, lists them. `teams` exists in organizations only: in a plain
+  workspace, leave that stream out.
+
+  `tasks` is incremental. The tasks of each project are asked for with `modified_since`, and each
+  project keeps its own cursor on `modified_at`, asked for again from ten minutes before it. A
+  task is modified, as Asana counts it, when one of its properties or links changes, a comment
+  or other story included, but not when only its subtasks change. Load it with `append_deduped`.
+  There is one row for a task in each project it is in, so the key is `project_gid` and `gid`;
+  count distinct `gid` to count tasks. `start_date` bounds the first run, and every run of a full
+  refresh: tasks not modified since then are not read. With very many projects in a workspace,
+  the saved state may drop the oldest cursors, and those projects are read again from
+  `start_date`.
+
+  The other streams are read in full on every run; use `overwrite` for them.
+
+  Only tasks that are in a project are read. A subtask does not take the projects of its parent,
+  so it is read only when it was itself added to one, and a task in no project is not read. The
+  projects of the workspace, archived ones included, are listed first, then each is read: a run
+  makes at least one request for each project.
+
+  Deletions. A deleted task, or a task taken out of a project, is no longer listed, and nothing
+  says so: with `append_deduped` its row stays. A full refresh of `tasks` with `overwrite` drops
+  it. A deleted project stops being read, and its rows stay the same way.
+
+  Limits. The manifest sends at most 150 requests a minute, the limit of a free domain (a paid
+  one allows 1,500), and waits as `Retry-After` says after status 429; Asana also limits by the
+  cost of a request and by how many run at once. Asana says that results in the tens of
+  thousands of objects may be cut off, and then answers 400 on the last page, which fails the
+  run. An offset expires after some time. The documentation does not say in which order tasks
+  come, nor what a read returns for a task changed while the pages are being read; the ten
+  minutes of overlap are there for that, and a run that takes longer than that for one project
+  may still miss a change made during it.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so for
+  a workspace without, say, any tag, leave that stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  Custom fields are one list, `custom_fields`, with the name and the shown value of each; they
+  are a paid feature. Not covered: subtasks outside projects, comments and other stories,
+  attachments, sections as a stream, portfolios, goals, time entries, webhooks and events, and
+  the search endpoint (paid, not paginated).
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://developers.asana.com/docs/authentication.md
+  https://developers.asana.com/docs/personal-access-token.md
+  https://developers.asana.com/docs/oauth.md
+  https://developers.asana.com/docs/oauth-scopes.md
+  https://developers.asana.com/docs/pagination.md
+  https://developers.asana.com/docs/rate-limits.md
+  https://developers.asana.com/docs/errors.md
+  https://developers.asana.com/docs/object-hierarchy.md
+  https://raw.githubusercontent.com/Asana/openapi/master/defs/asana_oas.yaml
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+    - workspace_gid
+  properties:
+    access_token:
+      description: A personal access token or a service account token.
+      type: string
+      secret: true
+    workspace_gid:
+      description: The id of the workspace or organization to read.
+      type: string
+      pattern: '^[0-9]+$'
+    start_date:
+      description: >-
+        Read tasks modified at or after this UTC time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2000-01-01T00:00:00Z"
+base_url: https://app.asana.com/api/1.0/
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 2
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 402
+      error_message: >-
+        Asana says this data needs a paid plan of the workspace or organization.
+    - action: fail
+      http_codes:
+        - 451
+api_budget:
+  max_requests: 150
+  window_seconds: 60
+check:
+  stream_names:
+    - projects
+streams:
+  - name: workspaces
+    path: workspaces
+    method: GET
+    params:
+      limit: "100"
+      opt_fields: name,is_organization,email_domains
+    records_path:
+      - data
+    primary_key:
+      - gid
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_page
+        - offset
+      param: offset
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        gid:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        is_organization:
+          type:
+            - boolean
+            - "null"
+        email_domains:
+          type:
+            - array
+            - "null"
+  - name: projects
+    path: projects
+    method: GET
+    params:
+      workspace: "{{ config.workspace_gid }}"
+      limit: "100"
+      opt_fields: >-
+        name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name
+    records_path:
+      - data
+    primary_key:
+      - gid
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_page
+        - offset
+      param: offset
+    transformations:
+      add_fields:
+        owner_gid:
+          value: >-
+            {{ record.owner.gid if record.owner else none }}
+          value_type: string
+        team_gid:
+          value: >-
+            {{ record.team.gid if record.team else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        gid:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        modified_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        start_on:
+          type:
+            - string
+            - "null"
+        due_on:
+          type:
+            - string
+            - "null"
+        completed:
+          type:
+            - boolean
+            - "null"
+        completed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        notes:
+          type:
+            - string
+            - "null"
+        public:
+          type:
+            - boolean
+            - "null"
+        permalink_url:
+          type:
+            - string
+            - "null"
+        owner:
+          type:
+            - object
+            - "null"
+        owner_gid:
+          type:
+            - string
+            - "null"
+        team:
+          type:
+            - object
+            - "null"
+        team_gid:
+          type:
+            - string
+            - "null"
+  - name: tasks
+    path: tasks
+    method: GET
+    params:
+      limit: "100"
+      opt_fields: >-
+        name,resource_subtype,completed,completed_at,created_at,modified_at,start_on,due_on,due_at,notes,permalink_url,num_subtasks,assignee.name,parent.name,tags.name,memberships.project.name,memberships.section.name,custom_fields.name,custom_fields.display_value
+    records_path:
+      - data
+    primary_key:
+      - project_gid
+      - gid
+    partitions:
+      resolve:
+        parent_stream: projects
+        parent_key: gid
+        param: project
+        inject_into: request_parameter
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_page
+        - offset
+      param: offset
+    incremental:
+      cursor_field: modified_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: modified_since
+    transformations:
+      add_fields:
+        project_gid:
+          value: >-
+            {{ stream_partition.project }}
+          value_type: string
+        assignee_gid:
+          value: >-
+            {{ record.assignee.gid if record.assignee else none }}
+          value_type: string
+        parent_gid:
+          value: >-
+            {{ record.parent.gid if record.parent else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        project_gid:
+          type:
+            - string
+            - "null"
+        gid:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        resource_subtype:
+          type:
+            - string
+            - "null"
+        completed:
+          type:
+            - boolean
+            - "null"
+        completed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        modified_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        start_on:
+          type:
+            - string
+            - "null"
+        due_on:
+          type:
+            - string
+            - "null"
+        due_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        notes:
+          type:
+            - string
+            - "null"
+        permalink_url:
+          type:
+            - string
+            - "null"
+        num_subtasks:
+          type:
+            - integer
+            - "null"
+        assignee:
+          type:
+            - object
+            - "null"
+        assignee_gid:
+          type:
+            - string
+            - "null"
+        parent:
+          type:
+            - object
+            - "null"
+        parent_gid:
+          type:
+            - string
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        memberships:
+          type:
+            - array
+            - "null"
+        custom_fields:
+          type:
+            - array
+            - "null"
+  - name: users
+    path: users
+    method: GET
+    params:
+      workspace: "{{ config.workspace_gid }}"
+      limit: "100"
+      opt_fields: name,email
+    records_path:
+      - data
+    primary_key:
+      - gid
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_page
+        - offset
+      param: offset
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        gid:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+  - name: teams
+    path: "workspaces/{{ config.workspace_gid }}/teams"
+    method: GET
+    params:
+      limit: "100"
+      opt_fields: name,description,visibility,permalink_url
+    records_path:
+      - data
+    primary_key:
+      - gid
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_page
+        - offset
+      param: offset
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        gid:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        visibility:
+          type:
+            - string
+            - "null"
+        permalink_url:
+          type:
+            - string
+            - "null"
+  - name: tags
+    path: "workspaces/{{ config.workspace_gid }}/tags"
+    method: GET
+    params:
+      limit: "100"
+      opt_fields: name,color,notes,created_at,permalink_url
+    records_path:
+      - data
+    primary_key:
+      - gid
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_page
+        - offset
+      param: offset
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        gid:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        notes:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        permalink_url:
+          type:
+            - string
+            - "null"
+questions:
+  - "How many open tasks does each assignee have?"
+  - "Which open tasks are past their due_on date, by project?"
+  - "How many tasks were completed in each week, by project?"
+  - "How long does a task take from created_at to completed_at, by assignee?"
+  - "Which open tasks have no assignee?"
+  - "Which projects have had no task modified in the last month?"

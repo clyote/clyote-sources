@@ -1,0 +1,47 @@
+{
+  "source": "woocommerce",
+  "version": "0.1.0",
+  "hosts": [
+    "{{ config.store_url }}/"
+  ],
+  "config": {
+    "store_url": "https://shop.example.com"
+  },
+  "secrets": {
+    "consumer_key": "ck_FAKE_for_tests",
+    "consumer_secret": "cs_FAKE_for_tests"
+  },
+  "streams": {
+    "products": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/wp-json/wc/v3/products",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "orderby": "id",
+            "order": "asc",
+            "dates_are_gmt": "true",
+            "modified_after": "2000-01-01T00:00:00"
+          },
+          "headers": {
+            "Authorization": "Basic Y2tfRkFLRV9mb3JfdGVzdHM6Y3NfRkFLRV9mb3JfdGVzdHM="
+          },
+          "json": {
+            "code": "woocommerce_rest_cannot_view",
+            "message": "Sorry, you cannot list resources.",
+            "data": {
+              "status": 401
+            }
+          },
+          "status": 401
+        }
+      ],
+      "fails": "The store refused the key"
+    }
+  ]
+}

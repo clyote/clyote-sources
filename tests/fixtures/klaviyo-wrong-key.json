@@ -1,0 +1,43 @@
+{
+  "source": "klaviyo",
+  "version": "0.1.0",
+  "hosts": [
+    "https://a.klaviyo.com/"
+  ],
+  "config": {
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-wrong-key-for-tests"
+  },
+  "streams": {
+    "metrics": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "refused the private API key",
+      "exchanges": [
+        {
+          "path": "/api/metrics",
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-wrong-key-for-tests",
+            "revision": "2026-10-15"
+          },
+          "status": 401,
+          "json": {
+            "errors": [
+              {
+                "id": "00000000",
+                "status": 401,
+                "code": "authentication_failed",
+                "title": "Incorrect authentication credentials.",
+                "detail": "Missing or invalid private key."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source": "asana",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.asana.com/"
+  ],
+  "config": {
+    "workspace_gid": "1200000000000001"
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "projects": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/api/1.0/projects",
+          "query": {
+            "workspace": "1200000000000001",
+            "limit": "100",
+            "opt_fields": "name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token-for-tests"
+          },
+          "status": 401,
+          "json": {
+            "errors": [
+              {
+                "message": "Not Authorized"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

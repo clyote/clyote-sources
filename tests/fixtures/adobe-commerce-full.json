@@ -1,0 +1,474 @@
+{
+  "source": "adobe-commerce",
+  "version": "0.1.0",
+  "hosts": [
+    "{{ config.store_url }}/"
+  ],
+  "config": {
+    "store_url": "https://shop.example.com",
+    "page_size": 2
+  },
+  "secrets": {
+    "access_token": "FAKE-integration-token-for-tests"
+  },
+  "streams": {
+    "orders": "full_refresh",
+    "customers": "full_refresh",
+    "products": "full_refresh",
+    "invoices": "full_refresh",
+    "credit_memos": "full_refresh",
+    "categories": "full_refresh",
+    "inventory_source_items": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/rest/default/V1/orders",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+            "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+            "searchCriteria[filter_groups][0][filters][0][value]": "1970-01-01"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "entity_id": 1,
+                "increment_id": "000000001",
+                "created_at": "2026-01-02 10:00:00",
+                "updated_at": "2026-01-02 10:00:00",
+                "state": "processing",
+                "status": "processing",
+                "store_id": 1,
+                "customer_id": 7,
+                "customer_email": "buyer@example.com",
+                "order_currency_code": "USD",
+                "grand_total": 25.5,
+                "base_grand_total": 25.5,
+                "customer_is_guest": 0,
+                "items": [
+                  {
+                    "item_id": 10,
+                    "sku": "SAMPLE-1",
+                    "qty_ordered": 1
+                  }
+                ],
+                "payment": {
+                  "method": "checkmo"
+                }
+              },
+              {
+                "entity_id": 2,
+                "increment_id": "000000002",
+                "created_at": "2026-01-02 10:00:00",
+                "updated_at": "2026-01-03 11:00:00",
+                "state": "processing",
+                "status": "processing",
+                "store_id": 1,
+                "customer_id": 7,
+                "customer_email": "buyer@example.com",
+                "order_currency_code": "USD",
+                "grand_total": 25.5,
+                "base_grand_total": 25.5,
+                "customer_is_guest": 0,
+                "items": [
+                  {
+                    "item_id": 20,
+                    "sku": "SAMPLE-1",
+                    "qty_ordered": 1
+                  }
+                ],
+                "payment": {
+                  "method": "checkmo"
+                }
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 1
+            },
+            "total_count": 3
+          }
+        },
+        {
+          "path": "/rest/default/V1/orders",
+          "status": 503,
+          "json": {
+            "message": "Service unavailable"
+          },
+          "query": {
+            "searchCriteria[currentPage]": "2",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+            "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+            "searchCriteria[filter_groups][0][filters][0][value]": "1970-01-01"
+          }
+        },
+        {
+          "path": "/rest/default/V1/orders",
+          "query": {
+            "searchCriteria[currentPage]": "2",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+            "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+            "searchCriteria[filter_groups][0][filters][0][value]": "1970-01-01"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "entity_id": 3,
+                "increment_id": "000000003",
+                "created_at": "2026-01-02 10:00:00",
+                "updated_at": "2026-01-04 12:00:00",
+                "state": "processing",
+                "status": "complete",
+                "store_id": 1,
+                "customer_id": 7,
+                "customer_email": "buyer@example.com",
+                "order_currency_code": "USD",
+                "grand_total": 25.5,
+                "base_grand_total": 25.5,
+                "customer_is_guest": 0,
+                "items": [
+                  {
+                    "item_id": 30,
+                    "sku": "SAMPLE-1",
+                    "qty_ordered": 1
+                  }
+                ],
+                "payment": {
+                  "method": "checkmo"
+                }
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 2
+            },
+            "total_count": 3
+          }
+        },
+        {
+          "path": "/rest/default/V1/customers/search",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+            "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+            "searchCriteria[filter_groups][0][filters][0][value]": "1970-01-01"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "id": 7,
+                "email": "buyer@example.com",
+                "firstname": "Sample",
+                "lastname": "Buyer",
+                "group_id": 1,
+                "created_at": "2026-01-01 09:00:00",
+                "updated_at": "2026-01-01 09:00:00",
+                "addresses": []
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 1
+            },
+            "total_count": 1
+          }
+        },
+        {
+          "path": "/rest/default/V1/products",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+            "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+            "searchCriteria[filter_groups][0][filters][0][value]": "1970-01-01"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "id": 1,
+                "sku": "SAMPLE-1",
+                "name": "Sample item",
+                "price": 25.5,
+                "status": 1,
+                "type_id": "simple",
+                "updated_at": "2026-01-01 09:00:00"
+              },
+              {
+                "id": 2,
+                "sku": "SAMPLE-2",
+                "name": "Other item",
+                "price": 3,
+                "status": 2,
+                "type_id": "simple",
+                "updated_at": "2026-01-01 09:00:00"
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 1
+            },
+            "total_count": 2
+          }
+        },
+        {
+          "path": "/rest/default/V1/invoices",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+            "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+            "searchCriteria[filter_groups][0][filters][0][value]": "1970-01-01"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "entity_id": 11,
+                "increment_id": "000000011",
+                "order_id": 3,
+                "grand_total": 25.5,
+                "state": 2,
+                "updated_at": "2026-01-04 12:30:00"
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 1
+            },
+            "total_count": 1
+          }
+        },
+        {
+          "path": "/rest/default/V1/creditmemos",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[filter_groups][0][filters][0][field]": "updated_at",
+            "searchCriteria[filter_groups][0][filters][0][condition_type]": "gteq",
+            "searchCriteria[filter_groups][0][filters][0][value]": "1970-01-01"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "entity_id": 21,
+                "increment_id": "000000021",
+                "order_id": 3,
+                "grand_total": 5,
+                "state": 2,
+                "updated_at": "2026-01-05 08:00:00"
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 1
+            },
+            "total_count": 1
+          }
+        },
+        {
+          "path": "/rest/default/V1/categories/list",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "id": 2,
+                "parent_id": 1,
+                "name": "Sample category",
+                "is_active": true,
+                "level": 1
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 1
+            },
+            "total_count": 1
+          }
+        },
+        {
+          "path": "/rest/default/V1/inventory/source-items",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "sku",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
+            "searchCriteria[sortOrders][1][field]": "source_code",
+            "searchCriteria[sortOrders][1][direction]": "ASC"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-integration-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "sku": "SAMPLE-1",
+                "source_code": "default",
+                "quantity": 12,
+                "status": 1
+              },
+              {
+                "sku": "SAMPLE-2",
+                "source_code": "default",
+                "quantity": 0,
+                "status": 0
+              }
+            ],
+            "search_criteria": {
+              "page_size": 2,
+              "current_page": 1
+            },
+            "total_count": 2
+          }
+        }
+      ],
+      "rows": {
+        "orders": {
+          "key": [
+            "entity_id"
+          ],
+          "rows": [
+            {
+              "entity_id": 1,
+              "grand_total": 25.5,
+              "updated_at": "2026-01-02 10:00:00",
+              "updated_date": "2026-01-02"
+            },
+            {
+              "entity_id": 2,
+              "status": "processing"
+            },
+            {
+              "entity_id": 3,
+              "status": "complete"
+            }
+          ]
+        },
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 7,
+              "email": "buyer@example.com"
+            }
+          ]
+        },
+        "products": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "sku": "SAMPLE-1",
+              "price": 25.5
+            },
+            {
+              "id": 2,
+              "price": 3.0
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "entity_id"
+          ],
+          "rows": [
+            {
+              "entity_id": 11,
+              "order_id": 3
+            }
+          ]
+        },
+        "credit_memos": {
+          "key": [
+            "entity_id"
+          ],
+          "rows": [
+            {
+              "entity_id": 21,
+              "grand_total": 5.0
+            }
+          ]
+        },
+        "categories": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 2,
+              "name": "Sample category",
+              "is_active": true
+            }
+          ]
+        },
+        "inventory_source_items": {
+          "key": [
+            "source_code",
+            "sku"
+          ],
+          "rows": [
+            {
+              "source_code": "default",
+              "sku": "SAMPLE-1",
+              "quantity": 12.0
+            },
+            {
+              "source_code": "default",
+              "sku": "SAMPLE-2",
+              "status": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

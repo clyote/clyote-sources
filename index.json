@@ -1,6 +1,54 @@
 {
   "schema_version": 1,
   "sources": {
+    "acuity-scheduling": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "acuity-scheduling/0.1.0/manifest.yaml",
+              "sha256": "4c3560ec406bf683635be6b035b8e11b9559a436da88f6e9c605e0ec25fd56f9"
+            }
+          ]
+        }
+      ]
+    },
+    "adobe-commerce": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "adobe-commerce/0.1.0/manifest.yaml",
+              "sha256": "bd917d2c7137ccb0694f14e3aef53524bde05c2980281e44ed187c9d77f1951a"
+            }
+          ]
+        }
+      ]
+    },
+    "airtable": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "airtable/0.1.0/manifest.yaml",
+              "sha256": "b1f3016da2489b3115c37a65f143e1b6275b82c1de4343ef44f61f13ecdb1400"
+            }
+          ]
+        }
+      ]
+    },
     "api": {
       "versions": [
         {
@@ -26,6 +74,38 @@
             {
               "path": "artic/0.1.0/manifest.yaml",
               "sha256": "1762987e165e171f197ecc302556282a4b271cfef6f36b623ea163959bd40241"
+            }
+          ]
+        }
+      ]
+    },
+    "asana": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "asana/0.1.0/manifest.yaml",
+              "sha256": "0e9d02d1edd98ed741f7e4f708ad952ec94d0d70672bfa26c69017a0d7525563"
+            }
+          ]
+        }
+      ]
+    },
+    "freshdesk": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "freshdesk/0.1.0/manifest.yaml",
+              "sha256": "696ce2300c509fd5941cdd1e27e3180c883b252453d7dc2f23c1b1544f613826"
             }
           ]
         }
@@ -58,6 +138,23 @@
             {
               "path": "github/0.1.0/manifest.yaml",
               "sha256": "a699359c908b061d2330988c80667415140b507bd616d9c3633e5706566420a1"
+            }
+          ]
+        }
+      ]
+    },
+    "gitlab": {
+      "stability": "experimental",
+      "experimental_reason": "it was run against the live service without a token only, never signed in.",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "gitlab/0.1.0/manifest.yaml",
+              "sha256": "5263123748fdcc718c3bde4091dcf7d0bc32ffe951de25d5f056e2f42d8ca13a"
             }
           ]
         }
@@ -131,6 +228,22 @@
         }
       ]
     },
+    "intercom": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "intercom/0.1.0/manifest.yaml",
+              "sha256": "54a233d410e599835aa5c05250609595950f0ce217691648e8e47aae871d0cac"
+            }
+          ]
+        }
+      ]
+    },
     "jira": {
       "stability": "experimental",
       "versions": [
@@ -142,6 +255,38 @@
             {
               "path": "jira/0.1.0/manifest.yaml",
               "sha256": "82d265b28a4ef0882257c0e45bfce947ad277f036a4d49b51f8c7e53145195ff"
+            }
+          ]
+        }
+      ]
+    },
+    "klaviyo": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "klaviyo/0.1.0/manifest.yaml",
+              "sha256": "09b58a5b9f99b6a3fcb2a8c08ff5dad5932e82c77dc0db6dcf38caa5eb85b33a"
+            }
+          ]
+        }
+      ]
+    },
+    "mailchimp": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "mailchimp/0.1.0/manifest.yaml",
+              "sha256": "0b7cc651c33f63998c3a9ee0f98f0ba179fe3ede938c558e5c94bbbc7d6ae414"
             }
           ]
         }
@@ -179,6 +324,38 @@
         }
       ]
     },
+    "pagerduty": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "pagerduty/0.1.0/manifest.yaml",
+              "sha256": "19b90d95487e6a92ee2b55a91a090f7c01461b9e2f7482dfb3f55ec15161fed9"
+            }
+          ]
+        }
+      ]
+    },
+    "pipedrive": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "pipedrive/0.1.0/manifest.yaml",
+              "sha256": "84d5fc30ec122949ff0530c0741f9baf9ff15e9ac0b33f9a3d9f8c2ced96fefd"
+            }
+          ]
+        }
+      ]
+    },
     "pokeapi": {
       "versions": [
         {
@@ -205,6 +382,22 @@
             {
               "path": "salesforce/0.1.0/manifest.yaml",
               "sha256": "c0333d01c6e353eaaa2fbcdb8c84b1dfba38b43b4f8f4eadd42982897bdaa4a7"
+            }
+          ]
+        }
+      ]
+    },
+    "sentry": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "sentry/0.1.0/manifest.yaml",
+              "sha256": "1906e0ed1472b4e1fdab4765738e50eb5029943f144d1731ff61ae76464f3ddb"
             }
           ]
         }
@@ -258,6 +451,38 @@
         }
       ]
     },
+    "ticktick": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "ticktick/0.1.0/manifest.yaml",
+              "sha256": "9d4f8b8a488cd813da540ea4a4a43887e33692bfa1f9a0993700831352a3b9a3"
+            }
+          ]
+        }
+      ]
+    },
+    "typeform": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "typeform/0.1.0/manifest.yaml",
+              "sha256": "f14dced4d15eccd12b6afa0a49ed34a6f1c5a35d502f5bf97d1f2297bd83e1d3"
+            }
+          ]
+        }
+      ]
+    },
     "usgs-earthquakes": {
       "versions": [
         {
@@ -268,6 +493,22 @@
             {
               "path": "usgs-earthquakes/0.1.0/manifest.yaml",
               "sha256": "3fc12ef4d566e09c87004647371600a180e780e7920c6b7530874e02cbb22071"
+            }
+          ]
+        }
+      ]
+    },
+    "woocommerce": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "woocommerce/0.1.0/manifest.yaml",
+              "sha256": "70c0ea7f28aaa3a5665cb1be435150ca470095ab7ea9b7a1c39297f032e8aec9"
             }
           ]
         }

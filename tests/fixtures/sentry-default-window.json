@@ -1,0 +1,91 @@
+{
+  "source": "sentry",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "host": "sentry.example.com",
+    "organization": "example-org"
+  },
+  "secrets": {
+    "auth_token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "issues": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/0/organizations/example-org/issues/",
+          "query": {
+            "sort": "date",
+            "limit": "100",
+            "collapse": "stats"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "51",
+              "shortId": "WEB-51",
+              "title": "Error 51",
+              "culprit": "app in main",
+              "permalink": "https://sentry.example.com/organizations/example-org/issues/51/",
+              "logger": null,
+              "level": "error",
+              "status": "unresolved",
+              "substatus": null,
+              "priority": "medium",
+              "platform": "python",
+              "type": "error",
+              "issueType": "error",
+              "issueCategory": "error",
+              "project": {
+                "id": "11",
+                "slug": "web",
+                "name": "Web"
+              },
+              "metadata": {},
+              "assignedTo": null,
+              "numComments": 0,
+              "count": "3",
+              "userCount": 1,
+              "isUnhandled": false,
+              "firstSeen": "2026-02-01T10:00:00Z",
+              "lastSeen": "{today-1}T10:00:00Z",
+              "lifetime": {
+                "count": "3",
+                "userCount": 1
+              }
+            }
+          ],
+          "ignore_query": [
+            "query",
+            "start",
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/issues/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/issues/?&cursor=0:100:0>; rel=\"next\"; results=\"false\"; cursor=\"0:100:0\""
+          }
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "51"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

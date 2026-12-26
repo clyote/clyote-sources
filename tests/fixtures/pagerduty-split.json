@@ -1,0 +1,176 @@
+{
+  "source": "pagerduty",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "start_date": "{today-20}T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-key-for-tests"
+  },
+  "streams": {
+    "log_entries": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/log_entries",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-20}T00:00:00.000Z"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "log_entries": [
+              {
+                "id": "QLOG009",
+                "type": "trigger_log_entry",
+                "summary": "trigger_log_entry",
+                "created_at": "{today-1}T08:00:00Z",
+                "incident": {
+                  "id": "PINC001",
+                  "type": "incident_reference",
+                  "summary": "PINC001"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 20000
+          },
+          "ignore_query": [
+            "until"
+          ]
+        },
+        {
+          "path": "/log_entries",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true",
+            "since": "{today-20}T00:00:00.000Z"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "log_entries": [
+              {
+                "id": "QLOG010",
+                "type": "trigger_log_entry",
+                "summary": "trigger_log_entry",
+                "created_at": "{today-18}T08:00:00Z",
+                "incident": {
+                  "id": "PINC001",
+                  "type": "incident_reference",
+                  "summary": "PINC001"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          },
+          "ignore_query": [
+            "until"
+          ]
+        },
+        {
+          "path": "/log_entries",
+          "query": {
+            "limit": "100",
+            "time_zone": "UTC",
+            "total": "true"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "log_entries": [
+              {
+                "id": "QLOG011",
+                "type": "trigger_log_entry",
+                "summary": "trigger_log_entry",
+                "created_at": "{today-1}T08:00:00Z",
+                "incident": {
+                  "id": "PINC001",
+                  "type": "incident_reference",
+                  "summary": "PINC001"
+                },
+                "service": {
+                  "id": "PSVC001",
+                  "type": "service_reference",
+                  "summary": "PSVC001"
+                },
+                "agent": null,
+                "channel": {
+                  "type": "api"
+                },
+                "teams": [],
+                "contexts": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": false,
+            "total": 1
+          },
+          "ignore_query": [
+            "since",
+            "until"
+          ]
+        }
+      ],
+      "rows": {
+        "log_entries": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "QLOG010"
+            },
+            {
+              "id": "QLOG011"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
