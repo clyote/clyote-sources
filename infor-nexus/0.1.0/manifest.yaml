@@ -1,0 +1,469 @@
+api_version: clyote/v1
+kind: manifest
+id: infor-nexus
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Infor Nexus, the supply chain network: the summaries of purchase orders, invoices, packing
+  lists and payment authorizations, and the organizations of the network, through the query
+  calls of the REST API, version 3.1. Read only.
+
+  Sign-in is OAuth 2.0 client credentials. A Trade Admin makes an OAuth Client Agent user and an
+  Access Key for it: the AccessKeyID is client_id and the SecretAccessKey is client_secret. Every
+  data request also carries the data key of your application (x-nexus-api-key), which Infor gives
+  on request. `server` is the host you log in to, such as network.infornexus.com. The agent sees
+  what its user rights allow, and these rights are the only limit the documentation gives: give
+  it read access to the objects you load and nothing more.
+
+  Every stream is read in full on every run, and `clyote create pipeline` writes them as
+  `full_refresh`: the documented query fields of these objects have no time of change to filter
+  on. `modify_timestamp` is copied from each record (without a time zone, as the API sends it),
+  with `uid` and `status`.
+
+  A query of these objects returns summary fields only. Line items, references and the rest of a
+  document are in the call that fetches one object, which is not made here.
+
+  A record that is no longer listed stays out of a full refresh with `overwrite`. The
+  documentation does not say how a deleted or cancelled document appears. An `overwrite` in which
+  a selected stream has no record at all is refused by default, so leave such a stream out, or
+  set `reject_empty_overwrite: false` in the destination's config.
+
+  A run stops at 100 requests or 100,000 records by default. A page holds 100 records, and a
+  large account raises `limits.max_requests` and `limits.max_records` in the Pipeline.
+
+  Pages use offset and limit, and stop when resultInfo.hasMore is false. The documentation gives
+  no order for the answers, so a document added or changed during a run can be repeated or
+  missed until the next full refresh. It gives no maximum page size either: a run fails, instead
+  of stopping early, when an answer holds fewer than 100 records and says there are more. The API
+  answers 429 when too many requests come, with no published number. Clyote sends at most two a
+  second, a choice of this manifest. The documentation also warns of 413 or 504 for queries that
+  are too wide; no filter is set here.
+
+  Not covered: the other objects, such as bills of lading and carrier bookings (their queries
+  must be narrowed by number or by a date range under 90 days), parties and master data, custom
+  objects, reports, attachments, the Data Mesh dataset export (HMAC signing, which this manifest
+  cannot express), HMAC and session token sign-in, and every write.
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read, under https://developer.infornexus.com/:
+  https://developer.infornexus.com/start/get-started-with-api/make-api-calls/query-with-oql
+  https://developer.infornexus.com/api/api-overview/use-of-data-key
+  https://developer.infornexus.com/api/api-overview/data-formats
+  https://developer.infornexus.com/api/authentication-choices/oauth2
+  https://developer.infornexus.com/api/authentication-choices/sessiontoken
+  https://developer.infornexus.com/api/authentication-choices/hmac
+  https://developer.infornexus.com/api/troubleshooting
+  https://developer.infornexus.com/api/version-3.1-api-methods
+  https://developer.infornexus.com/api/version-3.1-api-methods/native-objects/order/orderdetail
+  https://developer.infornexus.com/api/version-3.1-api-methods/native-objects/invoicedetail
+  https://developer.infornexus.com/api/version-3.1-api-methods/native-objects/packinglistdetail
+  https://developer.infornexus.com/api/version-3.1-api-methods/native-objects/paymentauthorizationdetail
+  https://developer.infornexus.com/api/version-3.1-api-methods/native-objects/organizationdetail
+  https://developer.infornexus.com/api/version-3.1-api-methods/native-objects/billoflading
+  https://developer.infornexus.com/api/data-mesh
+  https://developer.infornexus.com/api/data-mesh/api
+  https://developer.infornexus.com/platform/querying-with-oql
+  https://developer.infornexus.com/platform/querying-with-oql/operands
+  https://developer.infornexus.com/platform/querying-with-oql/operators
+  https://developer.infornexus.com/platform/querying-with-oql/sorting
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    server:
+      type: string
+      pattern: "^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.(infornexus|gtnexus)\\.com$"
+      description: The Infor Nexus host, such as network.infornexus.com, without https://.
+    client_id:
+      type: string
+      description: The AccessKeyID of the OAuth Client Agent user.
+    client_secret:
+      type: string
+      secret: true
+      description: The SecretAccessKey of the same Access Key.
+    data_key:
+      type: string
+      secret: true
+      description: The data key of your application, sent as x-nexus-api-key.
+  required:
+    - server
+    - client_id
+    - client_secret
+    - data_key
+base_url: "https://{{ config.server }}/rest/3.1/"
+auth:
+  type: oauth2_client_credentials
+  token_url: "https://{{ config.server }}/dyncon/OAUTH/token"
+  client_id: "{{ config.client_id }}"
+  client_secret: "{{ config.client_secret }}"
+  client_auth: basic
+headers:
+  Accept: application/json
+  x-nexus-api-key: "{{ config.data_key }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 900
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 2
+        jitter_seconds: 0.5
+  rules:
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      error_message: Infor Nexus refused the sign-in or the data key, or the user may not read this.
+    - action: fail
+      http_codes:
+        - 413
+      error_message: Infor Nexus found the query too wide for this object (413).
+    # Without resultInfo the stream would end at the first page.
+    - action: fail
+      predicate: "{{ response.result is defined and response.result and response.resultInfo is not defined }}"
+      error_message: Infor Nexus answered records without resultInfo, so the end of the list is unknown.
+    # A smaller page size than asked would be read as the last page.
+    - action: fail
+      predicate: >-
+        {{ response.resultInfo is defined and response.resultInfo.hasMore and
+        (response.result | length) < 100 }}
+      error_message: Infor Nexus answered fewer than 100 records and says there are more.
+api_budget:
+  max_requests: 2
+  window_seconds: 1
+check:
+  stream_names:
+    - organizations
+streams:
+  - name: orders
+    path: OrderDetail/query
+    method: GET
+    records_path:
+      - result
+    primary_key:
+      - uid
+    pagination:
+      type: offset
+      page_size: 100
+      offset_param: offset
+      limit_param: limit
+      stop_condition: "{{ not response.resultInfo.hasMore }}"
+    transformations:
+      add_fields:
+        uid:
+          value: "{{ record['__metadata']['uid'] }}"
+          value_type: string
+        modify_timestamp:
+          value: "{{ record['__metadata']['modifyTimestamp'] }}"
+          value_type: string
+        status:
+          value: "{{ record['__metadata']['status'] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uid:
+          type:
+            - string
+            - "null"
+        modify_timestamp:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        orderUid:
+          type:
+            - string
+            - "null"
+        poNumber:
+          type:
+            - string
+            - "null"
+        orderStatusCode:
+          type:
+            - string
+            - "null"
+        orderFunctionCode:
+          type:
+            - string
+            - "null"
+        orderTerms:
+          type:
+            - object
+            - "null"
+        party:
+          type:
+            - object
+            - "null"
+        totals:
+          type:
+            - object
+            - "null"
+        __metadata:
+          type:
+            - object
+            - "null"
+  - name: invoices
+    path: InvoiceDetail/query
+    method: GET
+    records_path:
+      - result
+    primary_key:
+      - uid
+    pagination:
+      type: offset
+      page_size: 100
+      offset_param: offset
+      limit_param: limit
+      stop_condition: "{{ not response.resultInfo.hasMore }}"
+    transformations:
+      add_fields:
+        uid:
+          value: "{{ record['__metadata']['uid'] }}"
+          value_type: string
+        modify_timestamp:
+          value: "{{ record['__metadata']['modifyTimestamp'] }}"
+          value_type: string
+        status:
+          value: "{{ record['__metadata']['status'] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uid:
+          type:
+            - string
+            - "null"
+        modify_timestamp:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        invoiceUid:
+          type:
+            - string
+            - "null"
+        invoiceNumber:
+          type:
+            - string
+            - "null"
+        invoiceTypeCode:
+          type:
+            - string
+            - "null"
+        invoiceFunctionCode:
+          type:
+            - string
+            - "null"
+        invoiceTerms:
+          type:
+            - object
+            - "null"
+        party:
+          type:
+            - object
+            - "null"
+        invoiceTotals:
+          type:
+            - object
+            - "null"
+        shipmentDocumentReference:
+          type:
+            - array
+            - "null"
+        __metadata:
+          type:
+            - object
+            - "null"
+  - name: packing_lists
+    path: PackingListDetail/query
+    method: GET
+    records_path:
+      - result
+    primary_key:
+      - uid
+    pagination:
+      type: offset
+      page_size: 100
+      offset_param: offset
+      limit_param: limit
+      stop_condition: "{{ not response.resultInfo.hasMore }}"
+    transformations:
+      add_fields:
+        uid:
+          value: "{{ record['__metadata']['uid'] }}"
+          value_type: string
+        modify_timestamp:
+          value: "{{ record['__metadata']['modifyTimestamp'] }}"
+          value_type: string
+        status:
+          value: "{{ record['__metadata']['status'] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uid:
+          type:
+            - string
+            - "null"
+        modify_timestamp:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        packingListUid:
+          type:
+            - string
+            - "null"
+        packingListNumber:
+          type:
+            - string
+            - "null"
+        reopenCount:
+          type:
+            - string
+            - "null"
+        party:
+          type:
+            - object
+            - "null"
+        shipment:
+          type:
+            - object
+            - "null"
+        shipmentDocumentTotals:
+          type:
+            - object
+            - "null"
+        __metadata:
+          type:
+            - object
+            - "null"
+  - name: payment_authorizations
+    path: PaymentAuthorizationDetail/query
+    method: GET
+    records_path:
+      - result
+    primary_key:
+      - uid
+    pagination:
+      type: offset
+      page_size: 100
+      offset_param: offset
+      limit_param: limit
+      stop_condition: "{{ not response.resultInfo.hasMore }}"
+    transformations:
+      add_fields:
+        uid:
+          value: "{{ record['__metadata']['uid'] }}"
+          value_type: string
+        modify_timestamp:
+          value: "{{ record['__metadata']['modifyTimestamp'] }}"
+          value_type: string
+        status:
+          value: "{{ record['__metadata']['status'] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uid:
+          type:
+            - string
+            - "null"
+        modify_timestamp:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        invoiceUid:
+          type:
+            - string
+            - "null"
+        invoiceNumber:
+          type:
+            - string
+            - "null"
+        invoiceTypeCode:
+          type:
+            - string
+            - "null"
+        invoiceFunctionCode:
+          type:
+            - string
+            - "null"
+        invoiceTerms:
+          type:
+            - object
+            - "null"
+        invoiceAuthorizationTerms:
+          type:
+            - object
+            - "null"
+        invoiceTotals:
+          type:
+            - object
+            - "null"
+        __metadata:
+          type:
+            - object
+            - "null"
+  - name: organizations
+    path: OrganizationDetail/query
+    method: GET
+    records_path:
+      - result
+    primary_key:
+      - organizationId
+    pagination:
+      type: offset
+      page_size: 100
+      offset_param: offset
+      limit_param: limit
+      stop_condition: "{{ not response.resultInfo.hasMore }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        organizationId:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        __metadata:
+          type:
+            - object
+            - "null"
+questions:
+  - What is the total amount of the purchase orders by buyer and seller?
+  - How many purchase orders are in each status?
+  - Which invoices are waiting for approval, and for how long since their last change?
+  - How does the invoiced amount compare with the ordered amount for each seller?
+  - Which packing lists belong to each shipment number?
+  - Which payment authorizations were authorized each month?
