@@ -1,0 +1,122 @@
+{
+  "source": "zoom",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.zoom.us/",
+    "https://zoom.us/"
+  ],
+  "config": {
+    "account_id": "zoom-account-id",
+    "client_id": "zoom-client-id",
+    "start_date": "{today-10}"
+  },
+  "secrets": {
+    "client_secret": "zoom-client-secret-fixture"
+  },
+  "streams": {
+    "past_meetings": "incremental",
+    "past_meeting_participants": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "query": {
+            "grant_type": "account_credentials",
+            "account_id": "zoom-account-id"
+          },
+          "headers": {
+            "Authorization": "Basic em9vbS1jbGllbnQtaWQ6em9vbS1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "json": {
+            "access_token": "zoom-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "path": "/v2/report/history_meetings",
+          "query": {
+            "meeting_type": "meeting",
+            "date_type": "start_time",
+            "page_size": "30",
+            "from": "{today-10}",
+            "to": "{today}"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "from": "{today-10}",
+            "to": "{today}",
+            "page_size": 30,
+            "next_page_token": "",
+            "history_meetings": [
+              {
+                "meeting_uuid": "cccExampleUuid3==",
+                "meeting_id": 1001,
+                "type": "Meeting",
+                "topic": "Weekly review",
+                "host_email": "ana@example.com",
+                "start_time": "{today-3}T10:00:00Z",
+                "end_time": "{today-3}T10:30:00Z",
+                "duration": 30,
+                "participants": 2
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/report/history_meetings",
+          "query": {
+            "meeting_type": "meeting",
+            "date_type": "start_time",
+            "page_size": "30",
+            "from": "{today-10}",
+            "to": "{today}"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "from": "{today-10}",
+            "to": "{today}",
+            "page_size": 30,
+            "next_page_token": "",
+            "history_meetings": [
+              {
+                "meeting_uuid": "cccExampleUuid3==",
+                "meeting_id": 1001,
+                "type": "Meeting",
+                "topic": "Weekly review",
+                "host_email": "ana@example.com",
+                "start_time": "{today-3}T10:00:00Z",
+                "end_time": "{today-3}T10:30:00Z",
+                "duration": 30,
+                "participants": 2
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/past_meetings/cccExampleUuid3==/participants",
+          "query": {
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "code": 3001,
+            "message": "Meeting does not exist."
+          },
+          "status": 404
+        }
+      ],
+      "rows": {}
+    }
+  ]
+}
