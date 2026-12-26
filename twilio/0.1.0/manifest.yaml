@@ -1,0 +1,746 @@
+api_version: clyote/v1
+kind: manifest
+id: twilio
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Twilio: the messages, calls, recordings, phone numbers and daily usage records of one account,
+  through the 2010-04-01 REST API. Read only.
+
+  Sign-in is HTTP Basic with an API key: its SID (`SK...`) as `key_sid` and its secret as
+  `key_secret`. Best is a Restricted key with read permission for messages, calls, recordings,
+  incoming phone numbers and usage records only; the permission names are in the lists linked
+  from the page on restricted keys, which were not read. The Account SID with the Auth Token
+  works too and gives full access. `account_sid` is the account that is read. For several
+  accounts or subaccounts, make one Pipeline each.
+
+  This is personal data: the numbers of the people called and written to (`from`, `to`), the
+  whole text of every message (`body`), caller names, and links to the recordings of calls
+  (`media_url`; the audio itself is not loaded). Keep the destination as private as the account.
+
+  `start_date` bounds messages, calls, recordings and usage records, by full refresh too.
+
+  The API writes times as `Fri, 13 Aug 2010 01:16:24 +0000`, a form no cursor reads. Three columns
+  are added from them, as `2010-08-13T01:16:24Z`: `sent_at` of a message, `started_at` of a call
+  and `created_at` of a recording.
+
+  `messages` (by `sent_at`), `calls` (by `started_at`), `recordings` (by `created_at`) and
+  `usage_records_daily` (by `start_date`) can be read incrementally; load them with
+  `append_deduped`. `clyote create pipeline` writes them as `full_refresh`: set `sync_mode:
+  incremental` and `write_mode: append_deduped` on the stream. The filters of the API take whole
+  days (GMT), so a run asks again for whole days: the three days before the newest message, the
+  two days before the newest call or recording, and the three days before the newest usage day.
+  That brings the status and price that are filled in after the record appears. A change made
+  later than that is not seen until a full refresh.
+
+  A message with no `date_sent` (not yet sent, or never sent) does not move the cursor, and the
+  documentation does not say whether a date filter returns it. A full refresh is filtered by
+  `start_date` too, so it may leave such messages out as well.
+
+  `incoming_phone_numbers` is read in full. A deleted message or call is gone from the list, and
+  a released number too: an `overwrite` drops the row, an incremental load keeps it. A deleted
+  recording is not listed, as the request does not ask for deleted ones.
+
+  Retention: the API gives calls for 13 months after they were made, older ones only through a
+  bulk export that is not read here. So a full refresh with `overwrite` removes calls older than
+  that from the destination; keep them with an incremental `append_deduped` load. No such limit
+  is stated on the pages read for messages and recordings.
+
+  `usage_records_daily` has one record for each category and day, of this account without its
+  subaccounts (`IncludeSubaccounts=false`). There are many categories, and some of them add up
+  others, so do not sum `price` over all categories: `totalprice` is the total. The current day
+  is not complete (`as_of` says up to when).
+
+  `count`, `usage`, `duration`, `num_segments` and the `price` of messages, calls and recordings
+  are text, as the API sends them, and so are the times in the columns the API names.
+
+  Pages hold 1000 records and are followed by the link the API gives. A run makes 100 requests
+  by default: for more than about 100000 records, raise `limits.max_requests`,
+  `limits.max_pages` and `limits.max_records` of the Pipeline, or set a later `start_date`.
+
+  Twilio limits how many requests run at once, not how many a second; this reads one at a time
+  and waits and retries on a 429.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so for
+  an account without, say, any recording, leave that stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  Not covered: conferences, transcriptions, message media, call events, subaccounts, alerts,
+  the services of other Twilio products, and accounts in regions other than the default one.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://github.com/twilio/twilio-oai (spec/json/twilio_api_v2010.json)
+  https://www.twilio.com/docs/usage/twilios-response
+  https://www.twilio.com/docs/usage/requests-to-twilio
+  https://www.twilio.com/docs/iam/api-keys
+  https://www.twilio.com/docs/iam/api-keys/restricted-api-keys
+  https://www.twilio.com/docs/api/errors/20429
+  https://www.twilio.com/docs/messaging/api/message-resource
+  https://www.twilio.com/docs/voice/api/call-resource
+  https://www.twilio.com/docs/voice/api/recording
+  https://www.twilio.com/docs/usage/api/usage-record
+  https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - account_sid
+    - key_sid
+    - key_secret
+    - start_date
+  properties:
+    account_sid:
+      description: The SID of the account to read, which starts with `AC`.
+      type: string
+      pattern: '^AC[0-9a-fA-F]{32}$'
+    key_sid:
+      description: The SID of an API key (`SK...`), or the Account SID.
+      type: string
+      pattern: '^(SK|AC)[0-9a-fA-F]{32}$'
+    key_secret:
+      description: The secret of the API key, or the Auth Token.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read messages, calls, recordings and usage from this day (GMT) on.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+base_url: https://api.twilio.com/
+auth:
+  type: basic
+  username: "{{ config.key_sid }}"
+  password: "{{ config.key_secret }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 120
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+check:
+  stream_names:
+    - incoming_phone_numbers
+streams:
+  - name: messages
+    path: "2010-04-01/Accounts/{{ config.account_sid }}/Messages.json"
+    method: GET
+    params:
+      PageSize: "1000"
+    records_path:
+      - messages
+    primary_key:
+      - sid
+    pagination:
+      type: next_url
+      next_url_path:
+        - next_page_uri
+    incremental:
+      cursor_field: sent_at
+      format: "%Y-%m-%d"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P3D
+      start_param: "DateSent>"
+    transformations:
+      add_fields:
+        sent_at:
+          value: >-
+            {{ record.date_sent.split(' ')[3] ~ '-' ~ {'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'}[record.date_sent.split(' ')[2]] ~ '-' ~ ('0' ~ record.date_sent.split(' ')[1])[-2:]
+            ~ 'T' ~ record.date_sent.split(' ')[4] ~ 'Z' if record.date_sent else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        sid:
+          type:
+            - string
+            - "null"
+        sent_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        account_sid:
+          type:
+            - string
+            - "null"
+        messaging_service_sid:
+          type:
+            - string
+            - "null"
+        from:
+          type:
+            - string
+            - "null"
+        to:
+          type:
+            - string
+            - "null"
+        body:
+          type:
+            - string
+            - "null"
+        direction:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        num_segments:
+          type:
+            - string
+            - "null"
+        num_media:
+          type:
+            - string
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        price_unit:
+          type:
+            - string
+            - "null"
+        error_code:
+          type:
+            - integer
+            - "null"
+        error_message:
+          type:
+            - string
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_updated:
+          type:
+            - string
+            - "null"
+        date_sent:
+          type:
+            - string
+            - "null"
+        api_version:
+          type:
+            - string
+            - "null"
+        uri:
+          type:
+            - string
+            - "null"
+        subresource_uris:
+          type:
+            - object
+            - "null"
+  - name: calls
+    path: "2010-04-01/Accounts/{{ config.account_sid }}/Calls.json"
+    method: GET
+    params:
+      PageSize: "1000"
+    records_path:
+      - calls
+    primary_key:
+      - sid
+    pagination:
+      type: next_url
+      next_url_path:
+        - next_page_uri
+    incremental:
+      cursor_field: started_at
+      format: "%Y-%m-%d"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P2D
+      start_param: "StartTime>"
+    transformations:
+      add_fields:
+        started_at:
+          value: >-
+            {{ record.start_time.split(' ')[3] ~ '-' ~ {'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'}[record.start_time.split(' ')[2]] ~ '-' ~ ('0' ~ record.start_time.split(' ')[1])[-2:]
+            ~ 'T' ~ record.start_time.split(' ')[4] ~ 'Z' if record.start_time else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        sid:
+          type:
+            - string
+            - "null"
+        started_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        account_sid:
+          type:
+            - string
+            - "null"
+        parent_call_sid:
+          type:
+            - string
+            - "null"
+        phone_number_sid:
+          type:
+            - string
+            - "null"
+        from:
+          type:
+            - string
+            - "null"
+        from_formatted:
+          type:
+            - string
+            - "null"
+        to:
+          type:
+            - string
+            - "null"
+        to_formatted:
+          type:
+            - string
+            - "null"
+        direction:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        start_time:
+          type:
+            - string
+            - "null"
+        end_time:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        queue_time:
+          type:
+            - string
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        price_unit:
+          type:
+            - string
+            - "null"
+        answered_by:
+          type:
+            - string
+            - "null"
+        forwarded_from:
+          type:
+            - string
+            - "null"
+        caller_name:
+          type:
+            - string
+            - "null"
+        group_sid:
+          type:
+            - string
+            - "null"
+        trunk_sid:
+          type:
+            - string
+            - "null"
+        stir_verstat:
+          type:
+            - string
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_updated:
+          type:
+            - string
+            - "null"
+        api_version:
+          type:
+            - string
+            - "null"
+        uri:
+          type:
+            - string
+            - "null"
+        subresource_uris:
+          type:
+            - object
+            - "null"
+  - name: recordings
+    path: "2010-04-01/Accounts/{{ config.account_sid }}/Recordings.json"
+    method: GET
+    params:
+      PageSize: "1000"
+    records_path:
+      - recordings
+    primary_key:
+      - sid
+    pagination:
+      type: next_url
+      next_url_path:
+        - next_page_uri
+    incremental:
+      cursor_field: created_at
+      format: "%Y-%m-%d"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P2D
+      start_param: "DateCreated>"
+    transformations:
+      add_fields:
+        created_at:
+          value: >-
+            {{ record.date_created.split(' ')[3] ~ '-' ~ {'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'}[record.date_created.split(' ')[2]] ~ '-' ~ ('0' ~ record.date_created.split(' ')[1])[-2:]
+            ~ 'T' ~ record.date_created.split(' ')[4] ~ 'Z' if record.date_created else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        sid:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        account_sid:
+          type:
+            - string
+            - "null"
+        call_sid:
+          type:
+            - string
+            - "null"
+        conference_sid:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        source:
+          type:
+            - string
+            - "null"
+        channels:
+          type:
+            - integer
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        price_unit:
+          type:
+            - string
+            - "null"
+        error_code:
+          type:
+            - integer
+            - "null"
+        start_time:
+          type:
+            - string
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_updated:
+          type:
+            - string
+            - "null"
+        media_url:
+          type:
+            - string
+            - "null"
+        encryption_details:
+          type:
+            - object
+            - "null"
+        api_version:
+          type:
+            - string
+            - "null"
+        uri:
+          type:
+            - string
+            - "null"
+        subresource_uris:
+          type:
+            - object
+            - "null"
+  - name: incoming_phone_numbers
+    path: "2010-04-01/Accounts/{{ config.account_sid }}/IncomingPhoneNumbers.json"
+    method: GET
+    params:
+      PageSize: "1000"
+    records_path:
+      - incoming_phone_numbers
+    primary_key:
+      - sid
+    pagination:
+      type: next_url
+      next_url_path:
+        - next_page_uri
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        sid:
+          type:
+            - string
+            - "null"
+        account_sid:
+          type:
+            - string
+            - "null"
+        phone_number:
+          type:
+            - string
+            - "null"
+        friendly_name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        origin:
+          type:
+            - string
+            - "null"
+        beta:
+          type:
+            - boolean
+            - "null"
+        capabilities:
+          type:
+            - object
+            - "null"
+        sms_url:
+          type:
+            - string
+            - "null"
+        sms_method:
+          type:
+            - string
+            - "null"
+        sms_application_sid:
+          type:
+            - string
+            - "null"
+        voice_url:
+          type:
+            - string
+            - "null"
+        voice_method:
+          type:
+            - string
+            - "null"
+        voice_application_sid:
+          type:
+            - string
+            - "null"
+        status_callback:
+          type:
+            - string
+            - "null"
+        trunk_sid:
+          type:
+            - string
+            - "null"
+        address_sid:
+          type:
+            - string
+            - "null"
+        address_requirements:
+          type:
+            - string
+            - "null"
+        identity_sid:
+          type:
+            - string
+            - "null"
+        bundle_sid:
+          type:
+            - string
+            - "null"
+        emergency_status:
+          type:
+            - string
+            - "null"
+        emergency_address_sid:
+          type:
+            - string
+            - "null"
+        emergency_address_status:
+          type:
+            - string
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_updated:
+          type:
+            - string
+            - "null"
+        api_version:
+          type:
+            - string
+            - "null"
+        uri:
+          type:
+            - string
+            - "null"
+  - name: usage_records_daily
+    path: "2010-04-01/Accounts/{{ config.account_sid }}/Usage/Records/Daily.json"
+    method: GET
+    params:
+      PageSize: "1000"
+      IncludeSubaccounts: "false"
+    records_path:
+      - usage_records
+    primary_key:
+      - category
+      - start_date
+    pagination:
+      type: next_url
+      next_url_path:
+        - next_page_uri
+    incremental:
+      cursor_field: start_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P3D
+      start_param: StartDate
+      end_param: EndDate
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        category:
+          type:
+            - string
+            - "null"
+        start_date:
+          type:
+            - string
+            - "null"
+          format: date
+        end_date:
+          type:
+            - string
+            - "null"
+          format: date
+        account_sid:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        count:
+          type:
+            - string
+            - "null"
+        count_unit:
+          type:
+            - string
+            - "null"
+        usage:
+          type:
+            - string
+            - "null"
+        usage_unit:
+          type:
+            - string
+            - "null"
+        price:
+          type:
+            - number
+            - "null"
+        price_unit:
+          type:
+            - string
+            - "null"
+        as_of:
+          type:
+            - string
+            - "null"
+        api_version:
+          type:
+            - string
+            - "null"
+        uri:
+          type:
+            - string
+            - "null"
+        subresource_uris:
+          type:
+            - object
+            - "null"
+questions:
+  - "How many messages were sent and received on each day, by direction and status?"
+  - "Which error_code makes the most messages fail or go undelivered?"
+  - "How much did messages and calls cost in each month?"
+  - "How many minutes of calls were there by direction, and how many went unanswered or busy?"
+  - "Which of my phone numbers receive the most messages and calls?"
+  - "Which usage categories cost the most this month?"
+  - "Which phone numbers of the account had no message or call in the last 90 days?"
