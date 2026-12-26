@@ -21,6 +21,9 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `api` | A made-up service at `example.com`: the reference example of the form. | 0.1.0 | |
 | `artic` | Art Institute of Chicago: a search of its artworks, or the whole collection, with no account. | 0.1.0 | Synthetic answers, and the live service: a search of 200 artworks. The whole collection was not read. |
 | `asana` | Asana: workspaces, and the projects, tasks, users, teams and tags of one workspace. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `calendly` | Calendly: organization memberships, event types, scheduled events and their invitees. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `chargebee` | Chargebee Billing: customers, subscriptions, invoices, credit notes, transactions, items, item prices and events. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `clickup` | ClickUp: the workspaces, users, spaces, folders, lists, tasks and time entries of one workspace. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `freshdesk` | Freshdesk: tickets, contacts, companies, agents, groups, survey responses and legacy satisfaction ratings of one helpdesk. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `gbif` | GBIF: sightings and specimens of a species or group by year, without the names of people, with no account. | 0.1.0 | Synthetic answers, and the live service: one species in one country for two years, 257 records. |
 | `github` | GitHub: repositories of a user or organisation, and the issues, pull requests, commits and releases of named repositories. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of the live service (no token): every stream for `octocat/git-consortium` and `octocat/boysenberry-repo-1`, which had no release, and `releases` for `dtolnay/itoa`. Signing in was not run against it. |
@@ -29,21 +32,32 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `google-analytics` | Google Analytics 4: six daily reports of one property. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0 | |
 | `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `infor-nexus` | Infor Nexus: summaries of purchase orders, invoices, packing lists and payment authorizations, and the organizations of the network. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `intercom` | Intercom: contacts, conversations, companies, admins, teams and tags. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `klaviyo` | Klaviyo: profiles, lists, segments, campaigns, campaign messages, metrics and events. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `linear` | Linear: issues, projects, teams, users, cycles, workflow states and issue labels. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `mailchimp` | Mailchimp: audiences, contacts (incremental), archived contacts, campaigns and campaign reports. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `mantle` | Mantle (billing of Shopify app developers): customers, contacts, subscriptions, transactions, apps and plans. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `meta-ads` | Meta Ads: campaigns, ad sets, ads, ad creatives and daily insights by ad of one ad account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `metricool` | Metricool: the brands of an account, and the published content of one brand with its numbers on Instagram, Facebook, LinkedIn and TikTok. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `monday` | monday.com: boards, items, users, workspaces and updates. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `notion` | Notion: the rows of data sources, the pages and data sources a connection can see, and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `pagerduty` | PagerDuty: incidents, log entries, services, users, teams, escalation policies and schedules (layer-based and shift-based) of one account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `paypal` | PayPal: transactions, balances, catalog products, disputes and invoices of your own account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `perk` | Perk (formerly TravelPerk): trips, bookings, users, invoice lines, invoice profiles, companies and cost centers. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `pipedrive` | Pipedrive: deals, persons, organizations, activities, pipelines, stages and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `pokeapi` | The public PokeAPI list of Pokémon, with no authentication. | 0.1.0 | |
 | `salesforce` | Salesforce: accounts, contacts, leads, opportunities, cases and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `sendgrid` | Twilio SendGrid: bounces, blocks, spam reports, unsubscribes, daily statistics, transactional templates and marketing lists. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `sentry` | Sentry: the projects, teams, members, releases, issues and error events of one organization, of sentry.io or a self-hosted instance. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `shopify` | Shopify: orders, customers, products, variants, inventory items and locations of your own store. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `slack` | Slack: channels, users and the messages of the channels the bot was added to. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `square` | Square: locations, payments, refunds, orders, customers and catalog objects of one seller. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `stigg` | Stigg: customers, subscriptions, plans, addons, features, products and coupons of one environment. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `stripe` | Stripe: customers, charges, invoices, subscriptions and refunds. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `ticktick` | TickTick: projects, project folders, tags, open tasks and completed tasks. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `twilio` | Twilio: messages, calls, recordings, phone numbers and daily usage records of one account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `typeform` | Typeform: forms, their questions, responses, workspaces and themes. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `usgs-earthquakes` | Earthquakes from the U.S. Geological Survey, incremental, with no account and no setting. | 0.1.0 | The live service: 30 days, 490 events, loaded twice into one row each. |
 | `woocommerce` | WooCommerce: orders, products, customers, coupons and refunds of one store. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
