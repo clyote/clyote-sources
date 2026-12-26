@@ -95,9 +95,11 @@ config_schema:
       pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
       default: "2000-01-01T00:00:00Z"
 base_url: "https://{{ config.subdomain }}.freshdesk.com/api/v2/"
-headers:
-  # HTTP Basic with the key as the user name; Freshdesk takes any text as the password.
-  Authorization: "Basic {{ (config.api_key ~ ':X') | base64encode }}"
+auth:
+  # The key is the user name. Freshdesk takes any text as the password, so it is sent twice.
+  type: basic
+  username: "{{ config.api_key }}"
+  password: "{{ config.api_key }}"
 retry:
   max_attempts: 6
   max_total_wait_seconds: 900

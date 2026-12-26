@@ -28,7 +28,7 @@
             "updated_since": "2000-01-01T00:00:00Z"
           },
           "headers": {
-            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpY"
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpGQUtFLWFwaS1rZXktZm9yLXRlc3Rz"
           },
           "json": {
             "code": "invalid_credentials",
