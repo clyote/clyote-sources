@@ -21,6 +21,10 @@ writes dates from it: `{today}`, `{today-7}`, `{today-7:ymd}` for one without th
 `{today-7:unix}` for the second the day begins, all in UTC. `"{today-7:unix_number}"`, with its
 quotes, becomes that second as a number.
 
+A fixture with `"without_rotation": true` also takes the line `rotate: true` out of the copy:
+Clyote stores a rotated refresh token only in Google Secret Manager, which the stand-in is not.
+Its streams are then run with an ordinary refresh token; the rotation itself is not tested.
+
 A fixture whose manifest says a `min_clyote` above the version of the binary is not run, and the
 output says so.
 """
@@ -180,6 +184,14 @@ def yaml_document(value):
     return json.dumps(value, indent=2) + "\n"
 
 
+def without_rotation(manifest, text):
+    """The manifest without the rotation of its refresh token, which needs a cloud secret store."""
+    line = "\n  rotate: true\n"
+    if text.count(line) != 1:
+        raise SystemExit(f"{manifest}: the fixture drops `rotate: true`, which is not in it once")
+    return text.replace(line, "\n")
+
+
 def write_bundle(bundle, fixture, base):
     manifest = ROOT / fixture["source"] / fixture["version"] / "manifest.yaml"
     text = manifest.read_text(encoding="utf-8")
@@ -188,6 +200,8 @@ def write_bundle(bundle, fixture, base):
         if old not in text:
             raise SystemExit(f"{manifest}: the fixture replaces `{old}`, which is not in it")
         text = text.replace(old, base + "/")
+    if fixture.get("without_rotation"):
+        text = without_rotation(manifest, text)
     target = bundle / "manifests" / fixture["source"]
     target.mkdir(parents=True)
     (target / "manifest.yaml").write_text(text, encoding="utf-8")

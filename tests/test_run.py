@@ -68,6 +68,18 @@ class Bodies(unittest.TestCase):
         self.assertEqual(found({}, ""), [])
 
 
+class Rotation(unittest.TestCase):
+    def test_only_the_rotation_line_is_dropped(self):
+        text = "auth:\n  type: oauth2_refresh_token\n  rotate: true\nstreams: []\n"
+        self.assertEqual(
+            run.without_rotation("m", text), "auth:\n  type: oauth2_refresh_token\nstreams: []\n"
+        )
+
+    def test_a_manifest_without_that_line_is_refused(self):
+        with self.assertRaises(SystemExit):
+            run.without_rotation("m", "auth:\n  type: bearer\n")
+
+
 class Secrets(unittest.TestCase):
     def test_the_throwaway_key_is_made_and_named_as_fake(self):
         with tempfile.TemporaryDirectory() as temporary:

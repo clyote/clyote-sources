@@ -1,0 +1,1143 @@
+api_version: clyote/v1
+kind: manifest
+id: quickbooks
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  QuickBooks Online: customers, vendors, items, accounts, invoices, payments, bills and journal
+  entries of one company, read with the query endpoint of the Accounting API, minor version 75.
+  Read only.
+
+  Read this before you set it up: Intuit offers no sign-in without a refresh token, and replaces
+  the refresh token at least once a day. The old value then stops working, so Clyote has to store
+  the new one (`rotate`). Today it can do that only with the refresh token held in Google Secret
+  Manager and a coordination bucket (`CLYOTE_OAUTH_COORDINATION_BUCKET`). With the secret in an
+  environment variable or a local file a run stops before any request, with
+  `CLY-EXECUTION-SECRET` or `CLY-SECRET-WRITER-UNAVAILABLE`. Give `refresh_token` as a
+  reference such as `projects/PROJECT/secrets/NAME/versions/latest`, and see the guide on
+  rotating OAuth credentials of Clyote. Do not share that refresh token with another program.
+
+  Sign-in is OAuth 2.0 with your own app on the Intuit Developer Platform. Ask only for the scope
+  `com.intuit.quickbooks.accounting`; Intuit documents no read-only scope for this API, so the
+  token could write, and this manifest never does. A company administrator authorises the app
+  once, in a browser (Intuit also has an OAuth 2.0 Playground), and that gives the first refresh
+  token and the company ID (`realm_id`). Production companies need the production keys of the
+  app, sandbox companies the development keys and `api_host` set to
+  `sandbox-quickbooks.api.intuit.com`. A refresh token expires after 100 days without use and,
+  whatever its use, five years at most: then authorise again and store the new token.
+
+  All eight streams are incremental on `MetaData.LastUpdatedTime`, copied to `LastUpdatedTime`,
+  and start one hour before the last value seen, so rows come again: use `append_deduped` to keep
+  one row for each `Id`. `start_date` also bounds a full refresh. Customers, vendors, items and
+  accounts are asked with `Active IN (true, false)`, so inactive ones are read too, with `Active`
+  false.
+
+  A deleted transaction is no longer returned by the query, so an incremental load keeps its last
+  row; a full refresh with `overwrite` drops it. The change data capture operation, which lists
+  deletions of the last 30 days, is not read.
+
+  Pages hold 1,000 rows, ordered by `Id`, and are asked by position. A row deleted while a stream
+  is read can shift the next page and leave one row out; an incremental load does not ask for that
+  row again until it changes, so run a full refresh from time to time. A row added or changed
+  during the read can come twice. Intuit limits a company to 500 requests a minute and 10 a
+  second; a 429 is retried after 60 seconds. Intuit also meters some calls by the partner tier of
+  your app: see the limits page.
+
+  Intuit returns a field only when it has a value. Fields inside lines and references are kept as
+  Intuit sends them. Not covered: estimates, sales and refund receipts, credit memos, purchases,
+  deposits, transfers, employees, classes, tax objects, attachments and reports.
+
+  Written from the public documentation, without access to a company. Never run against the live
+  service. Tell us what you find. The pages read, under https://developer.intuit.com/app/developer/qbo/docs/ :
+  develop/authentication-and-authorization/oauth-2.0
+  develop/authentication-and-authorization/faq
+  develop/authentication-and-authorization/oauth-openid-discovery-doc
+  develop/troubleshooting/oauth-errors
+  learn/explore-the-quickbooks-online-api/data-queries
+  learn/explore-the-quickbooks-online-api/minor-versions
+  learn/explore-the-quickbooks-online-api/change-data-capture
+  learn/rest-api-features
+  learn/limits-and-throttles
+  and the OpenAPI files that the API reference shows, under
+  https://static.developer.intuit.com/v2/quickbooks-online/apis/accounting/ :
+  account.yaml, bill.yaml, customer.yaml, invoice.yaml, item.yaml, journal-entry.yaml,
+  payment.yaml, vendor.yaml, change-data-capture.yaml
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - realm_id
+    - client_id
+    - client_secret
+    - refresh_token
+  properties:
+    realm_id:
+      description: The company ID (realm ID) that Intuit gives when the app is authorised.
+      type: string
+      pattern: '^[0-9]{1,32}$'
+    client_id:
+      description: The Client ID of your Intuit app.
+      type: string
+      minLength: 1
+    client_secret:
+      description: The Client secret of your Intuit app.
+      type: string
+      secret: true
+    refresh_token:
+      description: >-
+        The refresh token of the authorised company. Clyote replaces it in Google Secret Manager.
+      type: string
+      secret: true
+    api_host:
+      description: The API host, the sandbox one for a sandbox company.
+      type: string
+      enum:
+        - quickbooks.api.intuit.com
+        - sandbox-quickbooks.api.intuit.com
+      default: quickbooks.api.intuit.com
+    page_size:
+      description: Rows asked in one request, at most 1,000.
+      type: integer
+      minimum: 1
+      maximum: 1000
+      default: 1000
+    start_date:
+      description: >-
+        Read records updated at or after this UTC time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1970-01-01T00:00:00Z"
+base_url: "https://{{ config.api_host }}/v3/company/{{ config.realm_id }}/"
+auth:
+  type: oauth2_refresh_token
+  token_url: https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer
+  client_id: "{{ config.client_id }}"
+  client_secret: "{{ config.client_secret }}"
+  client_auth: basic
+  refresh_token: "{{ config.refresh_token }}"
+  rotate: true
+headers:
+  Accept: application/json
+retry:
+  max_attempts: 5
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - constant:
+        delay_seconds: 60
+  rules:
+    - action: refresh_token_then_retry
+      http_codes:
+        - 401
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+api_budget:
+  max_requests: 8
+  window_seconds: 1
+check:
+  stream_names:
+    - accounts
+streams:
+  - name: customers
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM Customer
+        WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - Customer
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        DisplayName:
+          type:
+            - string
+            - "null"
+        CompanyName:
+          type:
+            - string
+            - "null"
+        GivenName:
+          type:
+            - string
+            - "null"
+        FamilyName:
+          type:
+            - string
+            - "null"
+        FullyQualifiedName:
+          type:
+            - string
+            - "null"
+        Active:
+          type:
+            - boolean
+            - "null"
+        Balance:
+          type:
+            - number
+            - "null"
+        BalanceWithJobs:
+          type:
+            - number
+            - "null"
+        Job:
+          type:
+            - boolean
+            - "null"
+        IsProject:
+          type:
+            - boolean
+            - "null"
+        ParentRef:
+          type:
+            - object
+            - "null"
+        Level:
+          type:
+            - integer
+            - "null"
+        Taxable:
+          type:
+            - boolean
+            - "null"
+        PrimaryEmailAddr:
+          type:
+            - object
+            - "null"
+        PrimaryPhone:
+          type:
+            - object
+            - "null"
+        BillAddr:
+          type:
+            - object
+            - "null"
+        ShipAddr:
+          type:
+            - object
+            - "null"
+        CurrencyRef:
+          type:
+            - object
+            - "null"
+        SalesTermRef:
+          type:
+            - object
+            - "null"
+        PaymentMethodRef:
+          type:
+            - object
+            - "null"
+        Notes:
+          type:
+            - string
+            - "null"
+  - name: vendors
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM Vendor
+        WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - Vendor
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        DisplayName:
+          type:
+            - string
+            - "null"
+        CompanyName:
+          type:
+            - string
+            - "null"
+        GivenName:
+          type:
+            - string
+            - "null"
+        FamilyName:
+          type:
+            - string
+            - "null"
+        Active:
+          type:
+            - boolean
+            - "null"
+        Balance:
+          type:
+            - number
+            - "null"
+        AcctNum:
+          type:
+            - string
+            - "null"
+        Vendor1099:
+          type:
+            - boolean
+            - "null"
+        PrimaryEmailAddr:
+          type:
+            - object
+            - "null"
+        PrimaryPhone:
+          type:
+            - object
+            - "null"
+        BillAddr:
+          type:
+            - object
+            - "null"
+        TermRef:
+          type:
+            - object
+            - "null"
+        CurrencyRef:
+          type:
+            - object
+            - "null"
+  - name: items
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM Item
+        WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - Item
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        Name:
+          type:
+            - string
+            - "null"
+        FullyQualifiedName:
+          type:
+            - string
+            - "null"
+        Sku:
+          type:
+            - string
+            - "null"
+        Type:
+          type:
+            - string
+            - "null"
+        Description:
+          type:
+            - string
+            - "null"
+        Active:
+          type:
+            - boolean
+            - "null"
+        UnitPrice:
+          type:
+            - number
+            - "null"
+        PurchaseCost:
+          type:
+            - number
+            - "null"
+        QtyOnHand:
+          type:
+            - number
+            - "null"
+        TrackQtyOnHand:
+          type:
+            - boolean
+            - "null"
+        InvStartDate:
+          type:
+            - string
+            - "null"
+          format: date
+        Taxable:
+          type:
+            - boolean
+            - "null"
+        SubItem:
+          type:
+            - boolean
+            - "null"
+        ParentRef:
+          type:
+            - object
+            - "null"
+        Level:
+          type:
+            - integer
+            - "null"
+        IncomeAccountRef:
+          type:
+            - object
+            - "null"
+        ExpenseAccountRef:
+          type:
+            - object
+            - "null"
+        AssetAccountRef:
+          type:
+            - object
+            - "null"
+  - name: accounts
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM Account
+        WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - Account
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        Name:
+          type:
+            - string
+            - "null"
+        FullyQualifiedName:
+          type:
+            - string
+            - "null"
+        AcctNum:
+          type:
+            - string
+            - "null"
+        Description:
+          type:
+            - string
+            - "null"
+        Classification:
+          type:
+            - string
+            - "null"
+        AccountType:
+          type:
+            - string
+            - "null"
+        AccountSubType:
+          type:
+            - string
+            - "null"
+        Active:
+          type:
+            - boolean
+            - "null"
+        SubAccount:
+          type:
+            - boolean
+            - "null"
+        ParentRef:
+          type:
+            - object
+            - "null"
+        CurrentBalance:
+          type:
+            - number
+            - "null"
+        CurrentBalanceWithSubAccounts:
+          type:
+            - number
+            - "null"
+        CurrencyRef:
+          type:
+            - object
+            - "null"
+  - name: invoices
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM Invoice
+        WHERE MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - Invoice
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        DocNumber:
+          type:
+            - string
+            - "null"
+        TxnDate:
+          type:
+            - string
+            - "null"
+          format: date
+        DueDate:
+          type:
+            - string
+            - "null"
+          format: date
+        ShipDate:
+          type:
+            - string
+            - "null"
+          format: date
+        CustomerRef:
+          type:
+            - object
+            - "null"
+        TotalAmt:
+          type:
+            - number
+            - "null"
+        Balance:
+          type:
+            - number
+            - "null"
+        HomeBalance:
+          type:
+            - number
+            - "null"
+        HomeTotalAmt:
+          type:
+            - number
+            - "null"
+        Deposit:
+          type:
+            - number
+            - "null"
+        CurrencyRef:
+          type:
+            - object
+            - "null"
+        ExchangeRate:
+          type:
+            - number
+            - "null"
+        EmailStatus:
+          type:
+            - string
+            - "null"
+        PrintStatus:
+          type:
+            - string
+            - "null"
+        PrivateNote:
+          type:
+            - string
+            - "null"
+        SalesTermRef:
+          type:
+            - object
+            - "null"
+        ClassRef:
+          type:
+            - object
+            - "null"
+        DepartmentRef:
+          type:
+            - object
+            - "null"
+        LinkedTxn:
+          type:
+            - array
+            - "null"
+        Line:
+          type:
+            - array
+            - "null"
+        TxnTaxDetail:
+          type:
+            - object
+            - "null"
+  - name: payments
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM Payment
+        WHERE MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - Payment
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        TxnDate:
+          type:
+            - string
+            - "null"
+          format: date
+        CustomerRef:
+          type:
+            - object
+            - "null"
+        TotalAmt:
+          type:
+            - number
+            - "null"
+        UnappliedAmt:
+          type:
+            - number
+            - "null"
+        CurrencyRef:
+          type:
+            - object
+            - "null"
+        ExchangeRate:
+          type:
+            - number
+            - "null"
+        PaymentRefNum:
+          type:
+            - string
+            - "null"
+        PaymentMethodRef:
+          type:
+            - object
+            - "null"
+        DepositToAccountRef:
+          type:
+            - object
+            - "null"
+        ARAccountRef:
+          type:
+            - object
+            - "null"
+        PrivateNote:
+          type:
+            - string
+            - "null"
+        Line:
+          type:
+            - array
+            - "null"
+  - name: bills
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM Bill
+        WHERE MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - Bill
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        DocNumber:
+          type:
+            - string
+            - "null"
+        TxnDate:
+          type:
+            - string
+            - "null"
+          format: date
+        DueDate:
+          type:
+            - string
+            - "null"
+          format: date
+        VendorRef:
+          type:
+            - object
+            - "null"
+        TotalAmt:
+          type:
+            - number
+            - "null"
+        Balance:
+          type:
+            - number
+            - "null"
+        HomeBalance:
+          type:
+            - number
+            - "null"
+        CurrencyRef:
+          type:
+            - object
+            - "null"
+        ExchangeRate:
+          type:
+            - number
+            - "null"
+        APAccountRef:
+          type:
+            - object
+            - "null"
+        SalesTermRef:
+          type:
+            - object
+            - "null"
+        DepartmentRef:
+          type:
+            - object
+            - "null"
+        PrivateNote:
+          type:
+            - string
+            - "null"
+        LinkedTxn:
+          type:
+            - array
+            - "null"
+        Line:
+          type:
+            - array
+            - "null"
+        TxnTaxDetail:
+          type:
+            - object
+            - "null"
+  - name: journal_entries
+    path: query
+    method: GET
+    params:
+      query: >-
+        SELECT * FROM JournalEntry
+        WHERE MetaData.LastUpdatedTime >= '{{ stream_interval.start_time }}'
+        ORDERBY Id
+        STARTPOSITION {{ next_page_token.next_page_token + 1 if next_page_token else 1 }}
+        MAXRESULTS {{ config.page_size }}
+      minorversion: "75"
+    records_path:
+      - QueryResponse
+      - JournalEntry
+    primary_key:
+      - Id
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      offset_param: X-Start-Position
+      inject_into: header
+    incremental:
+      cursor_field: LastUpdatedTime
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        CreateTime:
+          value: "{{ record.MetaData.CreateTime if record.MetaData else none }}"
+        LastUpdatedTime:
+          value: "{{ record.MetaData.LastUpdatedTime if record.MetaData else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        Id:
+          type:
+            - string
+            - "null"
+        SyncToken:
+          type:
+            - string
+            - "null"
+        CreateTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        LastUpdatedTime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        MetaData:
+          type:
+            - object
+            - "null"
+        DocNumber:
+          type:
+            - string
+            - "null"
+        TxnDate:
+          type:
+            - string
+            - "null"
+          format: date
+        Adjustment:
+          type:
+            - boolean
+            - "null"
+        TotalAmt:
+          type:
+            - number
+            - "null"
+        HomeTotalAmt:
+          type:
+            - number
+            - "null"
+        CurrencyRef:
+          type:
+            - object
+            - "null"
+        ExchangeRate:
+          type:
+            - number
+            - "null"
+        PrivateNote:
+          type:
+            - string
+            - "null"
+        Line:
+          type:
+            - array
+            - "null"
+        TxnTaxDetail:
+          type:
+            - object
+            - "null"
+
+questions:
+  - "Which customers have the largest open Balance?"
+  - "Which invoices are past their DueDate and still have a Balance?"
+  - "How much was invoiced in each month of TxnDate?"
+  - "How much was received in payments in each month?"
+  - "Which vendors are owed the most on bills that have a Balance?"
+  - "Which items are active and have the lowest QtyOnHand?"
+  - "What is the CurrentBalance of each bank account?"
+  - "Which journal entries are marked as adjustments this year?"
