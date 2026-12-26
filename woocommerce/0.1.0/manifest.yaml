@@ -9,8 +9,8 @@ description: |
 
   `store_url` is the address of the store, with `https://` and without a slash at the end, and
   with its folder when WordPress is not at the root of the domain. The store needs WooCommerce
-  3.5 or later and pretty permalinks (any setting under Settings, Permalinks, but the plain
-  one). Sign-in is a REST API key, made under WooCommerce, Settings, Advanced, REST API: give
+  3.5 or later, and 9.0 or later for `refunds` (leave that stream out on an older store), and
+  pretty permalinks (any setting under Settings, Permalinks, but the plain one). Sign-in is a REST API key, made under WooCommerce, Settings, Advanced, REST API: give
   it the access level Read. The key acts with the rights of the user it is made for, who must
   be allowed to see these objects, for example a shop manager. `consumer_key` and
   `consumer_secret` are sent with HTTP Basic authentication, over HTTPS only. A server that
@@ -24,9 +24,9 @@ description: |
       write_mode: append_deduped
 
   For `orders`, `products` and `coupons` a run then asks with `modified_after` (GMT) for what
-  changed since the newest `date_modified_gmt` read, less ten minutes. The documentation does
-  not say from which WooCommerce release this filter exists; a store that ignores it sends
-  everything again, which `append_deduped` keeps once. `refunds` can be filtered by creation
+  changed since the newest `date_modified_gmt` read, less ten minutes. The filter exists from
+  WooCommerce 5.8; an older store ignores it and sends everything again, which `append_deduped`
+  keeps once. `refunds` can be filtered by creation
   time only, and that filter has no documented GMT switch, so a run asks from one day before
   the newest refund read, to cover the time zone of the store; a refund edited later is not
   read again. `customers` has no change filter and is read in full. `start_date` bounds a full
@@ -66,6 +66,9 @@ description: |
   https://woocommerce.github.io/woocommerce-rest-api-docs/
   https://developer.woocommerce.com/docs/apis/rest-api/
   https://developer.wordpress.org/rest-api/using-the-rest-api/pagination/
+  and, for the releases, the changelog and the refunds controller of WooCommerce itself:
+  https://github.com/woocommerce/woocommerce/blob/trunk/changelog.txt
+  https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/rest-api/Controllers/Version3/class-wc-rest-refunds-controller.php
 
   The names of the service belong to their owner and imply no endorsement.
 config_schema:
@@ -128,7 +131,7 @@ retry:
       http_codes:
         - 404
       failure_type: config_error
-      error_message: "No WooCommerce REST API here: check `store_url` and that permalinks are not plain."
+      error_message: "Not found: check `store_url`, that permalinks are not plain, and for `refunds` that WooCommerce is 9.0 or later."
 # No limit is documented: this keeps a load from weighing on the store.
 api_budget:
   max_requests: 5

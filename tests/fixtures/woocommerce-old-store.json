@@ -1,0 +1,46 @@
+{
+  "source": "woocommerce",
+  "version": "0.1.0",
+  "hosts": [
+    "{{ config.store_url }}/"
+  ],
+  "config": {
+    "store_url": "https://shop.example.com"
+  },
+  "secrets": {
+    "consumer_key": "ck_FAKE_for_tests",
+    "consumer_secret": "cs_FAKE_for_tests"
+  },
+  "streams": {
+    "refunds": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/wp-json/wc/v3/refunds",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "orderby": "id",
+            "order": "asc",
+            "after": "2000-01-01T00:00:00"
+          },
+          "headers": {
+            "Authorization": "Basic Y2tfRkFLRV9mb3JfdGVzdHM6Y3NfRkFLRV9mb3JfdGVzdHM="
+          },
+          "status": 404,
+          "json": {
+            "code": "rest_no_route",
+            "message": "No route was found.",
+            "data": {
+              "status": 404
+            }
+          }
+        }
+      ],
+      "fails": "for `refunds` that WooCommerce is 9.0 or later"
+    }
+  ]
+}
