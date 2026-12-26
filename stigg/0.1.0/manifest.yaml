@@ -1,0 +1,727 @@
+api_version: clyote/v1
+kind: manifest
+id: stigg
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Stigg, pricing and entitlements: customers, subscriptions, plans, addons, features, products
+  and coupons of one environment, through the REST API (`/api/v1`). Read only.
+
+  Sign-in is a server API key, sent in the `X-API-KEY` header. A key belongs to one environment,
+  so it also chooses what is read. On the Scale plan, make a scoped key that may only read these
+  resources; otherwise the only key is the full access one, which can also write.
+
+  Every stream is read in full on every run. The list endpoints can filter by `createdAt` only,
+  which would miss a later change (a canceled subscription, an archived customer), and the way to
+  write that filter in a query is not documented. So there is no incremental load.
+
+  Subscriptions, plans, addons, features, products and coupons are asked with every status that
+  their filter names. Whether the customer list includes archived customers is not documented; a
+  record with `archivedAt` set is an archived one. Plans and addons have versions: the key is
+  `id` with `versionNumber`. A deleted or unlisted record stays in an `append_deduped` table and
+  leaves it on a full refresh with `overwrite`. An `overwrite` in which a selected stream has no
+  record at all is refused by default, so leave out a stream you do not use, such as `coupons`,
+  or set `reject_empty_overwrite: false` in the destination's config.
+
+  The documentation disagrees about the paging of lists: the guide names `starting_after`,
+  `has_more` and `next_cursor`, the OpenAPI document of each list names `after` and
+  `pagination.next`. This manifest follows the OpenAPI document, and a run fails, instead of
+  stopping at the first page, if an answer has no `pagination` object.
+
+  No rate limit is documented for the list endpoints. Clyote sends at most 10 requests a second,
+  by its own choice, and waits the `Retry-After` of a 429.
+
+  Not covered: entitlements of a customer, usage and events, credits, contracts, invoices,
+  governance, promotional entitlements, the GraphQL API and every write.
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://docs.stigg.io/llms.txt
+  https://docs.stigg.io/api-and-sdks/api-reference/rest/introduction.md
+  https://docs.stigg.io/api-and-sdks/api-reference/rest/authentication.md
+  https://docs.stigg.io/api-and-sdks/api-reference/rest/pagination.md
+  https://docs.stigg.io/api-and-sdks/api-reference/rest/responses.md
+  https://docs.stigg.io/api-and-sdks/integration/rest/rate-limits.md
+  https://docs.stigg.io/api-reference/customers/get-a-list-of-customers.md
+  https://docs.stigg.io/api-reference/subscriptions/get-a-list-of-subscriptions.md
+  https://docs.stigg.io/api-reference/plans/get-a-list-of-plans.md
+  https://docs.stigg.io/api-reference/addons/get-a-list-of-addons.md
+  https://docs.stigg.io/api-reference/features/get-a-list-of-features.md
+  https://docs.stigg.io/api-reference/products/get-a-list-of-products.md
+  https://docs.stigg.io/api-reference/coupons/get-a-list-of-coupons.md
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_key
+  properties:
+    api_key:
+      description: A server API key of the environment to read, scoped to read if the plan allows.
+      type: string
+      secret: true
+base_url: https://api.stigg.io/api/v1/
+auth:
+  type: api_key
+  header: X-API-KEY
+  token: "{{ config.api_key }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    # An answer without `pagination` would end the stream at the first page.
+    - action: fail
+      predicate: "{{ response.data is defined and response.pagination is not defined }}"
+      error_message: The answer has no pagination object.
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+api_budget:
+  max_requests: 10
+  window_seconds: 1
+check:
+  stream_names:
+    - products
+streams:
+  - name: customers
+    path: customers
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next
+      param: after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        billingId:
+          type:
+            - string
+            - "null"
+        billingCurrency:
+          type:
+            - string
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        integrations:
+          type:
+            - array
+            - "null"
+        defaultPaymentMethod:
+          type:
+            - object
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        language:
+          type:
+            - string
+            - "null"
+        passthrough:
+          type:
+            - object
+            - "null"
+        salesforceId:
+          type:
+            - string
+            - "null"
+  - name: subscriptions
+    path: subscriptions
+    method: GET
+    params:
+      limit: "100"
+      status: PAYMENT_PENDING,ACTIVE,EXPIRED,IN_TRIAL,CANCELED,NOT_STARTED
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next
+      param: after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        customerId:
+          type:
+            - string
+            - "null"
+        payingCustomerId:
+          type:
+            - string
+            - "null"
+        planId:
+          type:
+            - string
+            - "null"
+        resourceId:
+          type:
+            - string
+            - "null"
+        billingId:
+          type:
+            - string
+            - "null"
+        contractId:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        pricingType:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        startDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        endDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        effectiveEndDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        cancellationDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        trialEndDate:
+          type:
+            - string
+            - "null"
+          format: date-time
+        cancelReason:
+          type:
+            - string
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        currentBillingPeriodStart:
+          type:
+            - string
+            - "null"
+          format: date-time
+        currentBillingPeriodEnd:
+          type:
+            - string
+            - "null"
+          format: date-time
+        billingCycleAnchor:
+          type:
+            - string
+            - "null"
+          format: date-time
+        paymentCollection:
+          type:
+            - string
+            - "null"
+        paymentCollectionMethod:
+          type:
+            - string
+            - "null"
+        prices:
+          type:
+            - array
+            - "null"
+        addons:
+          type:
+            - array
+            - "null"
+        coupons:
+          type:
+            - array
+            - "null"
+        futureUpdates:
+          type:
+            - array
+            - "null"
+        budget:
+          type:
+            - object
+            - "null"
+        minimumSpend:
+          type:
+            - object
+            - "null"
+        subscriptionEntitlements:
+          type:
+            - array
+            - "null"
+        latestInvoice:
+          type:
+            - object
+            - "null"
+        trial:
+          type:
+            - object
+            - "null"
+  - name: plans
+    path: plans
+    method: GET
+    params:
+      limit: "100"
+      status: DRAFT,PUBLISHED,ARCHIVED
+    records_path:
+      - data
+    primary_key:
+      - id
+      - versionNumber
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next
+      param: after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        versionNumber:
+          type:
+            - integer
+            - "null"
+        displayName:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        productId:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        pricingType:
+          type:
+            - string
+            - "null"
+        billingId:
+          type:
+            - string
+            - "null"
+        isLatest:
+          type:
+            - boolean
+            - "null"
+        entitlements:
+          type:
+            - array
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        parentPlanId:
+          type:
+            - string
+            - "null"
+        defaultTrialConfig:
+          type:
+            - object
+            - "null"
+        compatibleAddonIds:
+          type:
+            - array
+            - "null"
+  - name: addons
+    path: addons
+    method: GET
+    params:
+      limit: "100"
+      status: DRAFT,PUBLISHED,ARCHIVED
+    records_path:
+      - data
+    primary_key:
+      - id
+      - versionNumber
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next
+      param: after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        versionNumber:
+          type:
+            - integer
+            - "null"
+        displayName:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        productId:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        pricingType:
+          type:
+            - string
+            - "null"
+        billingId:
+          type:
+            - string
+            - "null"
+        isLatest:
+          type:
+            - boolean
+            - "null"
+        entitlements:
+          type:
+            - array
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        maxQuantity:
+          type:
+            - integer
+            - "null"
+        dependencies:
+          type:
+            - array
+            - "null"
+  - name: features
+    path: features
+    method: GET
+    params:
+      limit: "100"
+      status: NEW,SUSPENDED,ACTIVE
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next
+      param: after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        displayName:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        featureType:
+          type:
+            - string
+            - "null"
+        meterType:
+          type:
+            - string
+            - "null"
+        featureUnits:
+          type:
+            - string
+            - "null"
+        featureUnitsPlural:
+          type:
+            - string
+            - "null"
+        featureStatus:
+          type:
+            - string
+            - "null"
+        unitTransformation:
+          type:
+            - object
+            - "null"
+        enumConfiguration:
+          type:
+            - array
+            - "null"
+        meter:
+          type:
+            - object
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: products
+    path: products
+    method: GET
+    params:
+      limit: "100"
+      status: PUBLISHED,ARCHIVED
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next
+      param: after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        displayName:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        multipleSubscriptions:
+          type:
+            - boolean
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        productSettings:
+          type:
+            - object
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: coupons
+    path: coupons
+    method: GET
+    params:
+      limit: "100"
+      status: ACTIVE,ARCHIVED
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next
+      param: after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        source:
+          type:
+            - string
+            - "null"
+        percentOff:
+          type:
+            - number
+            - "null"
+        amountsOff:
+          type:
+            - array
+            - "null"
+        billingId:
+          type:
+            - string
+            - "null"
+        billingLinkUrl:
+          type:
+            - string
+            - "null"
+        durationInMonths:
+          type:
+            - integer
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+questions:
+  - "How many subscriptions are in each status, by plan?"
+  - "Which trials end in the next 14 days, and for which customers?"
+  - "Which subscriptions were canceled in each month, and for what cancelReason?"
+  - "Which published plans have no active subscription?"
+  - "How many customers were created in each month and are not archived?"
+  - "Which features are metered, and in which units?"
