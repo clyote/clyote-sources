@@ -2109,6 +2109,32 @@
               "type": "support_agent_group",
               "created_at": "2026-01-01T00:00:00Z",
               "updated_at": "2026-01-01T00:01:00Z"
+            },
+            {
+              "id": 302,
+              "name": "Sample group 302",
+              "description": "An invented group",
+              "escalate_to": 2,
+              "agent_ids": [
+                201
+              ],
+              "type": "support_agent_group",
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:01:00Z"
+            },
+            {
+              "id": 303,
+              "name": "Sample group 303",
+              "description": "An invented group",
+              "escalate_to": [
+                6
+              ],
+              "agent_ids": [
+                201
+              ],
+              "type": "support_agent_group",
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:01:00Z"
             }
           ]
         },
@@ -2596,7 +2622,18 @@
           "rows": [
             {
               "id": 301,
-              "name": "Sample group"
+              "name": "Sample group",
+              "escalate_to": null
+            },
+            {
+              "id": 302,
+              "name": "Sample group 302",
+              "escalate_to": "2"
+            },
+            {
+              "id": 303,
+              "name": "Sample group 303",
+              "escalate_to": "[6]"
             }
           ]
         },
