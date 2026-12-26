@@ -1,0 +1,343 @@
+{
+  "source": "acuity-scheduling",
+  "version": "0.1.0",
+  "hosts": [
+    "https://acuityscheduling.com/"
+  ],
+  "config": {
+    "user_id": "12345678",
+    "start_date": "{today-100}"
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "appointments": "full_refresh",
+    "upcoming_appointments": "full_refresh",
+    "canceled_appointments": "full_refresh",
+    "appointment_types": "full_refresh",
+    "calendars": "full_refresh",
+    "clients": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v1/appointments",
+          "query": {
+            "max": "1000",
+            "minDate": "{today-100}",
+            "maxDate": "{today}"
+          },
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "id": 1,
+              "firstName": "Sample",
+              "lastName": "Client1",
+              "email": "client1@example.com",
+              "phone": "",
+              "datetime": "{today-40}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "no",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [],
+              "labels": []
+            },
+            {
+              "id": 5,
+              "firstName": "Sample",
+              "lastName": "Client5",
+              "email": "client5@example.com",
+              "phone": "",
+              "datetime": "{today-3}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "no",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [
+                {
+                  "id": 1,
+                  "name": "Sample form",
+                  "values": []
+                }
+              ],
+              "labels": []
+            }
+          ]
+        },
+        {
+          "path": "/api/v1/appointments",
+          "query": {
+            "max": "5000",
+            "minDate": "{today}",
+            "direction": "ASC"
+          },
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "id": 2,
+              "firstName": "Sample",
+              "lastName": "Client2",
+              "email": "client2@example.com",
+              "phone": "",
+              "datetime": "{today+5}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "no",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [],
+              "labels": []
+            }
+          ]
+        },
+        {
+          "path": "/api/v1/appointments",
+          "query": {
+            "max": "1000",
+            "minDate": "{today-100}",
+            "maxDate": "{today}",
+            "canceled": "true"
+          },
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": {
+            "status_code": 429,
+            "error": "too_many_requests",
+            "message": "Rate limit reached."
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/api/v1/appointments",
+          "query": {
+            "max": "1000",
+            "minDate": "{today-100}",
+            "maxDate": "{today}",
+            "canceled": "true"
+          },
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "id": 3,
+              "firstName": "Sample",
+              "lastName": "Client3",
+              "email": "client3@example.com",
+              "phone": "",
+              "datetime": "{today-10}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "no",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [],
+              "labels": [],
+              "noShow": true
+            }
+          ]
+        },
+        {
+          "path": "/api/v1/appointment-types",
+          "query": {
+            "includeDeleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "id": 5,
+              "active": "true",
+              "name": "Sample visit",
+              "duration": 60,
+              "price": "10.00",
+              "type": "service",
+              "classSize": null,
+              "private": false,
+              "calendarIDs": [
+                1234
+              ]
+            },
+            {
+              "id": 6,
+              "active": false,
+              "name": "Old visit",
+              "duration": 30,
+              "price": "0.00",
+              "type": "class",
+              "classSize": 8,
+              "private": true,
+              "calendarIDs": []
+            }
+          ]
+        },
+        {
+          "path": "/api/v1/calendars",
+          "query": {},
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "id": 1234,
+              "name": "Sample calendar",
+              "email": "calendar@example.com",
+              "timezone": "America/New_York"
+            }
+          ]
+        },
+        {
+          "path": "/api/v1/clients",
+          "query": {},
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "firstName": "Sample",
+              "lastName": "Client1",
+              "phone": "",
+              "email": "client1@example.com",
+              "notes": ""
+            },
+            {
+              "firstName": "Sample",
+              "lastName": "Client2",
+              "phone": "",
+              "email": "client2@example.com",
+              "notes": "Invented"
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "appointments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "lastName": "Client1",
+              "duration": "60",
+              "price": "10.00"
+            },
+            {
+              "id": 5,
+              "calendarID": 1234
+            }
+          ]
+        },
+        "upcoming_appointments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 2,
+              "calendarID": 1234
+            }
+          ]
+        },
+        "canceled_appointments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 3,
+              "noShow": true
+            }
+          ]
+        },
+        "appointment_types": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 5,
+              "name": "Sample visit"
+            },
+            {
+              "id": 6,
+              "name": "Old visit"
+            }
+          ]
+        },
+        "calendars": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1234,
+              "name": "Sample calendar"
+            }
+          ]
+        },
+        "clients": {
+          "key": [
+            "lastName"
+          ],
+          "rows": [
+            {
+              "lastName": "Client1"
+            },
+            {
+              "lastName": "Client2",
+              "notes": "Invented"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

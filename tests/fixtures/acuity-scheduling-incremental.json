@@ -1,0 +1,181 @@
+{
+  "source": "acuity-scheduling",
+  "version": "0.1.0",
+  "hosts": [
+    "https://acuityscheduling.com/"
+  ],
+  "config": {
+    "user_id": "12345678",
+    "start_date": "{today-100}"
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "appointments": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v1/appointments",
+          "query": {
+            "max": "1000",
+            "minDate": "{today-100}",
+            "maxDate": "{today}"
+          },
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "id": 1,
+              "firstName": "Sample",
+              "lastName": "Client1",
+              "email": "client1@example.com",
+              "phone": "",
+              "datetime": "{today-40}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "no",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [],
+              "labels": []
+            },
+            {
+              "id": 2,
+              "firstName": "Sample",
+              "lastName": "Client2",
+              "email": "client2@example.com",
+              "phone": "",
+              "datetime": "{today-5}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "no",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [],
+              "labels": []
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "appointments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2,
+              "paid": "no"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v1/appointments",
+          "query": {
+            "max": "1000",
+            "minDate": "{today-36}",
+            "maxDate": "{today}"
+          },
+          "headers": {
+            "Authorization": "Basic MTIzNDU2Nzg6RkFLRS1hcGkta2V5LWZvci10ZXN0cw=="
+          },
+          "json": [
+            {
+              "id": 2,
+              "firstName": "Sample",
+              "lastName": "Client2",
+              "email": "client2@example.com",
+              "phone": "",
+              "datetime": "{today-5}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "yes",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [],
+              "labels": []
+            },
+            {
+              "id": 4,
+              "firstName": "Sample",
+              "lastName": "Client4",
+              "email": "client4@example.com",
+              "phone": "",
+              "datetime": "{today-1}T10:00:00-0000",
+              "dateCreated": "January 2, 2026",
+              "duration": "60",
+              "type": "Sample visit",
+              "appointmentTypeID": 5,
+              "classID": null,
+              "addonIDs": [],
+              "calendar": "Sample calendar",
+              "calendarID": 1234,
+              "price": "10.00",
+              "paid": "no",
+              "amountPaid": "0.00",
+              "certificate": null,
+              "timezone": "America/New_York",
+              "forms": [],
+              "labels": []
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "appointments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2,
+              "paid": "yes"
+            },
+            {
+              "id": 4
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,749 @@
+api_version: clyote/v1
+kind: manifest
+id: acuity-scheduling
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Acuity Scheduling: appointments, canceled appointments, appointment types, calendars and
+  clients, through the Acuity API v1. Read only.
+
+  Sign-in is HTTP Basic with the numeric User ID of the account as `user_id` and its API key as
+  `api_key`, both shown in Acuity under Integrations. The documentation describes no narrower key
+  and no read-only one: the key can also write, so keep it as a secret. This manifest only reads.
+  OAuth2 access for applications that serve many accounts is not set up here.
+
+  Read every stream in full (`full_refresh` with `overwrite`, the default of
+  `clyote create pipeline`). The API has no filter by the time of a change.
+
+  `appointments` holds the scheduled appointments dated up to the day of the run (UTC), and
+  `upcoming_appointments` those dated that day or later, so the appointments of that day are in
+  both: count by `id`. `canceled_appointments` holds the canceled ones dated up to the day of the
+  run, where `noShow` says that the client was marked as a no-show. An appointment canceled
+  before its date appears there once that date has come. `start_date` bounds these two streams:
+  nothing dated earlier is read.
+
+  The list of appointments has no pages. `appointments` and `canceled_appointments` are read a
+  year at a time, at most 1000 appointments a request (`max`). An answer with 1000 or more is
+  not used: the run asks again for shorter periods, down to one day, and stops with an error if
+  one day still answers 1000. `upcoming_appointments` is one request of at most 5000, and the
+  run stops with an error when the answer holds 5000 or more. The documentation names no upper
+  limit for `max`. Should the service answer with fewer than asked for without saying so, rows
+  would be missing and nothing would show it: compare the counts of a busy period once.
+
+  An `incremental` load of `appointments` or `canceled_appointments` moves by the date of the
+  appointment, not by the time of a change. A run asks from 31 days before the newest date it
+  has seen, so a change to an older appointment is missed. An appointment already loaded into
+  `appointments` and canceled afterwards stays there, and also appears in
+  `canceled_appointments`. Use it only if that is acceptable, with `append_deduped`. Keep
+  `upcoming_appointments` on `full_refresh` with `overwrite`.
+
+  `clients` has no identifier and so no primary key, and no pages: the list is taken from one
+  answer. The documentation does not say how many clients one answer can hold, so compare the
+  count with your account. `appointment_types` includes the deleted types.
+
+  The service allows 10 requests a second and 20 concurrent connections from one IP address.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so for
+  an account without, say, any canceled or upcoming appointment, leave that stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  `datetime` carries the offset of the time, while `date`, `time`, `endTime` and `dateCreated`
+  are texts written for people. Amounts and durations are texts as the service sends them.
+
+  Not covered: payments of an appointment, blocked time, availability, forms (the answers of an
+  appointment are in its `forms`), labels as a stream, add-ons, products, orders and
+  certificates. The order list has neither pages nor a date filter.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://developers.acuityscheduling.com/reference/quick-start
+  https://developers.acuityscheduling.com/reference/get-appointments
+  https://developers.acuityscheduling.com/reference/get-appointments-id
+  https://developers.acuityscheduling.com/reference/appointment-types
+  https://developers.acuityscheduling.com/reference/get-calendars
+  https://developers.acuityscheduling.com/reference/clients
+  https://developers.acuityscheduling.com/reference/post-clients
+  https://developers.acuityscheduling.com/reference/api-errors
+  https://developers.acuityscheduling.com/docs/oauth2
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - user_id
+    - api_key
+  properties:
+    user_id:
+      description: The numeric User ID shown with the API key.
+      type: string
+      pattern: '^[0-9]+$'
+    api_key:
+      description: The API key of the account.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read past appointments dated on or after this day. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      default: "2015-01-01"
+base_url: https://acuityscheduling.com/api/v1/
+auth:
+  type: basic
+  username: "{{ config.user_id }}"
+  password: "{{ config.api_key }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 120
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 120
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+api_budget:
+  max_requests: 8
+  window_seconds: 1
+check:
+  stream_names:
+    - calendars
+streams:
+  - name: appointments
+    path: appointments
+    method: GET
+    params:
+      max: "1000"
+    records_path: []
+    primary_key:
+      - id
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 120
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 120
+        - exponential:
+            factor: 1
+            jitter_seconds: 0.5
+      rules:
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: split_request_window
+          predicate: "{{ response is sequence and response | length >= 1000 }}"
+    incremental:
+      cursor_field: datetime
+      format: "%Y-%m-%d"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: P31D
+      step: P1Y
+      granularity: P1D
+      start_param: minDate
+      end_param: maxDate
+      split_window:
+        min_window: P1D
+        failure_message: >-
+          One day answered as many appointments as one request asks for, so some may be missing.
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        firstName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        datetime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date:
+          type:
+            - string
+            - "null"
+        time:
+          type:
+            - string
+            - "null"
+        endTime:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        appointmentTypeID:
+          type:
+            - integer
+            - "null"
+        classID:
+          type:
+            - integer
+            - "null"
+        addonIDs:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        calendar:
+          type:
+            - string
+            - "null"
+        calendarID:
+          type:
+            - integer
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        paid:
+          type:
+            - string
+            - "null"
+        amountPaid:
+          type:
+            - string
+            - "null"
+        certificate:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        notes:
+          type:
+            - string
+            - "null"
+        canClientCancel:
+          type:
+            - boolean
+            - "null"
+        canClientReschedule:
+          type:
+            - boolean
+            - "null"
+        forms:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        labels:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: upcoming_appointments
+    path: appointments
+    method: GET
+    params:
+      max: "5000"
+      minDate: "{{ day_delta(0, format='%Y-%m-%d') }}"
+      direction: ASC
+    records_path: []
+    primary_key:
+      - id
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 120
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 120
+        - exponential:
+            factor: 1
+            jitter_seconds: 0.5
+      rules:
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: fail
+          predicate: "{{ response is sequence and response | length >= 5000 }}"
+          error_message: >-
+            Acuity answered as many upcoming appointments as one request asks for, so some may be missing.
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        firstName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        datetime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date:
+          type:
+            - string
+            - "null"
+        time:
+          type:
+            - string
+            - "null"
+        endTime:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        appointmentTypeID:
+          type:
+            - integer
+            - "null"
+        classID:
+          type:
+            - integer
+            - "null"
+        addonIDs:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        calendar:
+          type:
+            - string
+            - "null"
+        calendarID:
+          type:
+            - integer
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        paid:
+          type:
+            - string
+            - "null"
+        amountPaid:
+          type:
+            - string
+            - "null"
+        certificate:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        notes:
+          type:
+            - string
+            - "null"
+        canClientCancel:
+          type:
+            - boolean
+            - "null"
+        canClientReschedule:
+          type:
+            - boolean
+            - "null"
+        forms:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        labels:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: canceled_appointments
+    path: appointments
+    method: GET
+    params:
+      max: "1000"
+      canceled: "true"
+    records_path: []
+    primary_key:
+      - id
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 120
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 120
+        - exponential:
+            factor: 1
+            jitter_seconds: 0.5
+      rules:
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: split_request_window
+          predicate: "{{ response is sequence and response | length >= 1000 }}"
+    incremental:
+      cursor_field: datetime
+      format: "%Y-%m-%d"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start: "{{ config.start_date }}"
+      lookback: P31D
+      step: P1Y
+      granularity: P1D
+      start_param: minDate
+      end_param: maxDate
+      split_window:
+        min_window: P1D
+        failure_message: >-
+          One day answered as many appointments as one request asks for, so some may be missing.
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        noShow:
+          type:
+            - boolean
+            - "null"
+        firstName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        datetime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date:
+          type:
+            - string
+            - "null"
+        time:
+          type:
+            - string
+            - "null"
+        endTime:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        appointmentTypeID:
+          type:
+            - integer
+            - "null"
+        classID:
+          type:
+            - integer
+            - "null"
+        addonIDs:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        calendar:
+          type:
+            - string
+            - "null"
+        calendarID:
+          type:
+            - integer
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        paid:
+          type:
+            - string
+            - "null"
+        amountPaid:
+          type:
+            - string
+            - "null"
+        certificate:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        notes:
+          type:
+            - string
+            - "null"
+        forms:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        labels:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: appointment_types
+    path: appointment-types
+    method: GET
+    params:
+      includeDeleted: "true"
+    records_path: []
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        # The documentation shows a text, "true", where a boolean is meant.
+        active:
+          type:
+            - string
+            - boolean
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - integer
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        category:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        private:
+          type:
+            - boolean
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        classSize:
+          type:
+            - integer
+            - "null"
+        paddingBefore:
+          type:
+            - integer
+            - "null"
+        paddingAfter:
+          type:
+            - integer
+            - "null"
+        calendarIDs:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+  - name: calendars
+    path: calendars
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        replyTo:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+  - name: clients
+    path: clients
+    method: GET
+    records_path: []
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        firstName:
+          type:
+            - string
+            - "null"
+        lastName:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        notes:
+          type:
+            - string
+            - "null"
+questions:
+  - "How many appointments are there in each month, by calendar?"
+  - "Which appointment types are booked most?"
+  - "What share of appointments is canceled, and how many are no-shows?"
+  - "How much is booked and how much is paid in each month?"
+  - "How long before the appointment do clients book?"
+  - "Which clients book most often?"
