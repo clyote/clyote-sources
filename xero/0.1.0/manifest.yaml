@@ -1,0 +1,995 @@
+api_version: clyote/v1
+kind: manifest
+id: xero
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Xero: contacts, invoices and bills, payments, credit notes, bank transactions, accounts, items
+  and manual journals of one organisation, read with the Accounting API. Read only.
+
+  Sign-in is OAuth 2.0 client credentials, with no refresh token. In the Xero developer portal the
+  owner of the organisation creates a Single Organisation App ("Just my organisation"), which
+  needs a paid developer plan, selects the scopes, authorises the app once for the organisation
+  and copies the client ID and client secret. A Custom Connection that already exists works the
+  same way until September 2027; since 1 December 2026 Xero makes no new ones. Web and PKCE apps
+  are not supported: they rotate a refresh token.
+
+  The scopes are read-only: `accounting.contacts.read`, `accounting.settings.read` (accounts and
+  items), `accounting.invoices.read` (invoices and credit notes), `accounting.payments.read`,
+  `accounting.banktransactions.read` and `accounting.manualjournals.read`. The app must have each
+  scope asked for. A connection that still has the older broad scopes sets `scopes` to
+  `accounting.contacts.read accounting.settings.read accounting.transactions.read`. Both kinds
+  of app reach one organisation and Xero says a Custom Connection needs no `Xero-tenant-id`
+  header; set `tenant_id` only if Xero refuses requests without it.
+
+  All eight streams are incremental: the request carries `If-Modified-Since`, one hour before the
+  last `UpdatedDateUTC` seen, so rows come again: use `append_deduped` to keep one row for each ID.
+  `start_date` also bounds a full refresh. Xero says that some changes do not move
+  `UpdatedDateUTC`: the due date or "sent to contact" of a partly paid document, and on contacts
+  the balances, `IsSupplier` and `IsCustomer`. Run a full refresh from time to time to get them.
+
+  The top-level dates, which arrive as `/Date(...)/`, are written as ISO 8601 (`UpdatedDateUTC`
+  to the second); dates inside nested objects stay as Xero sends them.
+  Line items are asked for by paging. A voided or deleted document that Xero returns keeps its
+  row, with its `Status`; one that is no longer returned keeps its last row in an incremental
+  load. Archived contacts are read (`includeArchived`).
+
+  The paged streams are ordered by their ID, so a row changed during a read does not move. A row
+  removed during the read can leave another out until it changes again. Accounts and items come in
+  one answer each. Xero limits a connection to 60 calls a minute, 5 at a time and 1,000 or 5,000 a
+  day by plan; a wait for the minute limit is retried, and the day limit stops the run. Xero
+  refuses some queries that match more than 100,000 documents; this was not tried on a large
+  organisation. Data transfer of the app may be charged by its plan.
+
+  Not covered: the organisation, journals (a premium endpoint), purchase orders, quotes, bank
+  transfers, batch payments, overpayments, prepayments, tracking categories, tax rates,
+  attachments, reports, payroll.
+
+  Written from the public documentation and the published OpenAPI file, without access to an
+  organisation. Never run against the live service. Tell us what you find. The pages read, under
+  https://developer.xero.com/ :
+  faq/custom-integration
+  documentation/guides/oauth2/custom-connections
+  documentation/guides/oauth2/client-credentials
+  documentation/guides/oauth2/scopes
+  documentation/guides/oauth2/limits
+  documentation/best-practices/api-call-efficiencies/if-modified-since
+  documentation/best-practices/api-call-efficiencies/paging
+  documentation/best-practices/api-call-efficiencies/rate-limits
+  documentation/api/accounting/requests-and-responses
+  documentation/api/accounting/contacts
+  documentation/api/accounting/invoices
+  documentation/api/accounting/payments
+  documentation/api/accounting/creditnotes
+  documentation/api/accounting/banktransactions
+  documentation/api/accounting/accounts
+  documentation/api/accounting/items
+  documentation/api/accounting/manualjournals
+  and https://github.com/XeroAPI/Xero-OpenAPI (xero_accounting.yaml).
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - client_id
+    - client_secret
+  properties:
+    client_id:
+      description: The client ID of your Single Organisation App or Custom Connection.
+      type: string
+      minLength: 1
+    client_secret:
+      description: The client secret of the app.
+      type: string
+      secret: true
+    tenant_id:
+      description: >-
+        The ID of the organisation, sent as Xero-tenant-id. Leave it out unless Xero asks for it.
+      type: string
+      pattern: '^([0-9a-fA-F-]{36})?$'
+      default: ""
+    scopes:
+      description: The scopes asked for, separated by spaces. Each must be selected in the app.
+      type: string
+      pattern: '^[a-z._]+( [a-z._]+)*$'
+      default: >-
+        accounting.contacts.read accounting.settings.read accounting.invoices.read
+        accounting.payments.read accounting.banktransactions.read
+        accounting.manualjournals.read
+    page_size:
+      description: Records asked in one request of a paged stream.
+      type: integer
+      minimum: 1
+      maximum: 1000
+      default: 500
+    start_date:
+      description: >-
+        Read records modified since this UTC time, written without a zone. It bounds a full
+        refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$'
+      default: "1970-01-01T00:00:00"
+base_url: https://api.xero.com/api.xro/2.0/
+auth:
+  type: oauth2_client_credentials
+  token_url: https://identity.xero.com/connect/token
+  client_id: "{{ config.client_id }}"
+  client_secret: "{{ config.client_secret }}"
+  client_auth: basic
+  refresh_request_body:
+    scope: "{{ config.scopes }}"
+headers:
+  Accept: application/json
+  Xero-tenant-id: "{{ config.tenant_id }}"
+retry:
+  max_attempts: 5
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 2
+  rules:
+    - action: refresh_token_then_retry
+      http_codes:
+        - 401
+    - action: fail
+      predicate: "{{ headers.get('x-rate-limit-problem') == 'day' }}"
+      error_message: The daily limit of API calls of this connection is used up. Run again later.
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 503
+api_budget:
+  max_requests: 55
+  window_seconds: 60
+check:
+  stream_names:
+    - accounts
+streams:
+  - name: contacts
+    path: Contacts
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    params:
+      includeArchived: "true"
+      order: "ContactID"
+    records_path:
+      - Contacts
+    primary_key:
+      - ContactID
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      limit_param: pageSize
+      page_size: "{{ config.page_size }}"
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        ContactID:
+          type:
+            - string
+            - "null"
+        ContactNumber:
+          type:
+            - string
+            - "null"
+        AccountNumber:
+          type:
+            - string
+            - "null"
+        ContactStatus:
+          type:
+            - string
+            - "null"
+        Name:
+          type:
+            - string
+            - "null"
+        FirstName:
+          type:
+            - string
+            - "null"
+        LastName:
+          type:
+            - string
+            - "null"
+        CompanyNumber:
+          type:
+            - string
+            - "null"
+        EmailAddress:
+          type:
+            - string
+            - "null"
+        TaxNumber:
+          type:
+            - string
+            - "null"
+        IsSupplier:
+          type:
+            - boolean
+            - "null"
+        IsCustomer:
+          type:
+            - boolean
+            - "null"
+        DefaultCurrency:
+          type:
+            - string
+            - "null"
+        Addresses:
+          type:
+            - array
+            - "null"
+        Phones:
+          type:
+            - array
+            - "null"
+        ContactPersons:
+          type:
+            - array
+            - "null"
+        ContactGroups:
+          type:
+            - array
+            - "null"
+        PaymentTerms:
+          type:
+            - object
+            - "null"
+        Balances:
+          type:
+            - object
+            - "null"
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: invoices
+    path: Invoices
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    params:
+      order: "InvoiceID"
+    records_path:
+      - Invoices
+    primary_key:
+      - InvoiceID
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      limit_param: pageSize
+      page_size: "{{ config.page_size }}"
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+        Date:
+          value: "{{ format_datetime(record.Date.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.Date else none }}"
+        DueDate:
+          value: "{{ format_datetime(record.DueDate.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.DueDate else none }}"
+        ExpectedPaymentDate:
+          value: "{{ format_datetime(record.ExpectedPaymentDate.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.ExpectedPaymentDate else none }}"
+        PlannedPaymentDate:
+          value: "{{ format_datetime(record.PlannedPaymentDate.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.PlannedPaymentDate else none }}"
+        FullyPaidOnDate:
+          value: "{{ format_datetime(record.FullyPaidOnDate.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.FullyPaidOnDate else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        InvoiceID:
+          type:
+            - string
+            - "null"
+        InvoiceNumber:
+          type:
+            - string
+            - "null"
+        Type:
+          type:
+            - string
+            - "null"
+        Status:
+          type:
+            - string
+            - "null"
+        Contact:
+          type:
+            - object
+            - "null"
+        Date:
+          type:
+            - string
+            - "null"
+          format: date
+        DueDate:
+          type:
+            - string
+            - "null"
+          format: date
+        ExpectedPaymentDate:
+          type:
+            - string
+            - "null"
+          format: date
+        PlannedPaymentDate:
+          type:
+            - string
+            - "null"
+          format: date
+        FullyPaidOnDate:
+          type:
+            - string
+            - "null"
+          format: date
+        Reference:
+          type:
+            - string
+            - "null"
+        CurrencyCode:
+          type:
+            - string
+            - "null"
+        CurrencyRate:
+          type:
+            - number
+            - "null"
+        LineAmountTypes:
+          type:
+            - string
+            - "null"
+        SubTotal:
+          type:
+            - number
+            - "null"
+        TotalTax:
+          type:
+            - number
+            - "null"
+        Total:
+          type:
+            - number
+            - "null"
+        TotalDiscount:
+          type:
+            - number
+            - "null"
+        AmountDue:
+          type:
+            - number
+            - "null"
+        AmountPaid:
+          type:
+            - number
+            - "null"
+        AmountCredited:
+          type:
+            - number
+            - "null"
+        SentToContact:
+          type:
+            - boolean
+            - "null"
+        LineItems:
+          type:
+            - array
+            - "null"
+        Payments:
+          type:
+            - array
+            - "null"
+        CreditNotes:
+          type:
+            - array
+            - "null"
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: payments
+    path: Payments
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    params:
+      order: "PaymentID"
+    records_path:
+      - Payments
+    primary_key:
+      - PaymentID
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      limit_param: pageSize
+      page_size: "{{ config.page_size }}"
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+        Date:
+          value: "{{ format_datetime(record.Date.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.Date else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        PaymentID:
+          type:
+            - string
+            - "null"
+        Date:
+          type:
+            - string
+            - "null"
+          format: date
+        Amount:
+          type:
+            - number
+            - "null"
+        BankAmount:
+          type:
+            - number
+            - "null"
+        CurrencyRate:
+          type:
+            - number
+            - "null"
+        PaymentType:
+          type:
+            - string
+            - "null"
+        Status:
+          type:
+            - string
+            - "null"
+        Reference:
+          type:
+            - string
+            - "null"
+        IsReconciled:
+          type:
+            - boolean
+            - "null"
+        Invoice:
+          type:
+            - object
+            - "null"
+        CreditNote:
+          type:
+            - object
+            - "null"
+        Account:
+          type:
+            - object
+            - "null"
+        BatchPaymentID:
+          type:
+            - string
+            - "null"
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: credit_notes
+    path: CreditNotes
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    params:
+      order: "CreditNoteID"
+    records_path:
+      - CreditNotes
+    primary_key:
+      - CreditNoteID
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      limit_param: pageSize
+      page_size: "{{ config.page_size }}"
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+        Date:
+          value: "{{ format_datetime(record.Date.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.Date else none }}"
+        DueDate:
+          value: "{{ format_datetime(record.DueDate.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.DueDate else none }}"
+        FullyPaidOnDate:
+          value: "{{ format_datetime(record.FullyPaidOnDate.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.FullyPaidOnDate else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        CreditNoteID:
+          type:
+            - string
+            - "null"
+        CreditNoteNumber:
+          type:
+            - string
+            - "null"
+        Type:
+          type:
+            - string
+            - "null"
+        Status:
+          type:
+            - string
+            - "null"
+        Contact:
+          type:
+            - object
+            - "null"
+        Date:
+          type:
+            - string
+            - "null"
+          format: date
+        DueDate:
+          type:
+            - string
+            - "null"
+          format: date
+        FullyPaidOnDate:
+          type:
+            - string
+            - "null"
+          format: date
+        Reference:
+          type:
+            - string
+            - "null"
+        CurrencyCode:
+          type:
+            - string
+            - "null"
+        CurrencyRate:
+          type:
+            - number
+            - "null"
+        LineAmountTypes:
+          type:
+            - string
+            - "null"
+        SubTotal:
+          type:
+            - number
+            - "null"
+        TotalTax:
+          type:
+            - number
+            - "null"
+        Total:
+          type:
+            - number
+            - "null"
+        RemainingCredit:
+          type:
+            - number
+            - "null"
+        SentToContact:
+          type:
+            - boolean
+            - "null"
+        LineItems:
+          type:
+            - array
+            - "null"
+        Allocations:
+          type:
+            - array
+            - "null"
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: bank_transactions
+    path: BankTransactions
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    params:
+      order: "BankTransactionID"
+    records_path:
+      - BankTransactions
+    primary_key:
+      - BankTransactionID
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      limit_param: pageSize
+      page_size: "{{ config.page_size }}"
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+        Date:
+          value: "{{ format_datetime(record.Date.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.Date else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        BankTransactionID:
+          type:
+            - string
+            - "null"
+        Type:
+          type:
+            - string
+            - "null"
+        Status:
+          type:
+            - string
+            - "null"
+        Contact:
+          type:
+            - object
+            - "null"
+        BankAccount:
+          type:
+            - object
+            - "null"
+        Date:
+          type:
+            - string
+            - "null"
+          format: date
+        Reference:
+          type:
+            - string
+            - "null"
+        CurrencyCode:
+          type:
+            - string
+            - "null"
+        CurrencyRate:
+          type:
+            - number
+            - "null"
+        LineAmountTypes:
+          type:
+            - string
+            - "null"
+        SubTotal:
+          type:
+            - number
+            - "null"
+        TotalTax:
+          type:
+            - number
+            - "null"
+        Total:
+          type:
+            - number
+            - "null"
+        IsReconciled:
+          type:
+            - boolean
+            - "null"
+        LineItems:
+          type:
+            - array
+            - "null"
+        PrepaymentID:
+          type:
+            - string
+            - "null"
+        OverpaymentID:
+          type:
+            - string
+            - "null"
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: accounts
+    path: Accounts
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    records_path:
+      - Accounts
+    primary_key:
+      - AccountID
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+        CreatedDateUTC:
+          value: "{{ format_datetime(record.CreatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.CreatedDateUTC else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        AccountID:
+          type:
+            - string
+            - "null"
+        Code:
+          type:
+            - string
+            - "null"
+        Name:
+          type:
+            - string
+            - "null"
+        Type:
+          type:
+            - string
+            - "null"
+        Class:
+          type:
+            - string
+            - "null"
+        Status:
+          type:
+            - string
+            - "null"
+        Description:
+          type:
+            - string
+            - "null"
+        BankAccountNumber:
+          type:
+            - string
+            - "null"
+        BankAccountType:
+          type:
+            - string
+            - "null"
+        CurrencyCode:
+          type:
+            - string
+            - "null"
+        TaxType:
+          type:
+            - string
+            - "null"
+        SystemAccount:
+          type:
+            - string
+            - "null"
+        ReportingCode:
+          type:
+            - string
+            - "null"
+        ReportingCodeName:
+          type:
+            - string
+            - "null"
+        EnablePaymentsToAccount:
+          type:
+            - boolean
+            - "null"
+        CreatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: items
+    path: Items
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    records_path:
+      - Items
+    primary_key:
+      - ItemID
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        ItemID:
+          type:
+            - string
+            - "null"
+        Code:
+          type:
+            - string
+            - "null"
+        Name:
+          type:
+            - string
+            - "null"
+        Description:
+          type:
+            - string
+            - "null"
+        PurchaseDescription:
+          type:
+            - string
+            - "null"
+        IsSold:
+          type:
+            - boolean
+            - "null"
+        IsPurchased:
+          type:
+            - boolean
+            - "null"
+        IsTrackedAsInventory:
+          type:
+            - boolean
+            - "null"
+        QuantityOnHand:
+          type:
+            - number
+            - "null"
+        TotalCostPool:
+          type:
+            - number
+            - "null"
+        SalesDetails:
+          type:
+            - object
+            - "null"
+        PurchaseDetails:
+          type:
+            - object
+            - "null"
+        InventoryAssetAccountCode:
+          type:
+            - string
+            - "null"
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: manual_journals
+    path: ManualJournals
+    method: GET
+    headers:
+      If-Modified-Since: "{{ stream_interval.start_time }}"
+    params:
+      order: "ManualJournalID"
+    records_path:
+      - ManualJournals
+    primary_key:
+      - ManualJournalID
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      limit_param: pageSize
+      page_size: "{{ config.page_size }}"
+    incremental:
+      cursor_field: UpdatedDateUTC
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "{{ config.start_date }}"
+      lookback: PT1H
+    transformations:
+      add_fields:
+        UpdatedDateUTC:
+          value: "{{ format_datetime(record.UpdatedDateUTC.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%dT%H:%M:%SZ', '%ms') if record.UpdatedDateUTC else none }}"
+        Date:
+          value: "{{ format_datetime(record.Date.split('(')[1].split(')')[0].split('+')[0] | int, '%Y-%m-%d', '%ms') if record.Date else none }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        ManualJournalID:
+          type:
+            - string
+            - "null"
+        Narration:
+          type:
+            - string
+            - "null"
+        Status:
+          type:
+            - string
+            - "null"
+        Date:
+          type:
+            - string
+            - "null"
+          format: date
+        LineAmountTypes:
+          type:
+            - string
+            - "null"
+        ShowOnCashBasisReports:
+          type:
+            - boolean
+            - "null"
+        JournalLines:
+          type:
+            - array
+            - "null"
+        UpdatedDateUTC:
+          type:
+            - string
+            - "null"
+          format: date-time
+
+questions:
+  - "Which sales invoices are past their DueDate and still have an AmountDue?"
+  - "Which bills have an AmountDue, and when is each due?"
+  - "How much was invoiced in each month of Date, by Type?"
+  - "Which contacts paid the most this year?"
+  - "Which bank transactions are not reconciled yet?"
+  - "How much spend and receive money went through each bank account each month?"
+  - "Which tracked items have the lowest QuantityOnHand?"
+  - "Which manual journals were posted last month?"
