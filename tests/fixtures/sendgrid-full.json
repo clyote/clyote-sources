@@ -1,0 +1,522 @@
+{
+  "source": "sendgrid",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "api_host": "api.sendgrid.com",
+    "stats_from": "{today-400}",
+    "suppressions_from": "2026-11-01",
+    "page_size": 2
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "bounces": "full_refresh",
+    "blocks": "full_refresh",
+    "spam_reports": "full_refresh",
+    "global_unsubscribes": "full_refresh",
+    "group_unsubscribes": "full_refresh",
+    "daily_stats": "full_refresh",
+    "templates": "full_refresh",
+    "marketing_lists": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600,
+              "reason": "550 5.1.1 unknown recipient",
+              "status": "5.1.1"
+            },
+            {
+              "email": "person2@example.com",
+              "created": 1793664000,
+              "reason": "550 5.1.1 unknown recipient",
+              "status": "5.1.1"
+            }
+          ],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "2",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person3@example.com",
+              "created": 1793750400,
+              "reason": "550 5.1.1 unknown recipient",
+              "status": "5.1.1"
+            }
+          ],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/suppression/blocks",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600,
+              "reason": "554 message refused",
+              "status": "5.7.1"
+            }
+          ],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/suppression/spam_reports",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600,
+              "ip": "192.0.2.10"
+            }
+          ],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/suppression/unsubscribes",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600
+            }
+          ],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/asm/suppressions",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person1@example.com",
+              "group_id": 1,
+              "group_name": "Weekly news",
+              "created_at": 1793577600
+            },
+            {
+              "email": "person1@example.com",
+              "group_id": 2,
+              "group_name": "Offers",
+              "created_at": 1793664000
+            }
+          ]
+        },
+        {
+          "path": "/v3/stats",
+          "query": {
+            "aggregated_by": "day",
+            "start_date": "{today-400}",
+            "end_date": "{today-36}"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "date": "{today-400}",
+              "stats": [
+                {
+                  "metrics": {
+                    "requests": 5,
+                    "processed": 5,
+                    "delivered": 5,
+                    "opens": 0,
+                    "unique_opens": 0,
+                    "clicks": 0,
+                    "unique_clicks": 0,
+                    "bounces": 0,
+                    "blocks": 0,
+                    "deferred": 0,
+                    "invalid_emails": 0,
+                    "spam_reports": 0,
+                    "unsubscribes": 0,
+                    "bounce_drops": 0,
+                    "spam_report_drops": 0,
+                    "unsubscribe_drops": 0
+                  }
+                }
+              ]
+            },
+            {
+              "date": "{today-36}",
+              "stats": [
+                {
+                  "metrics": {
+                    "requests": 7,
+                    "processed": 7,
+                    "delivered": 7,
+                    "opens": 0,
+                    "unique_opens": 0,
+                    "clicks": 0,
+                    "unique_clicks": 0,
+                    "bounces": 0,
+                    "blocks": 0,
+                    "deferred": 0,
+                    "invalid_emails": 0,
+                    "spam_reports": 0,
+                    "unsubscribes": 0,
+                    "bounce_drops": 0,
+                    "spam_report_drops": 0,
+                    "unsubscribe_drops": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "/v3/stats",
+          "query": {
+            "aggregated_by": "day",
+            "start_date": "{today-35}",
+            "end_date": "{today}"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "date": "{today-1}",
+              "stats": [
+                {
+                  "metrics": {
+                    "requests": 9,
+                    "processed": 9,
+                    "delivered": 9,
+                    "opens": 4,
+                    "unique_opens": 0,
+                    "clicks": 0,
+                    "unique_clicks": 0,
+                    "bounces": 0,
+                    "blocks": 0,
+                    "deferred": 0,
+                    "invalid_emails": 0,
+                    "spam_reports": 0,
+                    "unsubscribes": 0,
+                    "bounce_drops": 0,
+                    "spam_report_drops": 0,
+                    "unsubscribe_drops": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "/v3/templates",
+          "query": {
+            "generations": "legacy,dynamic",
+            "page_size": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": {
+            "result": [
+              {
+                "id": "d-fake1",
+                "name": "Receipt 1",
+                "generation": "dynamic",
+                "updated_at": "2026-11-02 10:00:00",
+                "versions": [
+                  {
+                    "id": "ver1",
+                    "template_id": "d-fake1",
+                    "active": 1,
+                    "name": "v1",
+                    "subject": "Your receipt",
+                    "updated_at": "2026-11-02 10:00:00"
+                  }
+                ]
+              }
+            ],
+            "_metadata": {
+              "count": 2,
+              "self": "{base}/v3/templates?page_size=200",
+              "next": "{base}/v3/templates?generations=legacy%2Cdynamic&page_size=200&page_token=TOK1"
+            }
+          }
+        },
+        {
+          "path": "/v3/templates",
+          "query": {
+            "generations": "legacy,dynamic",
+            "page_size": "200",
+            "page_token": "TOK1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": {
+            "result": [
+              {
+                "id": "d-fake2",
+                "name": "Receipt 2",
+                "generation": "dynamic",
+                "updated_at": "2026-11-02 10:00:00",
+                "versions": [
+                  {
+                    "id": "ver2",
+                    "template_id": "d-fake2",
+                    "active": 1,
+                    "name": "v1",
+                    "subject": "Your receipt",
+                    "updated_at": "2026-11-02 10:00:00"
+                  }
+                ]
+              }
+            ],
+            "_metadata": {
+              "count": 2,
+              "self": "{base}/v3/templates?page_size=200"
+            }
+          }
+        },
+        {
+          "path": "/v3/marketing/lists",
+          "query": {
+            "page_size": "1000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": {
+            "result": [
+              {
+                "id": "list-fake-1",
+                "name": "Newsletter 1",
+                "contact_count": 10,
+                "_metadata": {
+                  "self": "{base}/x"
+                }
+              }
+            ],
+            "_metadata": {
+              "count": 2,
+              "self": "{base}/v3/marketing/lists",
+              "next": "{base}/v3/marketing/lists?page_size=1000&page_token=TOK2"
+            }
+          }
+        },
+        {
+          "path": "/v3/marketing/lists",
+          "query": {
+            "page_size": "1000",
+            "page_token": "TOK2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": {
+            "result": [
+              {
+                "id": "list-fake-2",
+                "name": "Newsletter 2",
+                "contact_count": 20,
+                "_metadata": {
+                  "self": "{base}/x"
+                }
+              }
+            ],
+            "_metadata": {
+              "count": 2,
+              "self": "{base}/v3/marketing/lists"
+            }
+          }
+        }
+      ],
+      "rows": {
+        "bounces": {
+          "key": [
+            "email",
+            "created"
+          ],
+          "rows": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600
+            },
+            {
+              "email": "person2@example.com",
+              "created": 1793664000
+            },
+            {
+              "email": "person3@example.com",
+              "created": 1793750400
+            }
+          ]
+        },
+        "blocks": {
+          "key": [
+            "email",
+            "created"
+          ],
+          "rows": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600
+            }
+          ]
+        },
+        "spam_reports": {
+          "key": [
+            "email",
+            "created"
+          ],
+          "rows": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600
+            }
+          ]
+        },
+        "global_unsubscribes": {
+          "key": [
+            "email",
+            "created"
+          ],
+          "rows": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600
+            }
+          ]
+        },
+        "group_unsubscribes": {
+          "key": [
+            "email",
+            "group_id"
+          ],
+          "rows": [
+            {
+              "email": "person1@example.com",
+              "group_id": 1
+            },
+            {
+              "email": "person1@example.com",
+              "group_id": 2
+            }
+          ]
+        },
+        "daily_stats": {
+          "key": [
+            "date"
+          ],
+          "rows": [
+            {
+              "date": "{today-400}",
+              "delivered": 5
+            },
+            {
+              "date": "{today-36}",
+              "delivered": 7
+            },
+            {
+              "date": "{today-1}",
+              "delivered": 9,
+              "opens": 4
+            }
+          ]
+        },
+        "templates": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "d-fake1"
+            },
+            {
+              "id": "d-fake2"
+            }
+          ]
+        },
+        "marketing_lists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "list-fake-1"
+            },
+            {
+              "id": "list-fake-2"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "source": "sendgrid",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "api_host": "api.sendgrid.com",
+    "stats_from": "{today-400}",
+    "suppressions_from": "2026-11-01",
+    "page_size": 2
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "bounces": "incremental",
+    "daily_stats": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": {
+            "errors": [
+              {
+                "message": "too many requests"
+              }
+            ]
+          },
+          "status": 429,
+          "response_headers": {
+            "X-RateLimit-Limit": "150",
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": "1392815263"
+          },
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person2@example.com",
+              "created": 1793923200,
+              "reason": "550 5.1.1 unknown recipient",
+              "status": "5.1.1"
+            },
+            {
+              "email": "person1@example.com",
+              "created": 1793577600,
+              "reason": "550 5.1.1 unknown recipient",
+              "status": "5.1.1"
+            }
+          ],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "2",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/stats",
+          "query": {
+            "aggregated_by": "day",
+            "start_date": "{today-400}",
+            "end_date": "{today-36}"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "date": "{today-36}",
+              "stats": [
+                {
+                  "metrics": {
+                    "requests": 7,
+                    "processed": 7,
+                    "delivered": 7,
+                    "opens": 0,
+                    "unique_opens": 0,
+                    "clicks": 0,
+                    "unique_clicks": 0,
+                    "bounces": 0,
+                    "blocks": 0,
+                    "deferred": 0,
+                    "invalid_emails": 0,
+                    "spam_reports": 0,
+                    "unsubscribes": 0,
+                    "bounce_drops": 0,
+                    "spam_report_drops": 0,
+                    "unsubscribe_drops": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "/v3/stats",
+          "query": {
+            "aggregated_by": "day",
+            "start_date": "{today-35}",
+            "end_date": "{today}"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "date": "{today-1}",
+              "stats": [
+                {
+                  "metrics": {
+                    "requests": 9,
+                    "processed": 9,
+                    "delivered": 9,
+                    "opens": 4,
+                    "unique_opens": 0,
+                    "clicks": 0,
+                    "unique_clicks": 0,
+                    "bounces": 0,
+                    "blocks": 0,
+                    "deferred": 0,
+                    "invalid_emails": 0,
+                    "spam_reports": 0,
+                    "unsubscribes": 0,
+                    "bounce_drops": 0,
+                    "spam_report_drops": 0,
+                    "unsubscribe_drops": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "bounces": {
+          "key": [
+            "email",
+            "created"
+          ],
+          "rows": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600
+            },
+            {
+              "email": "person2@example.com",
+              "created": 1793923200
+            }
+          ]
+        },
+        "daily_stats": {
+          "key": [
+            "date"
+          ],
+          "rows": [
+            {
+              "date": "{today-36}",
+              "delivered": 7,
+              "opens": 0
+            },
+            {
+              "date": "{today-1}",
+              "delivered": 9,
+              "opens": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793836800"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "email": "person2@example.com",
+              "created": 1793923200,
+              "reason": "550 5.1.1 unknown recipient",
+              "status": "5.1.1"
+            },
+            {
+              "email": "person3@example.com",
+              "created": 1794009600,
+              "reason": "550 5.1.1 unknown recipient",
+              "status": "5.1.1"
+            }
+          ],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "2",
+            "start_time": "1793836800"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [],
+          "ignore_query": [
+            "end_time"
+          ]
+        },
+        {
+          "path": "/v3/stats",
+          "query": {
+            "aggregated_by": "day",
+            "start_date": "{today-8}",
+            "end_date": "{today}"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "date": "{today-1}",
+              "stats": [
+                {
+                  "metrics": {
+                    "requests": 9,
+                    "processed": 9,
+                    "delivered": 9,
+                    "opens": 6,
+                    "unique_opens": 0,
+                    "clicks": 0,
+                    "unique_clicks": 0,
+                    "bounces": 0,
+                    "blocks": 0,
+                    "deferred": 0,
+                    "invalid_emails": 0,
+                    "spam_reports": 0,
+                    "unsubscribes": 0,
+                    "bounce_drops": 0,
+                    "spam_report_drops": 0,
+                    "unsubscribe_drops": 0
+                  }
+                }
+              ]
+            },
+            {
+              "date": "{today}",
+              "stats": [
+                {
+                  "metrics": {
+                    "requests": 3,
+                    "processed": 3,
+                    "delivered": 3,
+                    "opens": 0,
+                    "unique_opens": 0,
+                    "clicks": 0,
+                    "unique_clicks": 0,
+                    "bounces": 0,
+                    "blocks": 0,
+                    "deferred": 0,
+                    "invalid_emails": 0,
+                    "spam_reports": 0,
+                    "unsubscribes": 0,
+                    "bounce_drops": 0,
+                    "spam_report_drops": 0,
+                    "unsubscribe_drops": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "bounces": {
+          "key": [
+            "email",
+            "created"
+          ],
+          "rows": [
+            {
+              "email": "person1@example.com",
+              "created": 1793577600
+            },
+            {
+              "email": "person2@example.com",
+              "created": 1793923200
+            },
+            {
+              "email": "person3@example.com",
+              "created": 1794009600
+            }
+          ]
+        },
+        "daily_stats": {
+          "key": [
+            "date"
+          ],
+          "rows": [
+            {
+              "date": "{today-36}",
+              "delivered": 7,
+              "opens": 0
+            },
+            {
+              "date": "{today-1}",
+              "delivered": 9,
+              "opens": 6
+            },
+            {
+              "date": "{today}",
+              "delivered": 3,
+              "opens": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

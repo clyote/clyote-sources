@@ -1,0 +1,533 @@
+api_version: clyote/v1
+kind: manifest
+id: sendgrid
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Twilio SendGrid: bounces, blocks, spam reports, global and group unsubscribes, daily global
+  statistics, transactional templates and marketing lists, through the v3 API. Read only.
+
+  Sign-in is an API key, best one with restricted access that only reads. The permission page
+  names the scopes `suppression.bounces.read`, `suppression.blocks.read`,
+  `suppression.spam_reports.read`, `suppression.unsubscribes.read`, `asm.groups.read`,
+  `stats.read`, `stats.global.read`, `templates.read`, `templates.versions.read` and
+  `marketing_campaigns.read`; which of them each request needs is not said there. A subuser of
+  the EU region sets `api_host` to `api.eu.sendgrid.com`; the published descriptions of the
+  marketing API name only `api.sendgrid.com`.
+
+  This is personal data: the e-mail addresses of the people who bounced, complained or
+  unsubscribed, the text the receiving server answered (`reason`, which can name them) and the
+  IP address on a spam report. Keep the destination as private as the account.
+
+  `bounces`, `blocks`, `spam_reports` and `global_unsubscribes` hold what is on each list now,
+  from `suppressions_from` on. They can be read incrementally by `created` (seconds since
+  1970-01-01 UTC): load them with `append_deduped`. An incremental load asks again for one day
+  before the newest entry. An address taken off a list is no longer listed: a full refresh with
+  `overwrite` drops it, an incremental load keeps it. Entries added or removed while a list is
+  paged can shift the pages, so one can be missed or come twice; `append_deduped` removes the
+  second, and the next full refresh brings the first. An account can be set to purge bounces,
+  which was not looked into.
+
+  `group_unsubscribes` (addresses by unsubscribe group), `templates` and `marketing_lists` are
+  read in full. No paging is documented for `group_unsubscribes`: it is one answer, and a very
+  large one can pass the size limit of a run (`limits.max_response_bytes`).
+
+  `daily_stats` has one row for each day from `stats_from`, with the counters of the whole
+  account. It can be read incrementally by `date`; a run asks again for the last seven days,
+  because opens, clicks and complaints keep arriving. How late a day can still change is not
+  documented, and neither is the time zone of a day through the API (the statistics pages of the
+  web application follow the account's setting). It asks for 365 days at a time.
+
+  `clyote create pipeline` writes every stream as `full_refresh`; for an incremental load set
+  `sync_mode: incremental` and `write_mode: append_deduped` on the stream. `suppressions_from` and
+  `stats_from` bound a full refresh too.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default. A young
+  account often has no spam report or block: leave that stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  A 429 waits until the time in `X-RateLimit-Reset`. A run makes 100 requests by default, which
+  is 50000 entries of the lists: raise `limits.max_requests`, `limits.max_pages` and
+  `limits.max_records` of the Pipeline for more.
+
+  Not covered: marketing contacts (the list request returns a sample of 50 at most; the full list
+  is an export job, which is not used here), invalid e-mails, single sends and automations and
+  their statistics, statistics by category, browser or mailbox provider, the e-mail activity
+  feed, and reading on behalf of a subuser.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://github.com/twilio/sendgrid-oai (spec/json/tsg_suppressions_v3.json, tsg_stats_v3.json,
+  tsg_templates_v3.json, tsg_mc_lists_v3.json, tsg_mc_contacts_v3.json)
+  https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/authentication
+  https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/rate-limits
+  https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/responses
+  https://www.twilio.com/docs/sendgrid/api-reference/api-key-permissions
+  https://www.twilio.com/docs/sendgrid/api-reference/stats/retrieve-global-email-statistics
+  https://www.twilio.com/docs/sendgrid/ui/analytics-and-reporting/stats-overview
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_key
+    - stats_from
+  properties:
+    api_key:
+      description: An API key that can read what the description lists.
+      type: string
+      secret: true
+    api_host:
+      description: The API host, `api.eu.sendgrid.com` for a subuser of the EU region.
+      type: string
+      enum:
+        - api.sendgrid.com
+        - api.eu.sendgrid.com
+      default: api.sendgrid.com
+    stats_from:
+      description: The first day (YYYY-MM-DD) of `daily_stats`. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+    suppressions_from:
+      description: >-
+        Read suppression entries added on this day (UTC) or later. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      default: "2009-01-01"
+    page_size:
+      description: How many entries of a suppression list one request asks for.
+      type: integer
+      minimum: 1
+      maximum: 500
+      default: 500
+base_url: "https://{{ config.api_host }}/"
+auth:
+  type: bearer
+  token: "{{ config.api_key }}"
+headers:
+  Accept: application/json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - until_header:
+        header: X-RateLimit-Reset
+        min_wait: 1
+        max_wait_seconds: 300
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+check:
+  stream_names:
+    - bounces
+streams:
+  - name: bounces
+    path: v3/suppression/bounces
+    method: GET
+    records_path: []
+    primary_key:
+      - email
+      - created
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      limit_param: limit
+      offset_param: offset
+    incremental:
+      cursor_field: created
+      format: "%s"
+      start:
+        datetime: "{{ config.suppressions_from }}"
+        format: "%Y-%m-%d"
+      lookback: P1D
+      start_param: start_time
+      end_param: end_time
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        email:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - integer
+            - "null"
+        reason:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+  - name: blocks
+    path: v3/suppression/blocks
+    method: GET
+    records_path: []
+    primary_key:
+      - email
+      - created
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      limit_param: limit
+      offset_param: offset
+    incremental:
+      cursor_field: created
+      format: "%s"
+      start:
+        datetime: "{{ config.suppressions_from }}"
+        format: "%Y-%m-%d"
+      lookback: P1D
+      start_param: start_time
+      end_param: end_time
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        email:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - integer
+            - "null"
+        reason:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+  - name: spam_reports
+    path: v3/suppression/spam_reports
+    method: GET
+    records_path: []
+    primary_key:
+      - email
+      - created
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      limit_param: limit
+      offset_param: offset
+    incremental:
+      cursor_field: created
+      format: "%s"
+      start:
+        datetime: "{{ config.suppressions_from }}"
+        format: "%Y-%m-%d"
+      lookback: P1D
+      start_param: start_time
+      end_param: end_time
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        email:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - integer
+            - "null"
+        ip:
+          type:
+            - string
+            - "null"
+  - name: global_unsubscribes
+    path: v3/suppression/unsubscribes
+    method: GET
+    records_path: []
+    primary_key:
+      - email
+      - created
+    pagination:
+      type: offset
+      page_size: "{{ config.page_size }}"
+      limit_param: limit
+      offset_param: offset
+    incremental:
+      cursor_field: created
+      format: "%s"
+      start:
+        datetime: "{{ config.suppressions_from }}"
+        format: "%Y-%m-%d"
+      lookback: P1D
+      start_param: start_time
+      end_param: end_time
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        email:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - integer
+            - "null"
+  - name: group_unsubscribes
+    path: v3/asm/suppressions
+    method: GET
+    records_path: []
+    primary_key:
+      - email
+      - group_id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        email:
+          type:
+            - string
+            - "null"
+        group_id:
+          type:
+            - integer
+            - "null"
+        group_name:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - integer
+            - "null"
+  - name: daily_stats
+    path: v3/stats
+    method: GET
+    params:
+      aggregated_by: day
+    records_path: []
+    primary_key:
+      - date
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.stats_from }}"
+        format: "%Y-%m-%d"
+      lookback: P7D
+      start_param: start_date
+      end_param: end_date
+      step: P365D
+      granularity: P1D
+    transformations:
+      add_fields:
+        requests:
+          value: "{{ record.stats[0].metrics.requests }}"
+          value_type: integer
+        processed:
+          value: "{{ record.stats[0].metrics.processed }}"
+          value_type: integer
+        delivered:
+          value: "{{ record.stats[0].metrics.delivered }}"
+          value_type: integer
+        opens:
+          value: "{{ record.stats[0].metrics.opens }}"
+          value_type: integer
+        unique_opens:
+          value: "{{ record.stats[0].metrics.unique_opens }}"
+          value_type: integer
+        clicks:
+          value: "{{ record.stats[0].metrics.clicks }}"
+          value_type: integer
+        unique_clicks:
+          value: "{{ record.stats[0].metrics.unique_clicks }}"
+          value_type: integer
+        bounces:
+          value: "{{ record.stats[0].metrics.bounces }}"
+          value_type: integer
+        blocks:
+          value: "{{ record.stats[0].metrics.blocks }}"
+          value_type: integer
+        deferred:
+          value: "{{ record.stats[0].metrics.deferred }}"
+          value_type: integer
+        invalid_emails:
+          value: "{{ record.stats[0].metrics.invalid_emails }}"
+          value_type: integer
+        spam_reports:
+          value: "{{ record.stats[0].metrics.spam_reports }}"
+          value_type: integer
+        unsubscribes:
+          value: "{{ record.stats[0].metrics.unsubscribes }}"
+          value_type: integer
+        bounce_drops:
+          value: "{{ record.stats[0].metrics.bounce_drops }}"
+          value_type: integer
+        spam_report_drops:
+          value: "{{ record.stats[0].metrics.spam_report_drops }}"
+          value_type: integer
+        unsubscribe_drops:
+          value: "{{ record.stats[0].metrics.unsubscribe_drops }}"
+          value_type: integer
+      remove_fields:
+        - stats
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        date:
+          type:
+            - string
+            - "null"
+          format: date
+        requests:
+          type:
+            - integer
+            - "null"
+        processed:
+          type:
+            - integer
+            - "null"
+        delivered:
+          type:
+            - integer
+            - "null"
+        opens:
+          type:
+            - integer
+            - "null"
+        unique_opens:
+          type:
+            - integer
+            - "null"
+        clicks:
+          type:
+            - integer
+            - "null"
+        unique_clicks:
+          type:
+            - integer
+            - "null"
+        bounces:
+          type:
+            - integer
+            - "null"
+        blocks:
+          type:
+            - integer
+            - "null"
+        deferred:
+          type:
+            - integer
+            - "null"
+        invalid_emails:
+          type:
+            - integer
+            - "null"
+        spam_reports:
+          type:
+            - integer
+            - "null"
+        unsubscribes:
+          type:
+            - integer
+            - "null"
+        bounce_drops:
+          type:
+            - integer
+            - "null"
+        spam_report_drops:
+          type:
+            - integer
+            - "null"
+        unsubscribe_drops:
+          type:
+            - integer
+            - "null"
+  - name: templates
+    path: v3/templates
+    method: GET
+    params:
+      generations: "legacy,dynamic"
+      page_size: "200"
+    records_path:
+      - result
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - _metadata
+        - next
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        generation:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        versions:
+          type:
+            - array
+            - "null"
+  - name: marketing_lists
+    path: v3/marketing/lists
+    method: GET
+    params:
+      page_size: "1000"
+    records_path:
+      - result
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - _metadata
+        - next
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        contact_count:
+          type:
+            - integer
+            - "null"
+questions:
+  - "How many addresses bounced, were blocked or reported spam in each month?"
+  - "Which status codes and reasons explain most bounces and blocks?"
+  - "Which recipient domains bounce or block the most?"
+  - "What are the delivery, open and click rates by week?"
+  - "On which days did spam reports or unsubscribes rise sharply?"
+  - "Which unsubscribe groups lose the most addresses?"
+  - "Which transactional templates have not been updated for a year, and which version is active?"
+  - "How large is each marketing list?"
