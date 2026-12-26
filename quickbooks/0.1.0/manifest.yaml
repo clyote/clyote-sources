@@ -26,22 +26,39 @@ description: |
   `sandbox-quickbooks.api.intuit.com`. A refresh token expires after 100 days without use and,
   whatever its use, five years at most: then authorise again and store the new token.
 
-  All eight streams are incremental on `MetaData.LastUpdatedTime`, copied to `LastUpdatedTime`,
-  and start one hour before the last value seen, so rows come again: use `append_deduped` to keep
-  one row for each `Id`. `start_date` also bounds a full refresh. Customers, vendors, items and
-  accounts are asked with `Active IN (true, false)`, so inactive ones are read too, with `Active`
-  false.
+  All eight streams can be read incrementally, on `MetaData.LastUpdatedTime`, copied to
+  `LastUpdatedTime`. `clyote create pipeline` writes them as `full_refresh`: under the name of
+  each stream in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  A run starts one hour before the last value seen, so rows come again, and `append_deduped`
+  keeps one row for each `Id`. `start_date` also bounds a full refresh. Customers, vendors, items
+  and accounts are asked with `Active IN (true, false)`, so inactive ones are read too, with
+  `Active` false.
 
   A deleted transaction is no longer returned by the query, so an incremental load keeps its last
   row; a full refresh with `overwrite` drops it. The change data capture operation, which lists
-  deletions of the last 30 days, is not read.
+  deletions of the last 30 days, is not read. An `overwrite` in which a selected stream has no
+  record at all is refused by default: leave such a stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
 
-  Pages hold 1,000 rows, ordered by `Id`, and are asked by position. A row deleted while a stream
-  is read can shift the next page and leave one row out; an incremental load does not ask for that
-  row again until it changes, so run a full refresh from time to time. A row added or changed
-  during the read can come twice. Intuit limits a company to 500 requests a minute and 10 a
-  second; a 429 is retried after 60 seconds. Intuit also meters some calls by the partner tier of
-  your app: see the limits page.
+  Pages hold 1,000 rows, ordered by `Id`, and are asked by position. Each request also
+  carries the header `X-Start-Position`, which Intuit does not document: it holds the count of
+  rows already read (0 for the first page), so it only repeats the position in the query. A row
+  deleted while a stream is read can shift the next page and leave one row out; an incremental
+  load does not ask for that row again until it changes, so run a full refresh from time to time.
+  A row added or changed during the read can come twice. Intuit limits a company to 500 requests a
+  minute and 10 a second; a 429 is retried after 60 seconds. Intuit also meters some calls by the
+  partner tier of your app: see the limits page. A query error that Intuit reports inside the
+  answer, as a `Fault`, stops the run.
+
+  A Pipeline without `limits` stops at 100 requests, 100 pages and 100,000 records for all its
+  streams together, and a run that stops there keeps nothing: the pages are in order of `Id`, so
+  there is no point between two pages where a run may stop and go on later. For more, raise
+  `limits.max_requests`, `limits.max_pages` and `limits.max_records`, or set a later
+  `start_date`.
 
   Intuit returns a field only when it has a value. Fields inside lines and references are kept as
   Intuit sends them. Not covered: estimates, sales and refund receipts, credit memos, purchases,
@@ -140,6 +157,12 @@ retry:
         - 502
         - 503
         - 504
+    # A query error can come inside a 200 answer.
+    - action: fail
+      predicate: >-
+        {{ 'Fault' in response
+        or (response.QueryResponse and 'Fault' in response.QueryResponse) }}
+      error_message: QuickBooks answered the query with an error.
 api_budget:
   max_requests: 8
   window_seconds: 1

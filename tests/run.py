@@ -23,7 +23,8 @@ quotes, becomes that second as a number.
 
 A fixture with `"without_rotation": true` also takes the line `rotate: true` out of the copy:
 Clyote stores a rotated refresh token only in Google Secret Manager, which the stand-in is not.
-Its streams are then run with an ordinary refresh token; the rotation itself is not tested.
+Its streams are then run with an ordinary refresh token; the rotation itself is not tested, and
+the output says so beside the name of the fixture.
 
 A fixture whose manifest says a `min_clyote` above the version of the binary is not run, and the
 output says so.
@@ -190,6 +191,11 @@ def without_rotation(manifest, text):
     if text.count(line) != 1:
         raise SystemExit(f"{manifest}: the fixture drops `rotate: true`, which is not in it once")
     return text.replace(line, "\n")
+
+
+def title(name, fixture):
+    """The line that names a fixture. It says when the published file is not what ran."""
+    return f"{name} (run without rotate: true)" if fixture.get("without_rotation") else name
 
 
 def write_bundle(bundle, fixture, base):
@@ -407,8 +413,10 @@ def main():
         Path(options.keep).mkdir(parents=True, exist_ok=True)
     present = binary_version(binary)
     reasons = {}
+    titles = {}
     for path in paths:
         fixture = json.loads(path.read_text(encoding="utf-8"))
+        titles[path] = title(path.stem, fixture)
         manifest = ROOT / fixture["source"] / fixture["version"] / "manifest.yaml"
         reasons[path] = too_old(manifest.read_text(encoding="utf-8"), present)
     # Each fixture has its own server, folder and home, and some wait a minute as a service asks.
@@ -421,11 +429,11 @@ def main():
         }
         for path in paths:
             if reasons[path]:
-                print(f"{path.stem}\n  skipped: {reasons[path]}", flush=True)
+                print(f"{titles[path]}\n  skipped: {reasons[path]}", flush=True)
                 skipped += 1
                 continue
             lines, problems = results[path].result()
-            print("\n".join([path.stem, *lines]), flush=True)
+            print("\n".join([titles[path], *lines]), flush=True)
             for problem in problems:
                 print(f"  {problem}", file=sys.stderr, flush=True)
             failed += bool(problems)

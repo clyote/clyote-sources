@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Tests of run.py: `python3 -I tests/test_run.py`. No Clyote is needed; the key test needs openssl."""
 
+import contextlib
 import datetime
 import importlib.util
+import io
 import json
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -78,6 +81,17 @@ class Rotation(unittest.TestCase):
     def test_a_manifest_without_that_line_is_refused(self):
         with self.assertRaises(SystemExit):
             run.without_rotation("m", "auth:\n  type: bearer\n")
+
+    def test_the_output_names_the_fixture_that_drops_the_line(self):
+        output = io.StringIO()
+        with unittest.mock.patch.object(run, "run_fixture", return_value=(["  ran"], [])), \
+                unittest.mock.patch.object(run, "binary_version", return_value=None), \
+                unittest.mock.patch("sys.argv", ["run.py", "--only", "quickbooks"]), \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(run.main(), 0)
+        lines = output.getvalue().splitlines()
+        self.assertIn("quickbooks (run without rotate: true)", lines)
+        self.assertIn("quickbooks-local-secret", lines)
 
 
 class Secrets(unittest.TestCase):
