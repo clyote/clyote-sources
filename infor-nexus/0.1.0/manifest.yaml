@@ -29,7 +29,8 @@ description: |
   set `reject_empty_overwrite: false` in the destination's config.
 
   A run stops at 100 requests or 100,000 records by default. A page holds 100 records, and a
-  large account raises `limits.max_requests` and `limits.max_records` in the Pipeline.
+  large account raises `limits.max_requests` and `limits.max_records` in the Pipeline. A full
+  refresh that reaches a limit fails, and the destination keeps what it had.
 
   Pages use offset and limit, and stop when resultInfo.hasMore is false. The documentation gives
   no order for the answers, so a document added or changed during a run can be repeated or
