@@ -1,0 +1,370 @@
+{
+  "source": "clickup",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.clickup.com/"
+  ],
+  "secrets": {
+    "api_token": "FAKE-oauth-access-token-for-tests"
+  },
+  "config": {
+    "workspace_id": "900100",
+    "auth_mode": "oauth_token"
+  },
+  "streams": {
+    "workspaces": "full_refresh",
+    "users": "full_refresh",
+    "spaces": "full_refresh",
+    "folders": "full_refresh",
+    "lists": "full_refresh",
+    "folderless_lists": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/api/v2/team",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "teams": [
+              {
+                "id": "900100",
+                "name": "Example workspace",
+                "color": "#000000",
+                "avatar": null,
+                "members": [
+                  {
+                    "user": {
+                      "id": 11,
+                      "username": "Example User 11",
+                      "email": "user11@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  },
+                  {
+                    "user": {
+                      "id": 12,
+                      "username": "Example User 12",
+                      "email": "user12@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "900200",
+                "name": "Another example workspace",
+                "color": "#000000",
+                "avatar": null,
+                "members": [
+                  {
+                    "user": {
+                      "id": 13,
+                      "username": "Example User 13",
+                      "email": "user13@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "teams": [
+              {
+                "id": "900100",
+                "name": "Example workspace",
+                "color": "#000000",
+                "avatar": null,
+                "members": [
+                  {
+                    "user": {
+                      "id": 11,
+                      "username": "Example User 11",
+                      "email": "user11@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  },
+                  {
+                    "user": {
+                      "id": 12,
+                      "username": "Example User 12",
+                      "email": "user12@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "900200",
+                "name": "Another example workspace",
+                "color": "#000000",
+                "avatar": null,
+                "members": [
+                  {
+                    "user": {
+                      "id": 13,
+                      "username": "Example User 13",
+                      "email": "user13@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/space",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "spaces": [
+              {
+                "id": "500",
+                "name": "Example space",
+                "private": false,
+                "statuses": [],
+                "multiple_assignees": true,
+                "features": {}
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/space",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "spaces": [
+              {
+                "id": "500",
+                "name": "Example space",
+                "private": false,
+                "statuses": [],
+                "multiple_assignees": true,
+                "features": {}
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/space/500/folder",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "folders": [
+              {
+                "id": "600",
+                "name": "Example folder",
+                "orderindex": 0,
+                "hidden": false,
+                "space": {
+                  "id": "500"
+                },
+                "task_count": "2",
+                "lists": []
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/space/500/folder",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "folders": [
+              {
+                "id": "600",
+                "name": "Example folder",
+                "orderindex": 0,
+                "hidden": false,
+                "space": {
+                  "id": "500"
+                },
+                "task_count": "2",
+                "lists": []
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/folder/600/list",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "lists": [
+              {
+                "id": "700",
+                "name": "Example list 700",
+                "orderindex": 0,
+                "task_count": 2,
+                "folder": {
+                  "id": {
+                    "id": "600"
+                  }
+                },
+                "space": {
+                  "id": "500"
+                },
+                "archived": false,
+                "status": {
+                  "status": "red"
+                },
+                "priority": {
+                  "priority": "high"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/space/500/list",
+          "headers": {
+            "Authorization": "Bearer FAKE-oauth-access-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "lists": [
+              {
+                "id": "701",
+                "name": "Example list 701",
+                "orderindex": 0,
+                "task_count": "2",
+                "folder": {
+                  "id": {
+                    "id": "601",
+                    "hidden": true
+                  }
+                },
+                "space": {
+                  "id": "500"
+                },
+                "archived": false,
+                "priority": "high"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "workspaces": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "900100",
+              "name": "Example workspace"
+            },
+            {
+              "id": "900200"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 11,
+              "email": "user11@example.com",
+              "workspace_id": "900100"
+            },
+            {
+              "id": 12
+            }
+          ]
+        },
+        "spaces": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "500",
+              "name": "Example space"
+            }
+          ]
+        },
+        "folders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "600",
+              "name": "Example folder"
+            }
+          ]
+        },
+        "lists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "700",
+              "status": "{\"status\":\"red\"}",
+              "priority": "{\"priority\":\"high\"}",
+              "task_count": "2"
+            }
+          ]
+        },
+        "folderless_lists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "701",
+              "priority": "\"high\""
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

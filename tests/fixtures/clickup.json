@@ -1,0 +1,279 @@
+{
+  "source": "clickup",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.clickup.com/"
+  ],
+  "secrets": {
+    "api_token": "pk_FAKE-clickup-token-for-tests"
+  },
+  "config": {
+    "workspace_id": "900100"
+  },
+  "streams": {
+    "tasks": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/task",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "query": {
+            "include_closed": "true",
+            "subtasks": "true",
+            "date_updated_gt": "0"
+          },
+          "json": {
+            "err": "Rate limit reached",
+            "ECODE": "APP_002"
+          },
+          "status": 429,
+          "response_headers": {
+            "X-RateLimit-Reset": "{today-1:unix}"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/task",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "query": {
+            "include_closed": "true",
+            "subtasks": "true",
+            "date_updated_gt": "0"
+          },
+          "json": {
+            "tasks": [
+              {
+                "id": "task1",
+                "custom_id": null,
+                "name": "First invented task",
+                "status": {
+                  "status": "open",
+                  "type": "open"
+                },
+                "date_created": "1769936400000",
+                "date_updated": "1772438400000",
+                "date_closed": null,
+                "assignees": [],
+                "tags": [],
+                "parent": null,
+                "custom_fields": [],
+                "team_id": "900100",
+                "url": "https://example.com/t/task1",
+                "list": {
+                  "id": "700"
+                },
+                "space": {
+                  "id": "500"
+                },
+                "priority": {
+                  "id": "1",
+                  "priority": "urgent"
+                }
+              },
+              {
+                "id": "task2",
+                "custom_id": null,
+                "name": "Second invented task",
+                "status": {
+                  "status": "open",
+                  "type": "open"
+                },
+                "date_created": "1769936400000",
+                "date_updated": "1772713845123",
+                "date_closed": null,
+                "assignees": [],
+                "tags": [],
+                "parent": null,
+                "custom_fields": [],
+                "team_id": "900100",
+                "url": "https://example.com/t/task2",
+                "list": {
+                  "id": "700"
+                },
+                "space": {
+                  "id": "500"
+                },
+                "priority": 1
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/task",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "query": {
+            "include_closed": "true",
+            "subtasks": "true",
+            "date_updated_gt": "0",
+            "page": "1"
+          },
+          "json": {
+            "tasks": [
+              {
+                "id": "task3",
+                "custom_id": null,
+                "name": "Third invented task",
+                "status": {
+                  "status": "open",
+                  "type": "open"
+                },
+                "date_created": "1769936400000",
+                "date_updated": "1772618400000",
+                "date_closed": null,
+                "assignees": [],
+                "tags": [],
+                "parent": null,
+                "custom_fields": [],
+                "team_id": "900100",
+                "url": "https://example.com/t/task3",
+                "list": {
+                  "id": "700"
+                },
+                "space": {
+                  "id": "500"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/task",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "query": {
+            "include_closed": "true",
+            "subtasks": "true",
+            "date_updated_gt": "0",
+            "page": "2"
+          },
+          "json": {
+            "tasks": []
+          }
+        }
+      ],
+      "rows": {
+        "tasks": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "task1",
+              "name": "First invented task",
+              "priority": "{\"id\":\"1\",\"priority\":\"urgent\"}"
+            },
+            {
+              "id": "task2",
+              "updated_at": "2026-03-05T12:30:45.123Z",
+              "priority": "1"
+            },
+            {
+              "id": "task3",
+              "name": "Third invented task"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/task",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "query": {
+            "include_closed": "true",
+            "subtasks": "true",
+            "date_updated_gt": "1772713245123"
+          },
+          "json": {
+            "tasks": [
+              {
+                "id": "task2",
+                "custom_id": null,
+                "name": "Second invented task, renamed",
+                "status": {
+                  "status": "open",
+                  "type": "open"
+                },
+                "date_created": "1769936400000",
+                "date_updated": "1772787600000",
+                "date_closed": null,
+                "assignees": [],
+                "tags": [],
+                "parent": null,
+                "custom_fields": [],
+                "team_id": "900100",
+                "url": "https://example.com/t/task2",
+                "list": {
+                  "id": "700"
+                },
+                "space": {
+                  "id": "500"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/task",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "query": {
+            "include_closed": "true",
+            "subtasks": "true",
+            "date_updated_gt": "1772713245123",
+            "page": "1"
+          },
+          "json": {
+            "tasks": []
+          }
+        }
+      ],
+      "rows": {
+        "tasks": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "task1",
+              "name": "First invented task"
+            },
+            {
+              "id": "task2",
+              "name": "Second invented task, renamed"
+            },
+            {
+              "id": "task3",
+              "name": "Third invented task"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

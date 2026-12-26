@@ -1,0 +1,37 @@
+{
+  "source": "clickup",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.clickup.com/"
+  ],
+  "secrets": {
+    "api_token": "pk_FAKE-wrong-token-for-tests"
+  },
+  "config": {
+    "workspace_id": "900100"
+  },
+  "streams": {
+    "spaces": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "ClickUp refused the token",
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/space",
+          "headers": {
+            "Authorization": "pk_FAKE-wrong-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "err": "Token invalid",
+            "ECODE": "OAUTH_025"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

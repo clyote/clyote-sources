@@ -1,0 +1,838 @@
+api_version: clyote/v1
+kind: manifest
+id: clickup
+version: "0.1.0"
+min_clyote: "0.1.0"
+description: |
+  ClickUp: the workspaces, users, spaces, folders, lists, tasks and time entries of one
+  workspace, through API version 2. Read only.
+
+  Sign-in is a personal API token, which begins with `pk_`: your avatar > Settings > Apps > API
+  Token > Generate. It does not expire. With `auth_mode: oauth_token`, give the access token of an
+  OAuth app instead; ClickUp says these tokens do not expire for now. Neither has read-only
+  scopes: a token can do all its user can, so keep it as a password. It reads only what its user
+  may see. `workspace_id` is the number of the workspace; the `workspaces` stream lists those the
+  token reaches.
+
+  `tasks` and `time_entries` can be read incrementally: under `- name: tasks`, or
+  `- name: time_entries`, in the Pipeline, write these two lines:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  `tasks` asks for the tasks updated after ten minutes before the newest `date_updated` it has
+  seen, with subtasks and closed tasks. `updated_at` is `date_updated` as a date and time.
+  `start_date` bounds a full refresh too. Times of ClickUp are milliseconds since 1970, in UTC, and
+  stay as text in the fields of the API.
+
+  `time_entries` is asked between two dates, and there is no filter by the time of a change. The
+  documentation does not say which time of an entry the dates are compared with; the manifest
+  takes it to be the start. An incremental read asks again from 30 days before the newest start
+  it has seen: an entry edited, or added by hand, with an older start does not come. Run a full
+  refresh with `overwrite` to catch those. A negative `duration` is a timer still running.
+  `start_date` bounds a full refresh too.
+
+  Time entries are asked member by member, because without that ClickUp answers only for the
+  token's user. Asking for others is for owners and admins of the workspace: with the token of
+  anyone else, set `time_entry_user_ids` to that user's own id, or leave the stream out. The
+  documentation says nothing of pages or of a largest answer for time entries, so compare the
+  totals of a long range with ClickUp.
+
+  A deleted record is no longer listed, so an incremental load keeps its last row; a full refresh
+  with `overwrite` drops it. Archived spaces, folders and lists are not asked for, and the
+  documentation does not say what the task query does with their tasks or with archived tasks.
+  A task shared into several lists comes once, with its home list in `list`. `folders` holds
+  subfolders too, with `parent_folder`. Lists are in two streams: `lists` for those in a folder,
+  `folderless_lists` for those directly in a space.
+
+  A token may make 100 requests a minute on the Free Forever, Unlimited and Business plans, 1,000
+  on Business Plus and 10,000 on Enterprise. The manifest stays within 100 and, when ClickUp says
+  429, waits for the time of `X-RateLimit-Reset`. The pages of tasks are numbered, so a task
+  deleted while a run reads can make the run miss another: the next full refresh reads it.
+
+  The documentation shows the priority of a task, and the status, priority and assignee of a
+  list, sometimes as a text or number and sometimes as an object: these columns hold the value as
+  JSON text, such as `"high"` with its quotes or `{"priority":"high"}`.
+
+  Not covered: comments, goals, docs, chat, guests, custom field definitions, the history of a
+  task, and attachments.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, such as `folders` in a workspace without folders, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  Written from the public documentation, without an account. Never run against the live service.
+  Tell us what you find. The pages read:
+  https://developer.clickup.com/docs/authentication
+  https://developer.clickup.com/docs/rate-limits
+  https://developer.clickup.com/docs/general-time
+  https://developer.clickup.com/docs/faq
+  https://developer.clickup.com/docs/common_errors
+  https://developer.clickup.com/reference/getauthorizedteams
+  https://developer.clickup.com/reference/getspaces
+  https://developer.clickup.com/reference/getfolders
+  https://developer.clickup.com/reference/getlists
+  https://developer.clickup.com/reference/getfolderlesslists
+  https://developer.clickup.com/reference/getfilteredteamtasks
+  https://developer.clickup.com/reference/gettimeentrieswithinadaterange
+  https://developer.clickup.com/openapi/clickup-api-v2-reference.json
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_token
+    - workspace_id
+  properties:
+    auth_mode:
+      description: >-
+        `personal_token` for a `pk_` token; `oauth_token` for the access token of an OAuth app.
+      type: string
+      enum:
+        - personal_token
+        - oauth_token
+      default: personal_token
+    api_token:
+      description: "The token."
+      type: string
+      secret: true
+    workspace_id:
+      description: "The number of the workspace."
+      type: string
+      pattern: "^[0-9]+$"
+    time_entry_user_ids:
+      description: >-
+        The ids of the users whose time entries are read, as texts. Without it, every member of
+        the workspace.
+      type: array
+      items:
+        type: string
+        pattern: "^[0-9]+$"
+      minItems: 1
+    start_date:
+      description: >-
+        Read tasks updated after this UTC time, and time entries that start at or after it. It
+        bounds a full refresh too.
+      type: string
+      pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      default: "1970-01-01T00:00:00Z"
+base_url: "https://api.clickup.com/api/v2/"
+auth:
+  type: selective
+  selection_path:
+    - auth_mode
+  authenticators:
+    personal_token:
+      type: api_key
+      token: "{{ config.api_token }}"
+      header: Authorization
+    oauth_token:
+      type: bearer
+      token: "{{ config.api_token }}"
+headers:
+  Content-Type: application/json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 1800
+  backoff:
+    - until_header:
+        header: X-RateLimit-Reset
+        min_wait: 1
+        max_wait_seconds: 120
+    - exponential:
+        factor: 5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "ClickUp refused the token or the workspace: {{ response.err }}"
+api_budget:
+  max_requests: 100
+  window_seconds: 60
+check:
+  stream_names:
+    - spaces
+parent_streams:
+  - name: time_entry_users
+    path: team
+    method: GET
+    records_path:
+      - teams
+    primary_key:
+      - id
+    transformations:
+      expand:
+        field_path:
+          - members
+        parent_fields:
+          - parent_path:
+              - id
+            record_path:
+              - workspace_id
+      filter: "{{ record.workspace_id == config.workspace_id and (not config.get('time_entry_user_ids') or record.user.id|string in config.get('time_entry_user_ids')) }}"
+      flatten_object:
+        path:
+          - user
+streams:
+  - name: workspaces
+    path: team
+    method: GET
+    records_path:
+      - teams
+    primary_key:
+      - id
+    transformations:
+      remove_fields:
+        - members
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        avatar:
+          type:
+            - string
+            - "null"
+  - name: users
+    path: team
+    method: GET
+    records_path:
+      - teams
+    primary_key:
+      - id
+    transformations:
+      expand:
+        field_path:
+          - members
+        parent_fields:
+          - parent_path:
+              - id
+            record_path:
+              - workspace_id
+      filter: "{{ record.workspace_id == config.workspace_id }}"
+      flatten_object:
+        path:
+          - user
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        workspace_id:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - integer
+            - "null"
+        username:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        profilePicture:
+          type:
+            - string
+            - "null"
+        initials:
+          type:
+            - string
+            - "null"
+  - name: spaces
+    path: "team/{{ config.workspace_id }}/space"
+    method: GET
+    records_path:
+      - spaces
+    primary_key:
+      - id
+    use_cache: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        private:
+          type:
+            - boolean
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        avatar:
+          type:
+            - string
+            - "null"
+        admin_can_manage:
+          type:
+            - boolean
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+        members:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        statuses:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        multiple_assignees:
+          type:
+            - boolean
+            - "null"
+        features:
+          type:
+            - object
+            - "null"
+  - name: folders
+    path: "space/{{ stream_partition.space_id }}/folder"
+    method: GET
+    # A number where the column is text is written as text, not left out.
+    schema_normalization: default
+    records_path:
+      - folders
+    partitions:
+      resolve:
+        parent_stream: spaces
+        parent_key: id
+        param: space_id
+        inject_into: path
+    primary_key:
+      - id
+    use_cache: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        orderindex:
+          type:
+            - number
+            - "null"
+        override_statuses:
+          type:
+            - boolean
+            - "null"
+        hidden:
+          type:
+            - boolean
+            - "null"
+        space:
+          type:
+            - object
+            - "null"
+        task_count:
+          type:
+            - string
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+        statuses:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        lists:
+          type:
+            - array
+            - "null"
+        parent_folder:
+          type:
+            - string
+            - "null"
+  - name: lists
+    path: "folder/{{ stream_partition.folder_id }}/list"
+    method: GET
+    # A number where the column is text is written as text, not left out.
+    schema_normalization: default
+    records_path:
+      - lists
+    partitions:
+      resolve:
+        parent_stream: folders
+        parent_key: id
+        param: folder_id
+        inject_into: path
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        orderindex:
+          type:
+            - number
+            - "null"
+        content:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - object
+            - string
+            - integer
+            - "null"
+        priority:
+          type:
+            - object
+            - string
+            - integer
+            - "null"
+        assignee:
+          type:
+            - object
+            - string
+            - integer
+            - "null"
+        task_count:
+          type:
+            - string
+            - "null"
+        due_date:
+          type:
+            - string
+            - "null"
+        start_date:
+          type:
+            - string
+            - "null"
+        folder:
+          type:
+            - object
+            - "null"
+        space:
+          type:
+            - object
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+        override_statuses:
+          type:
+            - boolean
+            - "null"
+        permission_level:
+          type:
+            - string
+            - "null"
+  - name: folderless_lists
+    path: "space/{{ stream_partition.space_id }}/list"
+    method: GET
+    # A number where the column is text is written as text, not left out.
+    schema_normalization: default
+    records_path:
+      - lists
+    partitions:
+      resolve:
+        parent_stream: spaces
+        parent_key: id
+        param: space_id
+        inject_into: path
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        orderindex:
+          type:
+            - number
+            - "null"
+        content:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - object
+            - string
+            - integer
+            - "null"
+        priority:
+          type:
+            - object
+            - string
+            - integer
+            - "null"
+        assignee:
+          type:
+            - object
+            - string
+            - integer
+            - "null"
+        task_count:
+          type:
+            - string
+            - "null"
+        due_date:
+          type:
+            - string
+            - "null"
+        start_date:
+          type:
+            - string
+            - "null"
+        folder:
+          type:
+            - object
+            - "null"
+        space:
+          type:
+            - object
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+        override_statuses:
+          type:
+            - boolean
+            - "null"
+        permission_level:
+          type:
+            - string
+            - "null"
+  - name: tasks
+    path: "team/{{ config.workspace_id }}/task"
+    method: GET
+    params:
+      include_closed: "true"
+      subtasks: "true"
+      date_updated_gt: "{{ stream_interval.start_time }}"
+    # A number where the column is text is written as text, not left out.
+    schema_normalization: default
+    records_path:
+      - tasks
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      # A page of fewer than 100 tasks is not promised to be the last: read on until an empty one.
+      expression: "{{ (last_page_token_value or 0) + 1 }}"
+      param: page
+      stop_condition: "{{ last_page_size == 0 }}"
+    incremental:
+      cursor_field: updated_at
+      format: "%ms"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%_msZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    transformations:
+      add_fields:
+        updated_at:
+          value: "{{ format_datetime(record.date_updated|int, '%Y-%m-%dT%H:%M:%S.%_msZ', '%ms') if record.date_updated else none }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        custom_id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        text_content:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - object
+            - "null"
+        orderindex:
+          type:
+            - string
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_updated:
+          type:
+            - string
+            - "null"
+        date_closed:
+          type:
+            - string
+            - "null"
+        date_done:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        creator:
+          type:
+            - object
+            - "null"
+        assignees:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        watchers:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        checklists:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        tags:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        parent:
+          type:
+            - string
+            - "null"
+        priority:
+          type:
+            - object
+            - string
+            - integer
+            - "null"
+        due_date:
+          type:
+            - string
+            - "null"
+        start_date:
+          type:
+            - string
+            - "null"
+        points:
+          type:
+            - number
+            - "null"
+        time_estimate:
+          type:
+            - number
+            - "null"
+        custom_fields:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        team_id:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        list:
+          type:
+            - object
+            - "null"
+        folder:
+          type:
+            - object
+            - "null"
+        space:
+          type:
+            - object
+            - "null"
+  - name: time_entries
+    path: "team/{{ config.workspace_id }}/time_entries"
+    method: GET
+    params:
+      assignee: "{{ stream_partition.assignee }}"
+      include_location_names: "true"
+      start_date: "{{ stream_interval.start_time }}"
+      end_date: "{{ stream_interval.end_time }}"
+    # A number where the column is text is written as text, not left out.
+    schema_normalization: default
+    records_path:
+      - data
+    primary_key:
+      - id
+    partitions:
+      resolve:
+        parent_stream: time_entry_users
+        parent_key: id
+        param: assignee
+        inject_into: path
+    incremental:
+      cursor_field: started_at
+      format: "%ms"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%_msZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      # The filter is on the start of an entry: read the last 30 days again, so that an entry
+      # edited or added later comes.
+      lookback: P30D
+    transformations:
+      add_fields:
+        started_at:
+          value: "{{ format_datetime(record.start|int, '%Y-%m-%dT%H:%M:%S.%_msZ', '%ms') if record.start else none }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        task:
+          type:
+            - object
+            - "null"
+        wid:
+          type:
+            - string
+            - "null"
+        user:
+          type:
+            - object
+            - "null"
+        billable:
+          type:
+            - boolean
+            - "null"
+        start:
+          type:
+            - string
+            - "null"
+        end:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        source:
+          type:
+            - string
+            - "null"
+        at:
+          type:
+            - string
+            - "null"
+        task_location:
+          type:
+            - object
+            - "null"
+        task_url:
+          type:
+            - string
+            - "null"
+        started_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+questions:
+  - "How many tasks were closed in each week, by list?"
+  - "Which open tasks are past their due date, and who is assigned?"
+  - "How long does a task take from creation to being closed?"
+  - "How many hours were tracked by each user last month?"
+  - "Which spaces have the most open tasks?"
+  - "How much of the tracked time was billable?"
