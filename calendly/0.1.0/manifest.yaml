@@ -1,0 +1,642 @@
+api_version: clyote/v1
+kind: manifest
+id: calendly
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Calendly: the memberships, event types, scheduled events and invitees of one organization,
+  through the v2 API. Read only.
+
+  Sign-in is a personal access token, made in Calendly under Developer, Personal access tokens.
+  Give it the scopes `users:read`, `organizations:read`, `event_types:read` and
+  `scheduled_events:read` and no other. The organization is the one of the token's user; the run
+  asks `/users/me` for it. Reading the events of a whole organization needs an owner or an admin.
+
+  Every load holds personal data: names and e-mail addresses of members, hosts, invitees and
+  guests, the answers invitees gave to the questions of the booking form, phone numbers, time
+  zones, and the notes of meetings. Keep the destination as private as the account.
+
+  `organization_memberships`, `event_types`, `scheduled_events` and `event_invitees` are read in
+  full (`full_refresh` with `overwrite`, the default of `clyote create pipeline`): the API has no
+  filter by time of change. `scheduled_events` holds every event that starts at or after
+  `events_from`, upcoming ones too. No status filter is sent, so canceled events are expected to
+  come as well (`status`).
+
+  `event_invitees` costs at least one request for each event of `scheduled_events`, canceled
+  invitees included. A run makes 100 requests by default and reads 1000 parent records, so
+  raise `limits.max_requests` and `limits.max_partitions` of the Pipeline to more than the
+  number of events (10000 is the most for each), or set `events_from` to a later date.
+
+  `past_scheduled_events` holds the same columns for events that have already started, and can
+  be read incrementally by `start_time` (load it with `append_deduped`). A run asks again for the
+  seven days before the newest start it has seen, to bring what changed around the meeting, such
+  as a late cancellation or a note. A change to an older event is not seen; a full refresh sees
+  it. A meeting in the future is not in this stream until it has started. `events_from` bounds
+  a full refresh of this stream too. It repeats rows of `scheduled_events`: select it for an
+  incremental load, and leave it out otherwise.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config.
+
+  A record deleted in Calendly, by a removed event type, a removed member or a data deletion
+  request, is no longer listed or comes without the deleted values; an `overwrite` then drops
+  or changes the row, and an incremental load keeps the old one. The documentation does not say
+  how long events are kept, and says that the details of a video conference are not available
+  six months after the event.
+
+  Pages are read with the page token of the API. The documentation says the pages stay right
+  while records are added or removed. It does not say whether the start time filters include
+  their own instant; the seven days of overlap cover it for the incremental stream.
+
+  Calendly allows 500 requests a minute for each user on paid plans and 50 on the free plan.
+  A 429 waits for the time the API gives.
+
+  Not covered: routing forms and their submissions, groups, teams, invitations, availability,
+  contacts, meeting recaps and transcripts, the activity log, webhooks, and no-shows as their
+  own stream (an invitee has `no_show`).
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://developer.calendly.com/openapi/calendly-api.json
+  https://developer.calendly.com/api-docs/overview/rate-limits.md
+  https://developer.calendly.com/api-docs/overview/api/api-conventions.md
+  https://developer.calendly.com/docs/authentication/scopes.md
+  https://developer.calendly.com/docs/authentication/how-to-authenticate-with-personal-access-tokens.md
+  https://developer.calendly.com/api-docs/calendly-api/scheduled-events/list-scheduled-events.md
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+  properties:
+    access_token:
+      description: A personal access token with the four read scopes of the description.
+      type: string
+      secret: true
+    events_from:
+      description: >-
+        Read scheduled events that start on this day (UTC) or later. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+      default: "2010-01-01"
+base_url: https://api.calendly.com/
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 120
+    - from_header:
+        header: X-RateLimit-Reset
+        max_wait_seconds: 120
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+api_budget:
+  max_requests: 450
+  window_seconds: 60
+  remaining_header: X-RateLimit-Remaining
+check:
+  stream_names:
+    - organization_memberships
+parent_streams:
+  - name: current_user
+    path: users/me
+    method: GET
+    records_path:
+      - resource
+    primary_key:
+      - uri
+    use_cache: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uri:
+          type:
+            - string
+            - "null"
+        current_organization:
+          type:
+            - string
+            - "null"
+streams:
+  - name: organization_memberships
+    path: organization_memberships
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: current_user
+        parent_key: current_organization
+        param: organization
+        inject_into: request_parameter
+    params:
+      count: "100"
+    records_path:
+      - collection
+    primary_key:
+      - uri
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next_page_token
+      param: page_token
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uri:
+          type:
+            - string
+            - "null"
+        role:
+          type:
+            - string
+            - "null"
+        user:
+          type:
+            - object
+            - "null"
+        organization:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: event_types
+    path: event_types
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: current_user
+        parent_key: current_organization
+        param: organization
+        inject_into: request_parameter
+    params:
+      count: "100"
+    records_path:
+      - collection
+    primary_key:
+      - uri
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next_page_token
+      param: page_token
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uri:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        slug:
+          type:
+            - string
+            - "null"
+        active:
+          type:
+            - boolean
+            - "null"
+        kind:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        pooling_type:
+          type:
+            - string
+            - "null"
+        booking_method:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - number
+            - "null"
+        duration_options:
+          type:
+            - array
+            - "null"
+        secret:
+          type:
+            - boolean
+            - "null"
+        admin_managed:
+          type:
+            - boolean
+            - "null"
+        is_paid:
+          type:
+            - boolean
+            - "null"
+        scheduling_url:
+          type:
+            - string
+            - "null"
+        profile:
+          type:
+            - object
+            - "null"
+        locations:
+          type:
+            - array
+            - "null"
+        custom_questions:
+          type:
+            - array
+            - "null"
+        description_plain:
+          type:
+            - string
+            - "null"
+        internal_note:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        position:
+          type:
+            - integer
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        deleted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: scheduled_events
+    path: scheduled_events
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: current_user
+        parent_key: current_organization
+        param: organization
+        inject_into: request_parameter
+    params:
+      count: "100"
+      sort: "start_time:asc"
+      min_start_time: "{{ config.events_from }}T00:00:00.000000Z"
+    records_path:
+      - collection
+    primary_key:
+      - uri
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next_page_token
+      param: page_token
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uri:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        start_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        end_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        event_type:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - object
+            - "null"
+        invitees_counter:
+          type:
+            - object
+            - "null"
+        event_memberships:
+          type:
+            - array
+            - "null"
+        event_guests:
+          type:
+            - array
+            - "null"
+        cancellation:
+          type:
+            - object
+            - "null"
+        meeting_notes_plain:
+          type:
+            - string
+            - "null"
+        calendar_event:
+          type:
+            - object
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: event_invitees
+    path: "scheduled_events/{{ stream_partition.event_uri.split('/')[-1] }}/invitees"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: scheduled_events
+        parent_key: uri
+        param: event_uri
+        inject_into: path
+    params:
+      count: "100"
+    records_path:
+      - collection
+    primary_key:
+      - uri
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next_page_token
+      param: page_token
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uri:
+          type:
+            - string
+            - "null"
+        event:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        first_name:
+          type:
+            - string
+            - "null"
+        last_name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        questions_and_answers:
+          type:
+            - array
+            - "null"
+        tracking:
+          type:
+            - object
+            - "null"
+        text_reminder_number:
+          type:
+            - string
+            - "null"
+        rescheduled:
+          type:
+            - boolean
+            - "null"
+        old_invitee:
+          type:
+            - string
+            - "null"
+        new_invitee:
+          type:
+            - string
+            - "null"
+        cancellation:
+          type:
+            - object
+            - "null"
+        no_show:
+          type:
+            - object
+            - "null"
+        payment:
+          type:
+            - object
+            - "null"
+        reconfirmation:
+          type:
+            - object
+            - "null"
+        routing_form_submission:
+          type:
+            - string
+            - "null"
+        scheduling_method:
+          type:
+            - string
+            - "null"
+        invitee_scheduled_by:
+          type:
+            - string
+            - "null"
+        cancel_url:
+          type:
+            - string
+            - "null"
+        reschedule_url:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: past_scheduled_events
+    path: scheduled_events
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: current_user
+        parent_key: current_organization
+        param: organization
+        inject_into: request_parameter
+    params:
+      count: "100"
+      sort: "start_time:asc"
+    records_path:
+      - collection
+    primary_key:
+      - uri
+    pagination:
+      type: cursor
+      cursor_path:
+        - pagination
+        - next_page_token
+      param: page_token
+    incremental:
+      cursor_field: start_time
+      format: "%Y-%m-%dT%H:%M:%S.%fZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.events_from }}"
+        format: "%Y-%m-%d"
+      lookback: P7D
+      start_param: min_start_time
+      end_param: max_start_time
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        uri:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        start_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        end_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        event_type:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - object
+            - "null"
+        invitees_counter:
+          type:
+            - object
+            - "null"
+        event_memberships:
+          type:
+            - array
+            - "null"
+        event_guests:
+          type:
+            - array
+            - "null"
+        cancellation:
+          type:
+            - object
+            - "null"
+        meeting_notes_plain:
+          type:
+            - string
+            - "null"
+        calendar_event:
+          type:
+            - object
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+questions:
+  - "How many meetings were booked in each month, and how many of them were canceled?"
+  - "Which event types get the most scheduled meetings?"
+  - "How many meetings did each member host in the last 90 days?"
+  - "What share of invitees were marked as a no-show, by event type?"
+  - "How many days pass on average between the booking and the start of a meeting?"
+  - "Who cancels more often, the host or the invitee, and for which reasons?"
+  - "Which utm_source brings the most invitees?"
+  - "How many meetings are scheduled for the next two weeks, by host?"
