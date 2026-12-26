@@ -1,0 +1,842 @@
+api_version: clyote/v1
+kind: manifest
+id: woocommerce
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  WooCommerce: orders, products, customers, coupons and refunds of one store, through the
+  REST API v3 (`/wp-json/wc/v3/`). Read only.
+
+  `store_url` is the address of the store, with `https://` and without a slash at the end, and
+  with its folder when WordPress is not at the root of the domain. The store needs WooCommerce
+  3.5 or later and pretty permalinks (any setting under Settings, Permalinks, but the plain
+  one). Sign-in is a REST API key, made under WooCommerce, Settings, Advanced, REST API: give
+  it the access level Read. The key acts with the rights of the user it is made for, who must
+  be allowed to see these objects, for example a shop manager. `consumer_key` and
+  `consumer_secret` are sent with HTTP Basic authentication, over HTTPS only. A server that
+  drops the Authorization header is not supported.
+
+  `orders`, `products`, `coupons` and `refunds` can be read incrementally.
+  `clyote create pipeline` writes them as `full_refresh`: under the `- name:` of each in the
+  Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  For `orders`, `products` and `coupons` a run then asks with `modified_after` (GMT) for what
+  changed since the newest `date_modified_gmt` read, less ten minutes. The documentation does
+  not say from which WooCommerce release this filter exists; a store that ignores it sends
+  everything again, which `append_deduped` keeps once. `refunds` can be filtered by creation
+  time only, and that filter has no documented GMT switch, so a run asks from one day before
+  the newest refund read, to cover the time zone of the store; a refund edited later is not
+  read again. `customers` has no change filter and is read in full. `start_date` bounds a full
+  refresh of the four streams above too.
+
+  The API gives times without a zone. The fields ending in `_gmt` are written with a `Z`; the
+  others are the local time of the store, left as sent. Money is text with decimals.
+
+  Rows can be missed or stay behind. The pages are numbered and ordered by id, so a record
+  deleted or moved to the trash during a read can shift the pages and hide another one from
+  that run; an incremental run does not read it again unless it changes. A deleted or trashed
+  order, product or coupon, a deleted refund and a deleted customer are not listed: an
+  incremental load keeps the row. Load with `full_refresh` and `overwrite` to drop them, and
+  from time to time. An `overwrite` in which a selected stream has no record at all is refused
+  by default, so leave out a stream with nothing to read, such as `refunds` in a store without
+  any, or set `reject_empty_overwrite: false` in the destination's config.
+
+  A change that does not move the date of modification of a record, such as one made by a
+  plugin straight in the database, is not seen by an incremental run.
+
+  `customers` lists the users with the role customer: a guest who ordered without an account
+  is only in the order (`customer_id` 0). Orders and customers hold names and addresses, and
+  orders the IP address of the buyer and `order_key`: protect or leave out what you do not
+  need.
+
+  The documentation gives no rate limit; the host of the store may have one, and a 429 is
+  retried. The manifest asks at most five a second. A page holds 100 records, the most
+  WordPress allows. A run makes at most 100
+  requests and reads at most 100,000 records unless the `limits` of the Pipeline say otherwise:
+  raise them for a large store.
+
+  Not covered: product variations, categories, tags and reviews, order notes, reports, taxes,
+  shipping settings, and the data of extensions.
+
+  Written from the public documentation, without access to a store. Never run against a live
+  store. Tell us what you find. The pages read:
+  https://woocommerce.github.io/woocommerce-rest-api-docs/
+  https://developer.woocommerce.com/docs/apis/rest-api/
+  https://developer.wordpress.org/rest-api/using-the-rest-api/pagination/
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - store_url
+    - consumer_key
+    - consumer_secret
+  properties:
+    store_url:
+      description: >-
+        The address of the store, such as `https://shop.example.com`, without a slash at the end.
+      type: string
+      pattern: '^https://[^/?#@\s]+(/[^?#\s]*[^/?#\s])?$'
+    consumer_key:
+      description: The consumer key of a REST API key with Read access.
+      type: string
+      secret: true
+    consumer_secret:
+      description: The consumer secret of the same key.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read orders, products and coupons modified, and refunds created, at or after this UTC
+        time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2000-01-01T00:00:00Z"
+base_url: "{{ config.store_url }}/wp-json/wc/v3/"
+auth:
+  type: basic
+  username: "{{ config.consumer_key }}"
+  password: "{{ config.consumer_secret }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 600
+    - exponential:
+        factor: 2
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "The store refused the key, or its user may not read these records."
+    - action: fail
+      http_codes:
+        - 404
+      failure_type: config_error
+      error_message: "No WooCommerce REST API here: check `store_url` and that permalinks are not plain."
+# No limit is documented: this keeps a load from weighing on the store.
+api_budget:
+  max_requests: 5
+  window_seconds: 1
+check:
+  stream_names:
+    - products
+streams:
+  - name: orders
+    path: orders
+    method: GET
+    params:
+      orderby: id
+      order: asc
+      dates_are_gmt: "true"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: date_modified_gmt
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: modified_after
+    transformations:
+      add_fields:
+        date_created_gmt:
+          value: "{{ record.date_created_gmt ~ 'Z' if record.date_created_gmt else none }}"
+          value_type: string
+        date_modified_gmt:
+          value: "{{ record.date_modified_gmt ~ 'Z' if record.date_modified_gmt else none }}"
+          value_type: string
+        date_paid_gmt:
+          value: "{{ record.date_paid_gmt ~ 'Z' if record.date_paid_gmt else none }}"
+          value_type: string
+        date_completed_gmt:
+          value: "{{ record.date_completed_gmt ~ 'Z' if record.date_completed_gmt else none }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        parent_id:
+          type:
+            - integer
+            - "null"
+        number:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        currency:
+          type:
+            - string
+            - "null"
+        created_via:
+          type:
+            - string
+            - "null"
+        version:
+          type:
+            - string
+            - "null"
+        prices_include_tax:
+          type:
+            - boolean
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_created_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date_modified:
+          type:
+            - string
+            - "null"
+        date_modified_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date_paid:
+          type:
+            - string
+            - "null"
+        date_paid_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date_completed:
+          type:
+            - string
+            - "null"
+        date_completed_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        discount_total:
+          type:
+            - string
+            - "null"
+        discount_tax:
+          type:
+            - string
+            - "null"
+        shipping_total:
+          type:
+            - string
+            - "null"
+        shipping_tax:
+          type:
+            - string
+            - "null"
+        cart_tax:
+          type:
+            - string
+            - "null"
+        total:
+          type:
+            - string
+            - "null"
+        total_tax:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - integer
+            - "null"
+        customer_note:
+          type:
+            - string
+            - "null"
+        billing:
+          type:
+            - object
+            - "null"
+        shipping:
+          type:
+            - object
+            - "null"
+        payment_method:
+          type:
+            - string
+            - "null"
+        payment_method_title:
+          type:
+            - string
+            - "null"
+        transaction_id:
+          type:
+            - string
+            - "null"
+        line_items:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        tax_lines:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        shipping_lines:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        fee_lines:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        coupon_lines:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        refunds:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        meta_data:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: products
+    path: products
+    method: GET
+    params:
+      orderby: id
+      order: asc
+      dates_are_gmt: "true"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: date_modified_gmt
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: modified_after
+    transformations:
+      add_fields:
+        date_created_gmt:
+          value: "{{ record.date_created_gmt ~ 'Z' if record.date_created_gmt else none }}"
+          value_type: string
+        date_modified_gmt:
+          value: "{{ record.date_modified_gmt ~ 'Z' if record.date_modified_gmt else none }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        slug:
+          type:
+            - string
+            - "null"
+        permalink:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        sku:
+          type:
+            - string
+            - "null"
+        price:
+          type:
+            - string
+            - "null"
+        regular_price:
+          type:
+            - string
+            - "null"
+        sale_price:
+          type:
+            - string
+            - "null"
+        on_sale:
+          type:
+            - boolean
+            - "null"
+        total_sales:
+          type:
+            - integer
+            - "null"
+        manage_stock:
+          type:
+            - boolean
+            - "null"
+        stock_quantity:
+          type:
+            - number
+            - "null"
+        stock_status:
+          type:
+            - string
+            - "null"
+        featured:
+          type:
+            - boolean
+            - "null"
+        virtual:
+          type:
+            - boolean
+            - "null"
+        downloadable:
+          type:
+            - boolean
+            - "null"
+        parent_id:
+          type:
+            - integer
+            - "null"
+        average_rating:
+          type:
+            - string
+            - "null"
+        rating_count:
+          type:
+            - integer
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        short_description:
+          type:
+            - string
+            - "null"
+        categories:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        tags:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        attributes:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        variations:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        date_created:
+          type:
+            - string
+            - "null"
+        date_created_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date_modified:
+          type:
+            - string
+            - "null"
+        date_modified_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        meta_data:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: customers
+    path: customers
+    method: GET
+    params:
+      orderby: id
+      order: asc
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    transformations:
+      add_fields:
+        date_created_gmt:
+          value: "{{ record.date_created_gmt ~ 'Z' if record.date_created_gmt else none }}"
+          value_type: string
+        date_modified_gmt:
+          value: "{{ record.date_modified_gmt ~ 'Z' if record.date_modified_gmt else none }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        first_name:
+          type:
+            - string
+            - "null"
+        last_name:
+          type:
+            - string
+            - "null"
+        role:
+          type:
+            - string
+            - "null"
+        username:
+          type:
+            - string
+            - "null"
+        is_paying_customer:
+          type:
+            - boolean
+            - "null"
+        billing:
+          type:
+            - object
+            - "null"
+        shipping:
+          type:
+            - object
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_created_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date_modified:
+          type:
+            - string
+            - "null"
+        date_modified_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        meta_data:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: coupons
+    path: coupons
+    method: GET
+    params:
+      orderby: id
+      order: asc
+      dates_are_gmt: "true"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: date_modified_gmt
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: modified_after
+    transformations:
+      add_fields:
+        date_created_gmt:
+          value: "{{ record.date_created_gmt ~ 'Z' if record.date_created_gmt else none }}"
+          value_type: string
+        date_modified_gmt:
+          value: "{{ record.date_modified_gmt ~ 'Z' if record.date_modified_gmt else none }}"
+          value_type: string
+        date_expires_gmt:
+          value: "{{ record.date_expires_gmt ~ 'Z' if record.date_expires_gmt else none }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        code:
+          type:
+            - string
+            - "null"
+        amount:
+          type:
+            - string
+            - "null"
+        discount_type:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        usage_count:
+          type:
+            - integer
+            - "null"
+        usage_limit:
+          type:
+            - integer
+            - "null"
+        usage_limit_per_user:
+          type:
+            - integer
+            - "null"
+        individual_use:
+          type:
+            - boolean
+            - "null"
+        free_shipping:
+          type:
+            - boolean
+            - "null"
+        minimum_amount:
+          type:
+            - string
+            - "null"
+        maximum_amount:
+          type:
+            - string
+            - "null"
+        product_ids:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        excluded_product_ids:
+          type:
+            - array
+            - "null"
+          items:
+            type: integer
+        used_by:
+          type:
+            - array
+            - "null"
+        email_restrictions:
+          type:
+            - array
+            - "null"
+        date_created:
+          type:
+            - string
+            - "null"
+        date_created_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date_modified:
+          type:
+            - string
+            - "null"
+        date_modified_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        date_expires:
+          type:
+            - string
+            - "null"
+        date_expires_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        meta_data:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: refunds
+    path: refunds
+    method: GET
+    params:
+      orderby: id
+      order: asc
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: per_page
+    incremental:
+      cursor_field: date_created_gmt
+      format: "%Y-%m-%dT%H:%M:%S"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      start_param: after
+    transformations:
+      add_fields:
+        date_created_gmt:
+          value: "{{ record.date_created_gmt ~ 'Z' if record.date_created_gmt else none }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        parent_id:
+          type:
+            - integer
+            - "null"
+        amount:
+          type:
+            - string
+            - "null"
+        reason:
+          type:
+            - string
+            - "null"
+        refunded_by:
+          type:
+            - integer
+            - "null"
+        refunded_payment:
+          type:
+            - boolean
+            - "null"
+        line_items:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        date_created:
+          type:
+            - string
+            - "null"
+        date_created_gmt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        meta_data:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+questions:
+  - "How much was sold in each month and currency, and how much was refunded?"
+  - "Which products sold the most units in the last 90 days?"
+  - "What share of orders was cancelled or failed, by payment method?"
+  - "Which customers spent the most, and how often do they order?"
+  - "Which coupons were used most, and how much discount did they give?"
+  - "Which published products are out of stock?"
