@@ -1,0 +1,41 @@
+{
+  "source": "square",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "start_date": "{today-60}T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "locations": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/v2/locations",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token-for-tests"
+          },
+          "json": {
+            "errors": [
+              {
+                "category": "AUTHENTICATION_ERROR",
+                "code": "UNAUTHORIZED",
+                "detail": "This request could not be authorized."
+              }
+            ]
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

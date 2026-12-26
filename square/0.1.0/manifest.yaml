@@ -1,0 +1,848 @@
+api_version: clyote/v1
+kind: manifest
+id: square
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Square: locations, payments, refunds, orders, customers and catalog objects of one seller,
+  through the Connect API v2, with the version 2026-11-18 sent in `Square-Version` on every
+  request. Read only; orders, customers and catalog objects are read with search requests, which
+  are POST.
+
+  Sign-in is an access token, sent as a bearer token. Best an OAuth access token with only
+  `MERCHANT_PROFILE_READ`, `PAYMENTS_READ`, `ORDERS_READ`, `CUSTOMERS_READ` and `ITEMS_READ`.
+  The personal access token of the Developer Console also works and can do everything on the
+  account: keep it accordingly. An OAuth access token expires and is not refreshed here. `host`
+  picks the live API, the default, or the sandbox.
+
+  Every stream but `locations` can be read incrementally. `clyote create pipeline` writes them as
+  `full_refresh`: under the `- name:` of a stream in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  They ask for records updated since the newest `updated_at` seen, less five minutes, as Square
+  says lists and searches can lag by seconds, and at times a minute or more. So records come
+  again and `append_deduped` keeps one row each. `payments` and `orders` are read one location at
+  a time, with a cursor for each; every location is asked, inactive ones too.
+
+  `start_date` bounds `payments` and `refunds` by creation time and `orders` by update time, in a
+  full refresh too. It does not bound `customers` or `catalog_objects`. Without the bound sent,
+  Square would list only the last year of payments and refunds. Offline orders can take up to 72
+  hours to reach Square; they are created then, and are read by the next run.
+
+  Deleted catalog objects are read, with `is_deleted` true. Deleted customers are not asked
+  for and the documentation does not say that one is ever listed: an incremental load keeps the
+  row of a deleted customer, and a full refresh with `overwrite` drops it if Square no longer
+  lists it. The documentation describes no deletion of payments, refunds or orders; they change
+  status.
+
+  Paging passes the answer's `cursor` back. A cursor lives five minutes: a run that waits longer
+  between two pages of a list fails. Square publishes no rate limits and answers 429 when it has
+  had too much; the pace kept here (10 requests a second) is a courtesy. A run makes at most 100
+  requests by default: with many locations, `payments` and `orders` need at least one each for
+  every location, so raise `limits.max_requests` of the Pipeline.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config.
+
+  Amounts are in `Money` objects: an integer `amount` in the smallest unit of the currency (cents
+  for USD) and a `currency`. Catalog objects read are items, variations, categories, discounts,
+  taxes, modifier lists and images; the data of each type is in its `*_data` column, and a
+  variation also sits inside its item.
+
+  Not covered: invoices, disputes, payouts, inventory counts, team members, gift cards, loyalty,
+  subscriptions, bookings and the other catalog types.
+
+  Written from the public documentation and the published OpenAPI document, without access to an
+  account. Never run against the live service or the sandbox. Tell us what you find. The pages
+  read:
+  https://developer.squareup.com/docs/build-basics/versioning-overview
+  https://developer.squareup.com/docs/changelog/connect
+  https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination
+  https://developer.squareup.com/docs/build-basics/general-considerations/handling-errors
+  https://developer.squareup.com/docs/build-basics/access-tokens
+  https://developer.squareup.com/docs/oauth-api/square-permissions
+  https://developer.squareup.com/docs/build-basics/common-data-types/working-with-monetary-amounts
+  https://developer.squareup.com/docs/orders-api/manage-orders/search-orders
+  https://developer.squareup.com/docs/customers-api/use-the-api/search-customers
+  https://developer.squareup.com/docs/catalog-api/search-catalog-objects
+  https://developer.squareup.com/docs/catalog-api/sync-with-external-system
+  https://raw.githubusercontent.com/square/connect-api-specification/master/api.json
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+  properties:
+    host:
+      description: The live API or the sandbox.
+      type: string
+      enum:
+        - connect.squareup.com
+        - connect.squareupsandbox.com
+      default: connect.squareup.com
+    access_token:
+      description: An access token with read permissions.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read payments and refunds created, and orders updated, at or after this UTC time. It
+        bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2009-01-01T00:00:00Z"
+base_url: "https://{{ config.host }}/v2/"
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+headers:
+  Square-Version: "2026-11-18"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 600
+    - exponential:
+        factor: 2
+        jitter_seconds: 1
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Square refused the access token or its permissions."
+api_budget:
+  max_requests: 10
+  window_seconds: 1
+check:
+  stream_names:
+    - locations
+streams:
+  - name: locations
+    path: locations
+    method: GET
+    records_path:
+      - locations
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        business_name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        country:
+          type:
+            - string
+            - "null"
+        currency:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        language_code:
+          type:
+            - string
+            - "null"
+        merchant_id:
+          type:
+            - string
+            - "null"
+        mcc:
+          type:
+            - string
+            - "null"
+        address:
+          type:
+            - object
+            - "null"
+        capabilities:
+          type:
+            - array
+            - "null"
+        phone_number:
+          type:
+            - string
+            - "null"
+        business_email:
+          type:
+            - string
+            - "null"
+        website_url:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: payments
+    path: payments
+    method: GET
+    params:
+      # Without `begin_time` the API lists only the last year.
+      begin_time: "{{ config.start_date }}"
+      sort_field: UPDATED_AT
+      sort_order: ASC
+      limit: "100"
+    partitions:
+      resolve:
+        parent_stream: locations
+        parent_key: id
+        param: location_id
+        inject_into: request_parameter
+    records_path:
+      - payments
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: "{{ config.start_date }}"
+      lookback: PT5M
+      start_param: updated_at_begin_time
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        location_id:
+          type:
+            - string
+            - "null"
+        order_id:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        source_type:
+          type:
+            - string
+            - "null"
+        amount_money:
+          type:
+            - object
+            - "null"
+        tip_money:
+          type:
+            - object
+            - "null"
+        total_money:
+          type:
+            - object
+            - "null"
+        app_fee_money:
+          type:
+            - object
+            - "null"
+        refunded_money:
+          type:
+            - object
+            - "null"
+        approved_money:
+          type:
+            - object
+            - "null"
+        processing_fee:
+          type:
+            - array
+            - "null"
+        card_details:
+          type:
+            - object
+            - "null"
+        cash_details:
+          type:
+            - object
+            - "null"
+        wallet_details:
+          type:
+            - object
+            - "null"
+        external_details:
+          type:
+            - object
+            - "null"
+        bank_account_details:
+          type:
+            - object
+            - "null"
+        refund_ids:
+          type:
+            - array
+            - "null"
+        reference_id:
+          type:
+            - string
+            - "null"
+        note:
+          type:
+            - string
+            - "null"
+        buyer_email_address:
+          type:
+            - string
+            - "null"
+        receipt_number:
+          type:
+            - string
+            - "null"
+        receipt_url:
+          type:
+            - string
+            - "null"
+        team_member_id:
+          type:
+            - string
+            - "null"
+        is_offline_payment:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: refunds
+    path: refunds
+    method: GET
+    params:
+      # Without `begin_time` the API lists only the last year.
+      begin_time: "{{ config.start_date }}"
+      sort_field: UPDATED_AT
+      sort_order: ASC
+      limit: "100"
+    records_path:
+      - refunds
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: "{{ config.start_date }}"
+      lookback: PT5M
+      start_param: updated_at_begin_time
+      oldest_first: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        location_id:
+          type:
+            - string
+            - "null"
+        payment_id:
+          type:
+            - string
+            - "null"
+        order_id:
+          type:
+            - string
+            - "null"
+        amount_money:
+          type:
+            - object
+            - "null"
+        app_fee_money:
+          type:
+            - object
+            - "null"
+        processing_fee:
+          type:
+            - array
+            - "null"
+        destination_type:
+          type:
+            - string
+            - "null"
+        reason:
+          type:
+            - string
+            - "null"
+        unlinked:
+          type:
+            - boolean
+            - "null"
+        team_member_id:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: orders
+    path: orders/search
+    method: POST
+    partitions:
+      resolve:
+        parent_stream: locations
+        parent_key: id
+        param: location_id
+        # The location goes in the body only: `path` adds nothing to a path that does not use it.
+        inject_into: path
+    body:
+      location_ids:
+        - "{{ stream_partition.location_id }}"
+      limit: 500
+      query:
+        filter:
+          date_time_filter:
+            updated_at:
+              start_at: "{{ stream_interval.start_time }}"
+        sort:
+          # The sort field must be the field filtered.
+          sort_field: UPDATED_AT
+          sort_order: ASC
+    records_path:
+      - orders
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+      inject_into: body_json
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: "{{ config.start_date }}"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        location_id:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - string
+            - "null"
+        reference_id:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        version:
+          type:
+            - integer
+            - "null"
+        source:
+          type:
+            - object
+            - "null"
+        line_items:
+          type:
+            - array
+            - "null"
+        taxes:
+          type:
+            - array
+            - "null"
+        discounts:
+          type:
+            - array
+            - "null"
+        service_charges:
+          type:
+            - array
+            - "null"
+        fulfillments:
+          type:
+            - array
+            - "null"
+        returns:
+          type:
+            - array
+            - "null"
+        return_amounts:
+          type:
+            - object
+            - "null"
+        net_amounts:
+          type:
+            - object
+            - "null"
+        tenders:
+          type:
+            - array
+            - "null"
+        refunds:
+          type:
+            - array
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        total_money:
+          type:
+            - object
+            - "null"
+        total_tax_money:
+          type:
+            - object
+            - "null"
+        total_discount_money:
+          type:
+            - object
+            - "null"
+        total_tip_money:
+          type:
+            - object
+            - "null"
+        total_service_charge_money:
+          type:
+            - object
+            - "null"
+        net_amount_due_money:
+          type:
+            - object
+            - "null"
+        ticket_name:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        closed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: customers
+    path: customers/search
+    method: POST
+    body:
+      limit: 100
+      query:
+        filter:
+          # The documentation asks for both bounds. The end is the coming midnight, so that a
+          # customer updated while the pages are read stays in the search.
+          updated_at:
+            start_at: "{{ stream_interval.start_time }}"
+            end_at: "{{ format_datetime(now_utc() + duration('P1D'), '%Y-%m-%dT00:00:00Z') }}"
+        sort:
+          field: CREATED_AT
+          order: ASC
+    records_path:
+      - customers
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+      inject_into: body_json
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: "2009-01-01T00:00:00Z"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        given_name:
+          type:
+            - string
+            - "null"
+        family_name:
+          type:
+            - string
+            - "null"
+        nickname:
+          type:
+            - string
+            - "null"
+        company_name:
+          type:
+            - string
+            - "null"
+        email_address:
+          type:
+            - string
+            - "null"
+        phone_number:
+          type:
+            - string
+            - "null"
+        address:
+          type:
+            - object
+            - "null"
+        birthday:
+          type:
+            - string
+            - "null"
+        reference_id:
+          type:
+            - string
+            - "null"
+        note:
+          type:
+            - string
+            - "null"
+        preferences:
+          type:
+            - object
+            - "null"
+        creation_source:
+          type:
+            - string
+            - "null"
+        group_ids:
+          type:
+            - array
+            - "null"
+        segment_ids:
+          type:
+            - array
+            - "null"
+        version:
+          type:
+            - integer
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: catalog_objects
+    path: catalog/search
+    method: POST
+    body:
+      object_types:
+        - ITEM
+        - ITEM_VARIATION
+        - CATEGORY
+        - DISCOUNT
+        - TAX
+        - MODIFIER_LIST
+        - IMAGE
+      include_deleted_objects: true
+      limit: 1000
+      # Exclusive: an object of exactly this time is not sent; the lookback covers it.
+      begin_time: "{{ stream_interval.start_time }}"
+    records_path:
+      - objects
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+      inject_into: body_json
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: "2009-01-01T00:00:00Z"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        version:
+          type:
+            - integer
+            - "null"
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        present_at_all_locations:
+          type:
+            - boolean
+            - "null"
+        present_at_location_ids:
+          type:
+            - array
+            - "null"
+        absent_at_location_ids:
+          type:
+            - array
+            - "null"
+        custom_attribute_values:
+          type:
+            - object
+            - "null"
+        item_data:
+          type:
+            - object
+            - "null"
+        item_variation_data:
+          type:
+            - object
+            - "null"
+        category_data:
+          type:
+            - object
+            - "null"
+        discount_data:
+          type:
+            - object
+            - "null"
+        tax_data:
+          type:
+            - object
+            - "null"
+        modifier_list_data:
+          type:
+            - object
+            - "null"
+        image_data:
+          type:
+            - object
+            - "null"
+questions:
+  - "How much was taken in each month, location and currency, net of refunds?"
+  - "What share of payments failed or was canceled, by source type?"
+  - "Which catalog items sold the most units and money in the last 90 days?"
+  - "What is the average order value at each location?"
+  - "Which customers spent the most, and when did they last order?"
+  - "How much was paid in processing fees in each month?"
+  - "Which refund reasons are most frequent, and for how much?"
