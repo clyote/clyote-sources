@@ -1,0 +1,350 @@
+{
+  "source": "paypal",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "client_id": "FAKE-client-id",
+    "start_date": "2000-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests"
+  },
+  "streams": {
+    "balances": "full_refresh",
+    "products": "full_refresh",
+    "disputes": "full_refresh",
+    "invoices": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "headers": {
+            "Authorization": "Basic RkFLRS1jbGllbnQtaWQ6RkFLRS1jbGllbnQtc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "form": {
+            "grant_type": "client_credentials"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 30000
+          }
+        },
+        {
+          "path": "/v1/reporting/balances",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "account_id": "FAKEACCOUNT01",
+            "balances": [
+              {
+                "currency": "USD",
+                "primary": true,
+                "total_balance": {
+                  "currency_code": "USD",
+                  "value": "100.00"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/catalogs/products",
+          "query": {
+            "page": "1",
+            "page_size": "20"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "products": [
+              {
+                "id": "PROD-FAKE01",
+                "name": "Sample product 1",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE02",
+                "name": "Sample product 2",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE03",
+                "name": "Sample product 3",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE04",
+                "name": "Sample product 4",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE05",
+                "name": "Sample product 5",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE06",
+                "name": "Sample product 6",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE07",
+                "name": "Sample product 7",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE08",
+                "name": "Sample product 8",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE09",
+                "name": "Sample product 9",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE10",
+                "name": "Sample product 10",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE11",
+                "name": "Sample product 11",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE12",
+                "name": "Sample product 12",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE13",
+                "name": "Sample product 13",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE14",
+                "name": "Sample product 14",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE15",
+                "name": "Sample product 15",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE16",
+                "name": "Sample product 16",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE17",
+                "name": "Sample product 17",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE18",
+                "name": "Sample product 18",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE19",
+                "name": "Sample product 19",
+                "create_time": "2026-01-05T10:00:00Z"
+              },
+              {
+                "id": "PROD-FAKE20",
+                "name": "Sample product 20",
+                "create_time": "2026-01-05T10:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/catalogs/products",
+          "query": {
+            "page": "2",
+            "page_size": "20"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "products": [
+              {
+                "id": "PROD-FAKE21",
+                "name": "Sample product 21"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page": "1",
+            "page_size": "50",
+            "update_time_after": "{today-179}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "dispute_id": "PP-D-0009",
+                "create_time": "{today-100}T08:00:00.000Z",
+                "update_time": "{today-100}T08:00:00.000Z",
+                "reason": "MERCHANDISE_OR_SERVICE_NOT_RECEIVED",
+                "status": "RESOLVED",
+                "dispute_amount": {
+                  "currency_code": "USD",
+                  "value": "25.00"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/invoicing/invoices",
+          "query": {
+            "fields": "all",
+            "page": "1",
+            "page_size": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "id": "INV2-FAKE-0001",
+                "status": "SENT",
+                "detail": {
+                  "invoice_number": "0001",
+                  "currency_code": "USD"
+                },
+                "amount": {
+                  "currency_code": "USD",
+                  "value": "40.00"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "balances": {
+          "key": [
+            "currency"
+          ],
+          "rows": [
+            {
+              "currency": "USD"
+            }
+          ]
+        },
+        "products": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PROD-FAKE01"
+            },
+            {
+              "id": "PROD-FAKE02"
+            },
+            {
+              "id": "PROD-FAKE03"
+            },
+            {
+              "id": "PROD-FAKE04"
+            },
+            {
+              "id": "PROD-FAKE05"
+            },
+            {
+              "id": "PROD-FAKE06"
+            },
+            {
+              "id": "PROD-FAKE07"
+            },
+            {
+              "id": "PROD-FAKE08"
+            },
+            {
+              "id": "PROD-FAKE09"
+            },
+            {
+              "id": "PROD-FAKE10"
+            },
+            {
+              "id": "PROD-FAKE11"
+            },
+            {
+              "id": "PROD-FAKE12"
+            },
+            {
+              "id": "PROD-FAKE13"
+            },
+            {
+              "id": "PROD-FAKE14"
+            },
+            {
+              "id": "PROD-FAKE15"
+            },
+            {
+              "id": "PROD-FAKE16"
+            },
+            {
+              "id": "PROD-FAKE17"
+            },
+            {
+              "id": "PROD-FAKE18"
+            },
+            {
+              "id": "PROD-FAKE19"
+            },
+            {
+              "id": "PROD-FAKE20"
+            },
+            {
+              "id": "PROD-FAKE21"
+            }
+          ]
+        },
+        "disputes": {
+          "key": [
+            "dispute_id"
+          ],
+          "rows": [
+            {
+              "dispute_id": "PP-D-0009"
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "INV2-FAKE-0001",
+              "status": "SENT"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

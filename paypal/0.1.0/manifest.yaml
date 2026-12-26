@@ -1,0 +1,560 @@
+api_version: clyote/v1
+kind: manifest
+id: paypal
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  PayPal: the transactions and balances of your own account, catalog products, disputes and
+  invoices, through the REST APIs Transaction Search v1, Catalog Products v1, Disputes v1 and
+  Invoicing v2. Read only.
+
+  Sign-in is a REST app of the account, made in the PayPal Developer Dashboard: its client ID
+  and secret, exchanged for an access token (OAuth client credentials). The app needs the
+  features for what you read: Transaction Search (transactions, balances), Disputes, Invoicing,
+  and Subscriptions (catalog products). Leave out the streams whose feature it has not. `host`
+  picks the live API, the default, or the sandbox; each has its own app and secret. Reading
+  other accounts needs the PayPal partner program and is not covered.
+
+  `transactions` and `disputes` can be read incrementally. `clyote create pipeline` writes them
+  as `full_refresh`: under `- name: transactions` or `- name: disputes` in the Pipeline, write
+  these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  `transactions` asks the Transaction Search API for windows of 30 days (it takes at most 31),
+  from `start_date` to the start of the run. PayPal lists the previous three years only, so the
+  read starts at most 1,090 days back whatever `start_date` says. A transaction can take up to
+  three hours to appear. An incremental run starts seven days before the newest
+  `transaction_initiation_date` it has seen. A later change of an older transaction (its status,
+  for one) is not read again: run a full refresh for it. Which date the filter compares is not
+  documented; the initiation date is assumed. PayPal refuses a window with too many results
+  (`RESULTSET_TOO_LARGE`, the number is not documented): the run splits the window. Three years
+  are 37 windows, at least 37 of the 100 requests a run makes by default: raise
+  `limits.max_requests` of the Pipeline, or set a later `start_date`.
+
+  Only balance-affecting transactions are listed (the API's default). PayPal says a transaction
+  ID is not unique, so the key is the ID with the event code; two rows with the same pair
+  would become one in `append_deduped`. The payer and cart details are asked for, which holds
+  personal data (name, email, address): use `protect` in the Pipeline where you need it.
+
+  `disputes` lists those updated in the last 180 days, which is as far back as PayPal filters:
+  a run asks for `update_time_after` no older than 179 days. An older dispute that has not
+  changed since cannot be read, so a full refresh with `overwrite` drops it: load `disputes`
+  incrementally to keep it. A run starts one day before the newest `update_time` it has seen.
+  A query reaches 50 pages of 50: with more than 2,500 disputes to read, the run cannot read
+  them all, and whether PayPal then answers an error or an empty page is not documented. Only
+  the summary of each dispute is read, not the disputed transactions or the messages.
+
+  `balances`, `products` and `invoices` are read in full on every run; use `overwrite`.
+  `balances` is the last refreshed balance of each currency. A list of products holds only id,
+  name, description and creation time. Invoices reach 1,000 pages of 100. PayPal does not list
+  deleted records; what a list does with them beyond that is not documented.
+
+  PayPal publishes no rate limits and may answer 429; the pace kept here (5 requests a second)
+  is a courtesy. An `overwrite` in which a selected stream has no record at all is refused by
+  default, so leave out a stream with nothing to read, or set `reject_empty_overwrite: false`
+  in the destination's config.
+
+  Not covered: orders, payments, subscriptions, plans, payouts, the details of a dispute and of
+  a product.
+
+  Written from the public documentation and the published OpenAPI documents, without access to
+  an account. Never run against the live service or the sandbox. Tell us what you find. The
+  pages read:
+  https://developer.paypal.com/api/rest/authentication
+  https://developer.paypal.com/api/rate-limiting
+  https://developer.paypal.com/api/rest/responses
+  https://developer.paypal.com/api/transaction-search/v1
+  https://developer.paypal.com/api/transaction-search/v1/errors/resultset_too_large
+  https://developer.paypal.com/api/customer-disputes/v1/schema.json
+  https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/reporting_transactions_v1.json
+  https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json
+  https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/customer_disputes_v1.json
+  https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/invoicing_v2.json
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - client_id
+    - client_secret
+  properties:
+    host:
+      description: The live API or the sandbox.
+      type: string
+      enum:
+        - api-m.paypal.com
+        - api-m.sandbox.paypal.com
+      default: api-m.paypal.com
+    client_id:
+      description: The client ID of the REST app.
+      type: string
+    client_secret:
+      description: The secret of the REST app.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read transactions from this UTC time, and disputes updated after it. PayPal keeps the
+        first to three years and filters the second to 180 days, which bound it too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2000-01-01T00:00:00Z"
+base_url: "https://{{ config.host }}/"
+auth:
+  type: oauth2_client_credentials
+  token_url: "https://{{ config.host }}/v1/oauth2/token"
+  client_id: "{{ config.client_id }}"
+  client_secret: "{{ config.client_secret }}"
+  client_auth: basic
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 600
+    - exponential:
+        factor: 2
+        jitter_seconds: 1
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "PayPal refused the token, or the app has not the feature this stream needs."
+api_budget:
+  max_requests: 5
+  window_seconds: 1
+check:
+  stream_names:
+    - transactions
+streams:
+  - name: transactions
+    path: v1/reporting/transactions
+    method: GET
+    params:
+      fields: transaction_info,payer_info,cart_info
+      page_size: "500"
+    records_path:
+      - transaction_details
+    transformations:
+      flatten_object:
+        path:
+          - transaction_info
+        remove_original: true
+    primary_key:
+      - transaction_id
+      - transaction_event_code
+    # The next page by the answer's own count, not by the length of the page.
+    pagination:
+      type: cursor
+      expression: "{{ response.page + 1 }}"
+      param: page
+      start_cursor: 1
+      stop_condition: "{{ response.page >= response.total_pages }}"
+    incremental:
+      cursor_field: transaction_initiation_date
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+      start: >-
+        {{ [config.start_date, format_datetime(now_utc() - duration('P1090D'),
+        '%Y-%m-%dT00:00:00Z')] | max }}
+      lookback: P7D
+      start_param: start_date
+      end_param: end_date
+      # A window ends one second before the next begins. At most 31 days fit in one request.
+      step: P30D
+      granularity: PT1S
+      split_window:
+        min_window: PT1M
+        failure_message: "PayPal finds too many transactions within a time too short to split."
+    retry:
+      max_attempts: 6
+      max_total_wait_seconds: 600
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 600
+        - exponential:
+            factor: 2
+            jitter_seconds: 1
+      rules:
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: fail
+          http_codes:
+            - 401
+            - 403
+          failure_type: config_error
+          error_message: "PayPal refused the token, or the app has not Transaction Search."
+        - action: split_request_window
+          predicate: "{{ response.name == 'RESULTSET_TOO_LARGE' }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        transaction_id:
+          type:
+            - string
+            - "null"
+        transaction_event_code:
+          type:
+            - string
+            - "null"
+        paypal_account_id:
+          type:
+            - string
+            - "null"
+        paypal_reference_id:
+          type:
+            - string
+            - "null"
+        paypal_reference_id_type:
+          type:
+            - string
+            - "null"
+        transaction_initiation_date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        transaction_updated_date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        transaction_status:
+          type:
+            - string
+            - "null"
+        transaction_amount:
+          type:
+            - object
+            - "null"
+        fee_amount:
+          type:
+            - object
+            - "null"
+        discount_amount:
+          type:
+            - object
+            - "null"
+        sales_tax_amount:
+          type:
+            - object
+            - "null"
+        shipping_amount:
+          type:
+            - object
+            - "null"
+        tip_amount:
+          type:
+            - object
+            - "null"
+        other_amount:
+          type:
+            - object
+            - "null"
+        ending_balance:
+          type:
+            - object
+            - "null"
+        available_balance:
+          type:
+            - object
+            - "null"
+        invoice_id:
+          type:
+            - string
+            - "null"
+        custom_field:
+          type:
+            - string
+            - "null"
+        transaction_subject:
+          type:
+            - string
+            - "null"
+        transaction_note:
+          type:
+            - string
+            - "null"
+        payment_method_type:
+          type:
+            - string
+            - "null"
+        instrument_type:
+          type:
+            - string
+            - "null"
+        instrument_sub_type:
+          type:
+            - string
+            - "null"
+        protection_eligibility:
+          type:
+            - string
+            - "null"
+        bank_reference_id:
+          type:
+            - string
+            - "null"
+        payment_tracking_id:
+          type:
+            - string
+            - "null"
+        payer_info:
+          type:
+            - object
+            - "null"
+        cart_info:
+          type:
+            - object
+            - "null"
+  - name: balances
+    path: v1/reporting/balances
+    method: GET
+    records_path:
+      - balances
+    primary_key:
+      - currency
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        currency:
+          type:
+            - string
+            - "null"
+        primary:
+          type:
+            - boolean
+            - "null"
+        total_balance:
+          type:
+            - object
+            - "null"
+        available_balance:
+          type:
+            - object
+            - "null"
+        withheld_balance:
+          type:
+            - object
+            - "null"
+  - name: products
+    path: v1/catalogs/products
+    method: GET
+    records_path:
+      - products
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 20
+      limit_param: page_size
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        create_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: disputes
+    path: v1/customer/disputes
+    method: GET
+    records_path:
+      - items
+    primary_key:
+      - dispute_id
+    # `page` and `page_size` are the current form; `next_page_token` is deprecated.
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 50
+      limit_param: page_size
+    incremental:
+      cursor_field: update_time
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: >-
+        {{ [config.start_date, format_datetime(now_utc() - duration('P179D'),
+        '%Y-%m-%dT00:00:00Z')] | max }}
+      lookback: P1D
+      start_param: update_time_after
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        dispute_id:
+          type:
+            - string
+            - "null"
+        create_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        update_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        reason:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        dispute_state:
+          type:
+            - string
+            - "null"
+        dispute_life_cycle_stage:
+          type:
+            - string
+            - "null"
+        dispute_channel:
+          type:
+            - string
+            - "null"
+        dispute_amount:
+          type:
+            - object
+            - "null"
+        dispute_asset:
+          type:
+            - object
+            - "null"
+        seller_response_due_date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        buyer_response_due_date:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: invoices
+    path: v2/invoicing/invoices
+    method: GET
+    params:
+      fields: all
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 100
+      limit_param: page_size
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        parent_id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        detail:
+          type:
+            - object
+            - "null"
+        invoicer:
+          type:
+            - object
+            - "null"
+        primary_recipients:
+          type:
+            - array
+            - "null"
+        items:
+          type:
+            - array
+            - "null"
+        configuration:
+          type:
+            - object
+            - "null"
+        amount:
+          type:
+            - object
+            - "null"
+        due_amount:
+          type:
+            - object
+            - "null"
+        gratuity:
+          type:
+            - object
+            - "null"
+        payments:
+          type:
+            - object
+            - "null"
+        refunds:
+          type:
+            - object
+            - "null"
+questions:
+  - "How much money came in and went out in each month and currency?"
+  - "How much did PayPal charge in fees in each month?"
+  - "Which payers paid the most in the last 90 days?"
+  - "What is the available and withheld balance in each currency?"
+  - "How many disputes are open, by reason, and which need an answer first?"
+  - "What share of transactions was disputed, by dispute reason?"
+  - "Which invoices are unpaid and past due, and how much is due on each?"
