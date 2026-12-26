@@ -1,0 +1,120 @@
+{
+  "source": "airtable",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.airtable.com/"
+  ],
+  "config": {
+    "base_id": "appFAKE0000000001"
+  },
+  "secrets": {
+    "access_token": "FAKE-personal-token-for-tests"
+  },
+  "streams": {
+    "records": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "Airtable dropped the position",
+      "exchanges": [
+        {
+          "path": "/v0/meta/bases/appFAKE0000000001/tables",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "tables": [
+              {
+                "id": "tblFAKE0000000001",
+                "name": "Orders",
+                "description": "Sample orders",
+                "primaryFieldId": "fldFAKE0000000001",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000001",
+                    "name": "Code",
+                    "type": "singleLineText"
+                  },
+                  {
+                    "id": "fldFAKE0000000002",
+                    "name": "Total",
+                    "type": "number",
+                    "options": {
+                      "precision": 2
+                    }
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000001",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              },
+              {
+                "id": "tblFAKE0000000002",
+                "name": "Buyers",
+                "primaryFieldId": "fldFAKE0000000003",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000003",
+                    "name": "Email",
+                    "type": "email",
+                    "description": "Contact address"
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000002",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v0/appFAKE0000000001/tblFAKE0000000001",
+          "query": {
+            "pageSize": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "records": [
+              {
+                "id": "recFAKE0000000001",
+                "createdTime": "2026-02-01T10:00:00.000Z",
+                "fields": {
+                  "Code": "A-1"
+                }
+              }
+            ],
+            "offset": "itrFAKE1/recFAKE0000000001"
+          }
+        },
+        {
+          "path": "/v0/appFAKE0000000001/tblFAKE0000000001",
+          "query": {
+            "pageSize": "100",
+            "offset": "itrFAKE1/recFAKE0000000001"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "error": {
+              "type": "LIST_RECORDS_ITERATOR_NOT_AVAILABLE"
+            }
+          },
+          "status": 422
+        }
+      ]
+    }
+  ]
+}

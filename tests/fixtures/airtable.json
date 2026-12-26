@@ -1,0 +1,491 @@
+{
+  "source": "airtable",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.airtable.com/"
+  ],
+  "config": {
+    "base_id": "appFAKE0000000001"
+  },
+  "secrets": {
+    "access_token": "FAKE-personal-token-for-tests"
+  },
+  "streams": {
+    "bases": "full_refresh",
+    "tables": "full_refresh",
+    "fields": "full_refresh",
+    "views": "full_refresh",
+    "records": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v0/meta/bases",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "bases": [
+              {
+                "id": "appFAKE0000000001",
+                "name": "Sample base",
+                "permissionLevel": "read"
+              }
+            ],
+            "offset": "itrFAKE/appFAKE0000000001"
+          }
+        },
+        {
+          "path": "/v0/meta/bases",
+          "query": {
+            "offset": "itrFAKE/appFAKE0000000001"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "bases": [
+              {
+                "id": "appFAKE0000000002",
+                "name": "Second sample base",
+                "permissionLevel": "edit"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v0/meta/bases/appFAKE0000000001/tables",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "tables": [
+              {
+                "id": "tblFAKE0000000001",
+                "name": "Orders",
+                "description": "Sample orders",
+                "primaryFieldId": "fldFAKE0000000001",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000001",
+                    "name": "Code",
+                    "type": "singleLineText"
+                  },
+                  {
+                    "id": "fldFAKE0000000002",
+                    "name": "Total",
+                    "type": "number",
+                    "options": {
+                      "precision": 2
+                    }
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000001",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              },
+              {
+                "id": "tblFAKE0000000002",
+                "name": "Buyers",
+                "primaryFieldId": "fldFAKE0000000003",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000003",
+                    "name": "Email",
+                    "type": "email",
+                    "description": "Contact address"
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000002",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v0/meta/bases/appFAKE0000000001/tables",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "tables": [
+              {
+                "id": "tblFAKE0000000001",
+                "name": "Orders",
+                "description": "Sample orders",
+                "primaryFieldId": "fldFAKE0000000001",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000001",
+                    "name": "Code",
+                    "type": "singleLineText"
+                  },
+                  {
+                    "id": "fldFAKE0000000002",
+                    "name": "Total",
+                    "type": "number",
+                    "options": {
+                      "precision": 2
+                    }
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000001",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              },
+              {
+                "id": "tblFAKE0000000002",
+                "name": "Buyers",
+                "primaryFieldId": "fldFAKE0000000003",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000003",
+                    "name": "Email",
+                    "type": "email",
+                    "description": "Contact address"
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000002",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v0/meta/bases/appFAKE0000000001/tables",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "tables": [
+              {
+                "id": "tblFAKE0000000001",
+                "name": "Orders",
+                "description": "Sample orders",
+                "primaryFieldId": "fldFAKE0000000001",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000001",
+                    "name": "Code",
+                    "type": "singleLineText"
+                  },
+                  {
+                    "id": "fldFAKE0000000002",
+                    "name": "Total",
+                    "type": "number",
+                    "options": {
+                      "precision": 2
+                    }
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000001",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              },
+              {
+                "id": "tblFAKE0000000002",
+                "name": "Buyers",
+                "primaryFieldId": "fldFAKE0000000003",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000003",
+                    "name": "Email",
+                    "type": "email",
+                    "description": "Contact address"
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000002",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v0/meta/bases/appFAKE0000000001/tables",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "tables": [
+              {
+                "id": "tblFAKE0000000001",
+                "name": "Orders",
+                "description": "Sample orders",
+                "primaryFieldId": "fldFAKE0000000001",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000001",
+                    "name": "Code",
+                    "type": "singleLineText"
+                  },
+                  {
+                    "id": "fldFAKE0000000002",
+                    "name": "Total",
+                    "type": "number",
+                    "options": {
+                      "precision": 2
+                    }
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000001",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              },
+              {
+                "id": "tblFAKE0000000002",
+                "name": "Buyers",
+                "primaryFieldId": "fldFAKE0000000003",
+                "fields": [
+                  {
+                    "id": "fldFAKE0000000003",
+                    "name": "Email",
+                    "type": "email",
+                    "description": "Contact address"
+                  }
+                ],
+                "views": [
+                  {
+                    "id": "viwFAKE0000000002",
+                    "name": "Grid view",
+                    "type": "grid"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v0/appFAKE0000000001/tblFAKE0000000001",
+          "query": {
+            "pageSize": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "error": {
+              "type": "RATE_LIMIT_REACHED",
+              "message": "Rate limit exceeded. Please try again later"
+            }
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/v0/appFAKE0000000001/tblFAKE0000000001",
+          "query": {
+            "pageSize": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "records": [
+              {
+                "id": "recFAKE0000000001",
+                "createdTime": "2026-02-01T10:00:00.000Z",
+                "fields": {
+                  "Code": "A-1",
+                  "Total": 10.5
+                }
+              },
+              {
+                "id": "recFAKE0000000002",
+                "createdTime": "2026-02-02T10:00:00.000Z",
+                "fields": {
+                  "Code": "A-2"
+                }
+              }
+            ],
+            "offset": "itrFAKE1/recFAKE0000000002"
+          }
+        },
+        {
+          "path": "/v0/appFAKE0000000001/tblFAKE0000000001",
+          "query": {
+            "pageSize": "100",
+            "offset": "itrFAKE1/recFAKE0000000002"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "records": [
+              {
+                "id": "recFAKE0000000003",
+                "createdTime": "2026-02-03T10:00:00.000Z",
+                "fields": {
+                  "Code": "A-3",
+                  "Total": 7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v0/appFAKE0000000001/tblFAKE0000000002",
+          "query": {
+            "pageSize": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "records": [
+              {
+                "id": "recFAKE0000000004",
+                "createdTime": "2026-02-04T10:00:00.000Z",
+                "fields": {
+                  "Email": "buyer1@example.com"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "bases": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "appFAKE0000000001",
+              "name": "Sample base",
+              "permissionLevel": "read"
+            },
+            {
+              "id": "appFAKE0000000002",
+              "permissionLevel": "edit"
+            }
+          ]
+        },
+        "tables": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "tblFAKE0000000001",
+              "name": "Orders",
+              "primaryFieldId": "fldFAKE0000000001"
+            },
+            {
+              "id": "tblFAKE0000000002",
+              "name": "Buyers"
+            }
+          ]
+        },
+        "fields": {
+          "key": [
+            "table_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "table_id": "tblFAKE0000000001",
+              "id": "fldFAKE0000000001",
+              "name": "Code",
+              "type": "singleLineText"
+            },
+            {
+              "table_id": "tblFAKE0000000001",
+              "id": "fldFAKE0000000002",
+              "name": "Total",
+              "type": "number"
+            },
+            {
+              "table_id": "tblFAKE0000000002",
+              "id": "fldFAKE0000000003",
+              "name": "Email",
+              "description": "Contact address"
+            }
+          ]
+        },
+        "views": {
+          "key": [
+            "table_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "table_id": "tblFAKE0000000001",
+              "id": "viwFAKE0000000001",
+              "type": "grid"
+            },
+            {
+              "table_id": "tblFAKE0000000002",
+              "id": "viwFAKE0000000002",
+              "name": "Grid view"
+            }
+          ]
+        },
+        "records": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "recFAKE0000000001",
+              "table_id": "tblFAKE0000000001",
+              "fields": "{\"Code\":\"A-1\",\"Total\":10.5}"
+            },
+            {
+              "id": "recFAKE0000000002",
+              "table_id": "tblFAKE0000000001"
+            },
+            {
+              "id": "recFAKE0000000003",
+              "table_id": "tblFAKE0000000001"
+            },
+            {
+              "id": "recFAKE0000000004",
+              "table_id": "tblFAKE0000000002",
+              "fields": "{\"Email\":\"buyer1@example.com\"}"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "source": "airtable",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.airtable.com/"
+  ],
+  "config": {
+    "base_id": "appFAKE0000000001"
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "tables": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/v0/meta/bases/appFAKE0000000001/tables",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token-for-tests"
+          },
+          "status": 401,
+          "json": {
+            "error": {
+              "type": "AUTHENTICATION_REQUIRED",
+              "message": "Authentication required"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
