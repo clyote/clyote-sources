@@ -1,0 +1,231 @@
+{
+  "source": "metricool",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.metricool.com/"
+  ],
+  "config": {
+    "user_id": 1000001,
+    "blog_id": 2000002,
+    "start_date": "{today-45}"
+  },
+  "secrets": {
+    "api_token": "FAKE-metricool-token-for-tests"
+  },
+  "streams": {
+    "instagram_posts": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/analytics/posts/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-45}T00:00:00",
+            "to": "{today-16}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "error": "slow down"
+          },
+          "status": 429
+        },
+        {
+          "path": "/api/v2/analytics/posts/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-45}T00:00:00",
+            "to": "{today-16}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "postId": "ig-fake-1",
+                "type": "FEED_IMAGE",
+                "publishedAt": {
+                  "dateTime": "{today-35}T09:00:00",
+                  "timezone": "UTC"
+                },
+                "content": "Sample post 1",
+                "url": "https://example.com/p/1",
+                "likes": 10,
+                "engagement": 1.5
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/analytics/posts/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-15}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "postId": "ig-fake-2",
+                "type": "FEED_IMAGE",
+                "publishedAt": {
+                  "dateTime": "{today-5}T10:00:00",
+                  "timezone": "UTC"
+                },
+                "content": "Sample post 2",
+                "url": "https://example.com/p/2",
+                "likes": 3,
+                "engagement": 1.5
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "instagram_posts": {
+          "key": [
+            "postId"
+          ],
+          "rows": [
+            {
+              "postId": "ig-fake-1",
+              "likes": 10
+            },
+            {
+              "postId": "ig-fake-2",
+              "likes": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/analytics/posts/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-35}T00:00:00",
+            "to": "{today-6}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "postId": "ig-fake-2",
+                "type": "FEED_IMAGE",
+                "publishedAt": {
+                  "dateTime": "{today-5}T10:00:00",
+                  "timezone": "UTC"
+                },
+                "content": "Sample post 2",
+                "url": "https://example.com/p/2",
+                "likes": 8,
+                "engagement": 1.5
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/analytics/posts/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-5}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 2
+            },
+            "data": [
+              {
+                "postId": "ig-fake-2",
+                "type": "FEED_IMAGE",
+                "publishedAt": {
+                  "dateTime": "{today-5}T10:00:00",
+                  "timezone": "UTC"
+                },
+                "content": "Sample post 2",
+                "url": "https://example.com/p/2",
+                "likes": 8,
+                "engagement": 1.5
+              },
+              {
+                "postId": "ig-fake-3",
+                "type": "FEED_IMAGE",
+                "publishedAt": {
+                  "dateTime": "{today-3}T11:00:00",
+                  "timezone": "UTC"
+                },
+                "content": "Sample post 3",
+                "url": "https://example.com/p/3",
+                "likes": 1,
+                "engagement": 1.5
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "instagram_posts": {
+          "key": [
+            "postId"
+          ],
+          "rows": [
+            {
+              "postId": "ig-fake-1"
+            },
+            {
+              "postId": "ig-fake-2",
+              "likes": 8
+            },
+            {
+              "postId": "ig-fake-3",
+              "likes": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

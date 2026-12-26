@@ -1,0 +1,40 @@
+{
+  "source": "metricool",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.metricool.com/"
+  ],
+  "config": {
+    "user_id": 1000001,
+    "blog_id": 2000002,
+    "start_date": "{today-10}"
+  },
+  "secrets": {
+    "api_token": "FAKE-metricool-token-for-tests"
+  },
+  "streams": {
+    "brands": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401",
+      "exchanges": [
+        {
+          "path": "/api/admin/simpleProfiles",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "message": "Access denied"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

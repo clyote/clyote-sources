@@ -1,0 +1,244 @@
+{
+  "source": "metricool",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.metricool.com/"
+  ],
+  "config": {
+    "user_id": 1000001,
+    "blog_id": 2000002,
+    "start_date": "{today-10}"
+  },
+  "secrets": {
+    "api_token": "FAKE-metricool-token-for-tests"
+  },
+  "streams": {
+    "instagram_posts": "incremental",
+    "instagram_reels": "incremental",
+    "facebook_posts": "incremental",
+    "linkedin_posts": "incremental",
+    "tiktok_posts": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/analytics/posts/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-10}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "postId": "ig-fake-1",
+                "type": "FEED_IMAGE",
+                "publishedAt": {
+                  "dateTime": "{today-8}T09:00:00",
+                  "timezone": "UTC"
+                },
+                "content": "Sample post 1",
+                "url": "https://example.com/p/1",
+                "likes": 10,
+                "engagement": 1.5
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/analytics/reels/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-10}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "reelId": "reel-fake-1",
+                "publishedAt": {
+                  "dateTime": "{today-8}T12:00:00",
+                  "timezone": "UTC"
+                },
+                "views": 300,
+                "averageWatchTime": 4.5
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/analytics/posts/facebook",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-10}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "postId": "fb-fake-1",
+                "created": {
+                  "dateTime": "{today-8}T13:00:00",
+                  "timezone": "UTC"
+                },
+                "timestamp": 1767000000000,
+                "reactions": 4,
+                "text": "Sample"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/analytics/posts/linkedin",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-10}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "postId": "urn:fake:share:1",
+                "created": {
+                  "dateTime": "{today-3}T08:00:00",
+                  "timezone": "UTC"
+                },
+                "clicks": 7,
+                "engagement": 0.25
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/analytics/posts/tiktok",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-10}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "videoId": "tt-fake-1",
+                "createTime": "{today-3}T18:00:00+00:00",
+                "viewCount": 1200
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "instagram_posts": {
+          "key": [
+            "postId"
+          ],
+          "rows": [
+            {
+              "postId": "ig-fake-1",
+              "likes": 10,
+              "published_date": "{today-8}"
+            }
+          ]
+        },
+        "instagram_reels": {
+          "key": [
+            "reelId"
+          ],
+          "rows": [
+            {
+              "reelId": "reel-fake-1",
+              "views": 300
+            }
+          ]
+        },
+        "facebook_posts": {
+          "key": [
+            "postId"
+          ],
+          "rows": [
+            {
+              "postId": "fb-fake-1",
+              "reactions": 4,
+              "published_date": "{today-8}"
+            }
+          ]
+        },
+        "linkedin_posts": {
+          "key": [
+            "postId"
+          ],
+          "rows": [
+            {
+              "postId": "urn:fake:share:1",
+              "clicks": 7
+            }
+          ]
+        },
+        "tiktok_posts": {
+          "key": [
+            "videoId"
+          ],
+          "rows": [
+            {
+              "videoId": "tt-fake-1",
+              "viewCount": 1200,
+              "published_date": "{today-3}"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

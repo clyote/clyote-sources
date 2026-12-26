@@ -1,0 +1,941 @@
+api_version: clyote/v1
+kind: manifest
+id: metricool
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Reads one Metricool brand: the list of brands of the account and the published content with its
+  metrics on Instagram (posts and reels), Facebook, LinkedIn and TikTok.
+
+  Sign in: the API access token of the account (Account Settings > API), sent in the X-Mc-Auth
+  header, plus user_id and blog_id (the brand), both shown in the address bar of the web app. The
+  documentation says the API is on the Advanced and Custom plans only. It describes no scopes or
+  read-only tokens: the token can also create and delete scheduled posts, so keep it as a secret.
+  This manifest only sends GET requests. Making a new token stops the old one at once.
+
+  Full and incremental: brands is read in full. The content streams are incremental on the day of
+  publication (published_date, the first ten characters of the record's date), from start_date,
+  asked in windows of 30 whole days with from, to and timezone=UTC. Metrics keep changing after
+  publication, so each run reads again the 30 days before the cursor; content older than that
+  keeps the numbers it had when last read. To refresh older numbers, clear the state and read
+  again. Use append_deduped or merge.
+
+  Deleted records: the documentation does not say what happens to deleted content. A record that
+  stops being listed stays in your destination as it was.
+
+  Limits that can lose or repeat rows: the answers carry a page object (next, prev, truncated,
+  windowStart) that the documentation does not explain, and these endpoints take no page
+  parameter. If next or truncated is set, the run stops with an error instead of keeping part of a
+  window. The documentation does not say whether from and to are inclusive (a window runs from
+  00:00:00 to 23:59:59, so a fraction of the last second could be missed until the lookback reads
+  it again), nor in which time zone the record dates come back, nor how far back each network
+  gives data. No request rate limit is published; the budget of one request per second is
+  Clyote's own choice.
+
+  Not covered: stories, the planner (scheduled posts), time series and aggregates, ads, inbox,
+  reports, competitors, and X, Threads, Bluesky, Pinterest, YouTube, Twitch and Google Business.
+  The brands stream drops the fields hash, whiteLabelLink, analyticModeWhitelabelLink and
+  allWhiteLabelLinks, which look like access links.
+
+  Written from the public documentation, without an account. Pages read:
+  https://app.metricool.com/resources/apidocs/index.html (and the swagger.json it links),
+  https://help.metricool.com/basic-guide-for-api-integration-r97af,
+  https://help.metricool.com/common-questions-and-errors-when-using-the-api-8x9nq,
+  https://static.metricool.com/API+DOC/API+English.pdf
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    api_token:
+      type: string
+      secret: true
+      description: The API access token, from Account Settings > API.
+    user_id:
+      type: integer
+      description: Your Metricool account number (userId in the address bar).
+    blog_id:
+      type: integer
+      description: The brand to read (blogId in the address bar).
+    start_date:
+      type: string
+      format: date
+      description: First publication date to read in the content streams.
+  required:
+    - api_token
+    - user_id
+    - blog_id
+    - start_date
+base_url: https://app.metricool.com/api/
+auth:
+  type: api_key
+  header: X-Mc-Auth
+  token: "{{ config.api_token }}"
+retry:
+  max_attempts: 5
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      error_message: Metricool refused the token, user_id or blog_id, or the plan has no API access.
+    - action: fail
+      predicate: "{{ response.page is defined and response.page and (response.page.next or response.page.truncated) }}"
+      error_message: Metricool returned only part of a window (page.next or page.truncated is set).
+api_budget:
+  max_requests: 60
+  window_seconds: 60
+check:
+  stream_names:
+    - brands
+streams:
+  - name: brands
+    path: admin/simpleProfiles
+    method: GET
+    params:
+      userId: "{{ config.user_id }}"
+      blogId: "{{ config.blog_id }}"
+    records_path: []
+    primary_key:
+      - id
+    transformations:
+      remove_fields:
+        - hash
+        - whiteLabelLink
+        - analyticModeWhitelabelLink
+        - allWhiteLabelLinks
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        userId:
+          type:
+            - integer
+            - "null"
+        ownerUserId:
+          type:
+            - integer
+            - "null"
+        label:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        role:
+          type:
+            - string
+            - "null"
+        instagram:
+          type:
+            - string
+            - "null"
+        facebook:
+          type:
+            - string
+            - "null"
+        facebookPageId:
+          type:
+            - string
+            - "null"
+        linkedinCompany:
+          type:
+            - string
+            - "null"
+        tiktok:
+          type:
+            - string
+            - "null"
+        twitter:
+          type:
+            - string
+            - "null"
+        threads:
+          type:
+            - string
+            - "null"
+        bluesky:
+          type:
+            - string
+            - "null"
+        pinterest:
+          type:
+            - string
+            - "null"
+        youtube:
+          type:
+            - string
+            - "null"
+        twitch:
+          type:
+            - string
+            - "null"
+        gmb:
+          type:
+            - string
+            - "null"
+        facebookAds:
+          type:
+            - string
+            - "null"
+        adwords:
+          type:
+            - string
+            - "null"
+        tiktokads:
+          type:
+            - string
+            - "null"
+        joinDate:
+          type:
+            - string
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        deleteDate:
+          type:
+            - string
+            - "null"
+        isShared:
+          type:
+            - boolean
+            - "null"
+        isDemo:
+          type:
+            - boolean
+            - "null"
+  - name: instagram_posts
+    path: v2/analytics/posts/instagram
+    method: GET
+    params:
+      userId: "{{ config.user_id }}"
+      blogId: "{{ config.blog_id }}"
+      timezone: UTC
+      from: "{{ stream_interval.start_time }}T00:00:00"
+      to: "{{ stream_interval.end_time }}T23:59:59"
+    records_path:
+      - data
+    primary_key:
+      - postId
+    transformations:
+      add_fields:
+        published_date:
+          value: "{{ record.publishedAt.dateTime[:10] }}"
+          value_type: string
+    incremental:
+      cursor_field: published_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P30D
+      step: P30D
+      granularity: P1D
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        postId:
+          type:
+            - string
+            - "null"
+        userId:
+          type:
+            - string
+            - "null"
+        businessId:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        publishedAt:
+          type:
+            - object
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        content:
+          type:
+            - string
+            - "null"
+        imageUrl:
+          type:
+            - string
+            - "null"
+        filter:
+          type:
+            - string
+            - "null"
+        likes:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        saved:
+          type:
+            - integer
+            - "null"
+        follows:
+          type:
+            - integer
+            - "null"
+        interactions:
+          type:
+            - integer
+            - "null"
+        engagement:
+          type:
+            - number
+            - "null"
+        reach:
+          type:
+            - integer
+            - "null"
+        views:
+          type:
+            - integer
+            - "null"
+        impressions:
+          type:
+            - integer
+            - "null"
+        impressionsTotal:
+          type:
+            - integer
+            - "null"
+        impressionsPaid:
+          type:
+            - integer
+            - "null"
+        reachPaid:
+          type:
+            - integer
+            - "null"
+        spend:
+          type:
+            - number
+            - "null"
+        clicks:
+          type:
+            - number
+            - "null"
+        hashtags:
+          type:
+            - array
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        contentId:
+          type:
+            - string
+            - "null"
+        published_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: instagram_reels
+    path: v2/analytics/reels/instagram
+    method: GET
+    params:
+      userId: "{{ config.user_id }}"
+      blogId: "{{ config.blog_id }}"
+      timezone: UTC
+      from: "{{ stream_interval.start_time }}T00:00:00"
+      to: "{{ stream_interval.end_time }}T23:59:59"
+    records_path:
+      - data
+    primary_key:
+      - reelId
+    transformations:
+      add_fields:
+        published_date:
+          value: "{{ record.publishedAt.dateTime[:10] }}"
+          value_type: string
+    incremental:
+      cursor_field: published_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P30D
+      step: P30D
+      granularity: P1D
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        reelId:
+          type:
+            - string
+            - "null"
+        userId:
+          type:
+            - string
+            - "null"
+        businessId:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        publishedAt:
+          type:
+            - object
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        content:
+          type:
+            - string
+            - "null"
+        imageUrl:
+          type:
+            - string
+            - "null"
+        likes:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        saved:
+          type:
+            - integer
+            - "null"
+        reposts:
+          type:
+            - integer
+            - "null"
+        interactions:
+          type:
+            - integer
+            - "null"
+        engagement:
+          type:
+            - number
+            - "null"
+        reach:
+          type:
+            - integer
+            - "null"
+        views:
+          type:
+            - integer
+            - "null"
+        videoViews:
+          type:
+            - integer
+            - "null"
+        impressionsTotal:
+          type:
+            - integer
+            - "null"
+        impressionsPaid:
+          type:
+            - integer
+            - "null"
+        averageWatchTime:
+          type:
+            - number
+            - "null"
+        videoViewTotalTime:
+          type:
+            - number
+            - "null"
+        durationSeconds:
+          type:
+            - integer
+            - "null"
+        reelsSkipRate:
+          type:
+            - number
+            - "null"
+        spend:
+          type:
+            - number
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        contentId:
+          type:
+            - string
+            - "null"
+        published_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: facebook_posts
+    path: v2/analytics/posts/facebook
+    method: GET
+    params:
+      userId: "{{ config.user_id }}"
+      blogId: "{{ config.blog_id }}"
+      timezone: UTC
+      from: "{{ stream_interval.start_time }}T00:00:00"
+      to: "{{ stream_interval.end_time }}T23:59:59"
+    records_path:
+      - data
+    primary_key:
+      - postId
+    transformations:
+      add_fields:
+        published_date:
+          value: "{{ record.created.dateTime[:10] }}"
+          value_type: string
+    incremental:
+      cursor_field: published_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P30D
+      step: P30D
+      granularity: P1D
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        postId:
+          type:
+            - string
+            - "null"
+        pageId:
+          type:
+            - string
+            - "null"
+        blogId:
+          type:
+            - integer
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - object
+            - "null"
+        timestamp:
+          type:
+            - integer
+            - "null"
+        link:
+          type:
+            - string
+            - "null"
+        text:
+          type:
+            - string
+            - "null"
+        picture:
+          type:
+            - string
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        reactions:
+          type:
+            - integer
+            - "null"
+        like:
+          type:
+            - integer
+            - "null"
+        love:
+          type:
+            - integer
+            - "null"
+        wow:
+          type:
+            - integer
+            - "null"
+        haha:
+          type:
+            - integer
+            - "null"
+        sorry:
+          type:
+            - integer
+            - "null"
+        anger:
+          type:
+            - integer
+            - "null"
+        impressions:
+          type:
+            - integer
+            - "null"
+        impressionsPaid:
+          type:
+            - integer
+            - "null"
+        impressionsOrganic:
+          type:
+            - integer
+            - "null"
+        impressionsUnique:
+          type:
+            - integer
+            - "null"
+        clicks:
+          type:
+            - integer
+            - "null"
+        linkclicks:
+          type:
+            - integer
+            - "null"
+        engagement:
+          type:
+            - number
+            - "null"
+        videoViews:
+          type:
+            - integer
+            - "null"
+        videoTimeWatched:
+          type:
+            - integer
+            - "null"
+        spend:
+          type:
+            - number
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        published_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: linkedin_posts
+    path: v2/analytics/posts/linkedin
+    method: GET
+    params:
+      userId: "{{ config.user_id }}"
+      blogId: "{{ config.blog_id }}"
+      timezone: UTC
+      from: "{{ stream_interval.start_time }}T00:00:00"
+      to: "{{ stream_interval.end_time }}T23:59:59"
+    records_path:
+      - data
+    primary_key:
+      - postId
+    transformations:
+      add_fields:
+        published_date:
+          value: "{{ record.created.dateTime[:10] }}"
+          value_type: string
+    incremental:
+      cursor_field: published_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P30D
+      step: P30D
+      granularity: P1D
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        postId:
+          type:
+            - string
+            - "null"
+        companyId:
+          type:
+            - string
+            - "null"
+        blogId:
+          type:
+            - integer
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - object
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        comment:
+          type:
+            - string
+            - "null"
+        picture:
+          type:
+            - string
+            - "null"
+        clicks:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        likes:
+          type:
+            - integer
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        impressions:
+          type:
+            - integer
+            - "null"
+        uniqueImpressions:
+          type:
+            - integer
+            - "null"
+        engagement:
+          type:
+            - number
+            - "null"
+        videoViews:
+          type:
+            - integer
+            - "null"
+        viewers:
+          type:
+            - integer
+            - "null"
+        timeWatched:
+          type:
+            - integer
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        published_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: tiktok_posts
+    path: v2/analytics/posts/tiktok
+    method: GET
+    params:
+      userId: "{{ config.user_id }}"
+      blogId: "{{ config.blog_id }}"
+      timezone: UTC
+      from: "{{ stream_interval.start_time }}T00:00:00"
+      to: "{{ stream_interval.end_time }}T23:59:59"
+    records_path:
+      - data
+    primary_key:
+      - videoId
+    transformations:
+      add_fields:
+        published_date:
+          value: "{{ record.createTime[:10] }}"
+          value_type: string
+    incremental:
+      cursor_field: published_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P30D
+      step: P30D
+      granularity: P1D
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        videoId:
+          type:
+            - string
+            - "null"
+        openId:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        createTime:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        videoDescription:
+          type:
+            - string
+            - "null"
+        shareUrl:
+          type:
+            - string
+            - "null"
+        embedLink:
+          type:
+            - string
+            - "null"
+        coverImageUrl:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - integer
+            - "null"
+        height:
+          type:
+            - integer
+            - "null"
+        width:
+          type:
+            - integer
+            - "null"
+        likeCount:
+          type:
+            - integer
+            - "null"
+        commentCount:
+          type:
+            - integer
+            - "null"
+        shareCount:
+          type:
+            - integer
+            - "null"
+        saves:
+          type:
+            - integer
+            - "null"
+        viewCount:
+          type:
+            - integer
+            - "null"
+        engagement:
+          type:
+            - number
+            - "null"
+        reach:
+          type:
+            - integer
+            - "null"
+        fullVideoWatchedRate:
+          type:
+            - number
+            - "null"
+        totalTimeWatched:
+          type:
+            - number
+            - "null"
+        averageTimeWatched:
+          type:
+            - number
+            - "null"
+        newFollowers:
+          type:
+            - integer
+            - "null"
+        profileViews:
+          type:
+            - integer
+            - "null"
+        impressionSources:
+          type:
+            - object
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        published_date:
+          type:
+            - string
+            - "null"
+          format: date
+questions:
+  - Which posts on each network had the most interactions in the last quarter?
+  - How does the engagement rate of Instagram reels compare with that of Instagram posts?
+  - How many posts did the brand publish per month on each network?
+  - Which content type on LinkedIn brought the most clicks?
+  - Which TikTok videos were watched to the end most often?
+  - How much did reach on Facebook come from paid impressions compared with organic ones?
+  - Which brands does the account manage and which networks does each one have connected?
