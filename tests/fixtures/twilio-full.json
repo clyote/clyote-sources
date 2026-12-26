@@ -209,7 +209,7 @@
                 "count_unit": "messages",
                 "usage": "2",
                 "usage_unit": "messages",
-                "price": 0.015,
+                "price": "0.015",
                 "price_unit": "usd",
                 "as_of": "2026-11-10T23:59:59+00:00"
               }

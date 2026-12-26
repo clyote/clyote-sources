@@ -35,7 +35,8 @@ description: |
 
   A message with no `date_sent` (not yet sent, or never sent) does not move the cursor, and the
   documentation does not say whether a date filter returns it. A full refresh is filtered by
-  `start_date` too, so it may leave such messages out as well.
+  `start_date` too, so it may leave such messages out as well. The same holds for a call with no
+  `start_time`, such as one canceled before it was dialled.
 
   `incoming_phone_numbers` is read in full. A deleted message or call is gone from the list, and
   a released number too: an `overwrite` drops the row, an incremental load keeps it. A deleted
@@ -52,7 +53,8 @@ description: |
   is not complete (`as_of` says up to when).
 
   `count`, `usage`, `duration`, `num_segments` and the `price` of messages, calls and recordings
-  are text, as the API sends them, and so are the times in the columns the API names.
+  are text, as the API sends them, and so are the times in the columns the API names. The
+  `price` of a usage record is a number, whether the API sends it as a number or as text.
 
   Pages hold 1000 records and are followed by the link the API gives. A run makes 100 requests
   by default: for more than about 100000 records, raise `limits.max_requests`,
@@ -649,6 +651,8 @@ streams:
   - name: usage_records_daily
     path: "2010-04-01/Accounts/{{ config.account_sid }}/Usage/Records/Daily.json"
     method: GET
+    # The documentation types price as a number and shows it as text in every answer.
+    schema_normalization: default
     params:
       PageSize: "1000"
       IncludeSubaccounts: "false"
