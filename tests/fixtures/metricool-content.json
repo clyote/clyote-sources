@@ -16,6 +16,7 @@
     "instagram_posts": "incremental",
     "instagram_reels": "incremental",
     "facebook_posts": "incremental",
+    "facebook_reels": "incremental",
     "linkedin_posts": "incremental",
     "tiktok_posts": "incremental"
   },
@@ -116,6 +117,38 @@
                 "timestamp": 1767000000000,
                 "reactions": 4,
                 "text": "Sample"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/analytics/reels/facebook",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-10}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 1
+            },
+            "data": [
+              {
+                "reelId": "fbreel-fake-1",
+                "created": {
+                  "dateTime": "{today-7}T14:00:00",
+                  "timezone": "UTC"
+                },
+                "description": "Sample reel",
+                "blueReelsPlayCount": 80,
+                "postVideoAvgTimeWatchedSeconds": 6.5
               }
             ]
           }
@@ -235,6 +268,19 @@
               "videoId": "tt-fake-1",
               "viewCount": 1200,
               "published_date": "{today-3}"
+            }
+          ]
+        },
+        "facebook_reels": {
+          "key": [
+            "reelId"
+          ],
+          "rows": [
+            {
+              "reelId": "fbreel-fake-1",
+              "blueReelsPlayCount": 80,
+              "postVideoAvgTimeWatchedSeconds": 6.5,
+              "published_date": "{today-7}"
             }
           ]
         }
