@@ -1,0 +1,652 @@
+{
+  "source": "sentry",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "host": "sentry.example.com",
+    "organization": "example-org",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "auth_token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "issues": "incremental",
+    "events": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/0/organizations/example-org/issues/",
+          "query": {
+            "query": "lastSeen:>=2026-01-01T00:00:00+00:00",
+            "sort": "date",
+            "limit": "100",
+            "collapse": "stats",
+            "start": "2026-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "52",
+              "shortId": "WEB-52",
+              "title": "Error 52",
+              "culprit": "app in main",
+              "permalink": "https://sentry.example.com/organizations/example-org/issues/52/",
+              "logger": null,
+              "level": "error",
+              "status": "unresolved",
+              "substatus": null,
+              "priority": "medium",
+              "platform": "python",
+              "type": "error",
+              "issueType": "error",
+              "issueCategory": "error",
+              "project": {
+                "id": "11",
+                "slug": "web",
+                "name": "Web"
+              },
+              "metadata": {},
+              "assignedTo": null,
+              "numComments": 0,
+              "count": "3",
+              "userCount": 1,
+              "isUnhandled": false,
+              "firstSeen": "2026-02-01T10:00:00Z",
+              "lastSeen": "2026-03-02T10:00:00Z",
+              "lifetime": {
+                "count": "3",
+                "userCount": 1
+              }
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/issues/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/issues/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/issues/",
+          "query": {
+            "query": "lastSeen:>=2026-01-01T00:00:00+00:00",
+            "sort": "date",
+            "limit": "100",
+            "collapse": "stats",
+            "start": "2026-01-01T00:00:00+00:00",
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "51",
+              "shortId": "WEB-51",
+              "title": "Error 51",
+              "culprit": "app in main",
+              "permalink": "https://sentry.example.com/organizations/example-org/issues/51/",
+              "logger": null,
+              "level": "error",
+              "status": "resolved",
+              "substatus": null,
+              "priority": "medium",
+              "platform": "python",
+              "type": "error",
+              "issueType": "error",
+              "issueCategory": "error",
+              "project": {
+                "id": "12",
+                "slug": "worker",
+                "name": "Web"
+              },
+              "metadata": {},
+              "assignedTo": null,
+              "numComments": 0,
+              "count": "3",
+              "userCount": 1,
+              "isUnhandled": false,
+              "firstSeen": "2026-02-01T10:00:00Z",
+              "lastSeen": "2026-03-01T10:00:00.500000Z",
+              "lifetime": {
+                "count": "3",
+                "userCount": 1
+              }
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/issues/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/issues/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/projects/",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "11",
+              "slug": "web",
+              "name": "Web",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": true,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/projects/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/projects/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/projects/",
+          "query": {
+            "per_page": "100",
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "12",
+              "slug": "worker",
+              "name": "Worker",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": true,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            },
+            {
+              "id": "13",
+              "slug": "secret",
+              "name": "Secret",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": false,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/projects/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/projects/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        },
+        {
+          "path": "/api/0/projects/example-org/11/events/",
+          "query": {
+            "start": "2026-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "eventID": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "projectID": "11",
+              "groupID": "51",
+              "event.type": "error",
+              "title": "Error",
+              "message": "",
+              "culprit": "app in main",
+              "location": "app.py:1",
+              "platform": "python",
+              "dateCreated": "2026-03-02T10:00:00Z",
+              "user": null,
+              "tags": [
+                {
+                  "key": "level",
+                  "value": "error"
+                }
+              ],
+              "metadata": {},
+              "crashFile": null
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/projects/example-org/11/events/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/projects/example-org/11/events/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/projects/example-org/11/events/",
+          "query": {
+            "start": "2026-01-01T00:00:00+00:00",
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "eventID": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "projectID": "11",
+              "groupID": "51",
+              "event.type": "error",
+              "title": "Error",
+              "message": "",
+              "culprit": "app in main",
+              "location": "app.py:1",
+              "platform": "python",
+              "dateCreated": "2026-03-01T10:00:00Z",
+              "user": null,
+              "tags": [
+                {
+                  "key": "level",
+                  "value": "error"
+                }
+              ],
+              "metadata": {},
+              "crashFile": null
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/projects/example-org/11/events/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/projects/example-org/11/events/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        },
+        {
+          "path": "/api/0/projects/example-org/12/events/",
+          "query": {
+            "start": "2026-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "cccccccccccccccccccccccccccccccc",
+              "eventID": "cccccccccccccccccccccccccccccccc",
+              "projectID": "12",
+              "groupID": "51",
+              "event.type": "error",
+              "title": "Error",
+              "message": "",
+              "culprit": "app in main",
+              "location": "app.py:1",
+              "platform": "python",
+              "dateCreated": "2026-02-10T09:00:00Z",
+              "user": null,
+              "tags": [
+                {
+                  "key": "level",
+                  "value": "error"
+                }
+              ],
+              "metadata": {},
+              "crashFile": null
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/projects/example-org/12/events/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/projects/example-org/12/events/?&cursor=0:100:0>; rel=\"next\"; results=\"false\"; cursor=\"0:100:0\""
+          }
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "51",
+              "status": "resolved",
+              "project_id": "12",
+              "project_slug": "worker"
+            },
+            {
+              "id": "52",
+              "status": "unresolved",
+              "project_id": "11",
+              "count": "3"
+            }
+          ]
+        },
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "event_type": "error"
+            },
+            {
+              "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "id": "cccccccccccccccccccccccccccccccc",
+              "projectID": "12"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/0/organizations/example-org/issues/",
+          "query": {
+            "query": "lastSeen:>=2026-03-02T09:50:00+00:00",
+            "sort": "date",
+            "limit": "100",
+            "collapse": "stats",
+            "start": "2026-03-02T09:50:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "52",
+              "shortId": "WEB-52",
+              "title": "Error 52",
+              "culprit": "app in main",
+              "permalink": "https://sentry.example.com/organizations/example-org/issues/52/",
+              "logger": null,
+              "level": "error",
+              "status": "resolved",
+              "substatus": null,
+              "priority": "medium",
+              "platform": "python",
+              "type": "error",
+              "issueType": "error",
+              "issueCategory": "error",
+              "project": {
+                "id": "11",
+                "slug": "web",
+                "name": "Web"
+              },
+              "metadata": {},
+              "assignedTo": null,
+              "numComments": 0,
+              "count": "3",
+              "userCount": 1,
+              "isUnhandled": false,
+              "firstSeen": "2026-02-01T10:00:00Z",
+              "lastSeen": "2026-03-05T10:00:00Z",
+              "lifetime": {
+                "count": "3",
+                "userCount": 1
+              }
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/issues/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/issues/?&cursor=0:100:0>; rel=\"next\"; results=\"false\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/projects/",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "11",
+              "slug": "web",
+              "name": "Web",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": true,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/projects/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/projects/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/projects/",
+          "query": {
+            "per_page": "100",
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "12",
+              "slug": "worker",
+              "name": "Worker",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": true,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            },
+            {
+              "id": "13",
+              "slug": "secret",
+              "name": "Secret",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": false,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/projects/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/projects/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        },
+        {
+          "path": "/api/0/projects/example-org/11/events/",
+          "query": {
+            "start": "2026-03-02T09:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "dddddddddddddddddddddddddddddddd",
+              "eventID": "dddddddddddddddddddddddddddddddd",
+              "projectID": "11",
+              "groupID": "51",
+              "event.type": "error",
+              "title": "Error",
+              "message": "",
+              "culprit": "app in main",
+              "location": "app.py:1",
+              "platform": "python",
+              "dateCreated": "2026-03-05T10:00:00Z",
+              "user": null,
+              "tags": [
+                {
+                  "key": "level",
+                  "value": "error"
+                }
+              ],
+              "metadata": {},
+              "crashFile": null
+            },
+            {
+              "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "eventID": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "projectID": "11",
+              "groupID": "51",
+              "event.type": "error",
+              "title": "Error",
+              "message": "",
+              "culprit": "app in main",
+              "location": "app.py:1",
+              "platform": "python",
+              "dateCreated": "2026-03-02T10:00:00Z",
+              "user": null,
+              "tags": [
+                {
+                  "key": "level",
+                  "value": "error"
+                }
+              ],
+              "metadata": {},
+              "crashFile": null
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/projects/example-org/11/events/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/projects/example-org/11/events/?&cursor=0:100:0>; rel=\"next\"; results=\"false\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/projects/example-org/12/events/",
+          "query": {
+            "start": "2026-02-10T08:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "cccccccccccccccccccccccccccccccc",
+              "eventID": "cccccccccccccccccccccccccccccccc",
+              "projectID": "12",
+              "groupID": "51",
+              "event.type": "error",
+              "title": "Error",
+              "message": "",
+              "culprit": "app in main",
+              "location": "app.py:1",
+              "platform": "python",
+              "dateCreated": "2026-02-10T09:00:00Z",
+              "user": null,
+              "tags": [
+                {
+                  "key": "level",
+                  "value": "error"
+                }
+              ],
+              "metadata": {},
+              "crashFile": null
+            }
+          ],
+          "ignore_query": [
+            "end"
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/projects/example-org/12/events/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/projects/example-org/12/events/?&cursor=0:100:0>; rel=\"next\"; results=\"false\"; cursor=\"0:100:0\""
+          }
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "51",
+              "status": "resolved"
+            },
+            {
+              "id": "52",
+              "status": "resolved"
+            }
+          ]
+        },
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            {
+              "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "id": "cccccccccccccccccccccccccccccccc"
+            },
+            {
+              "id": "dddddddddddddddddddddddddddddddd"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,327 @@
+{
+  "source": "sentry",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "host": "sentry.example.com",
+    "organization": "example-org",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "auth_token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "projects": "full_refresh",
+    "teams": "full_refresh",
+    "members": "full_refresh",
+    "releases": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/0/organizations/example-org/projects/",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "11",
+              "slug": "web",
+              "name": "Web",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": true,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/projects/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/projects/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/projects/",
+          "query": {
+            "per_page": "100",
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "12",
+              "slug": "worker",
+              "name": "Worker",
+              "platform": "python",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "firstEvent": null,
+              "isMember": true,
+              "hasAccess": true,
+              "platforms": [
+                "python"
+              ],
+              "teams": [],
+              "environments": [],
+              "latestRelease": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/projects/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/projects/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/teams/",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "21",
+              "slug": "core",
+              "name": "Core",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "memberCount": 2,
+              "projects": []
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/teams/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/teams/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/teams/",
+          "query": {
+            "per_page": "100",
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "22",
+              "slug": "infra",
+              "name": "Infra",
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "memberCount": 2,
+              "projects": []
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/teams/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/teams/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/members/",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "31",
+              "email": "sample-dev@example.com",
+              "name": "Sample-Dev",
+              "orgRole": "member",
+              "pending": false,
+              "expired": false,
+              "inviteStatus": "approved",
+              "inviterName": null,
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "user": null,
+              "flags": {}
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/members/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/members/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/members/",
+          "query": {
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "32",
+              "email": "sample-ops@example.com",
+              "name": "Sample-Ops",
+              "orgRole": "member",
+              "pending": true,
+              "expired": false,
+              "inviteStatus": "approved",
+              "inviterName": null,
+              "dateCreated": "2026-01-05T10:00:00.000Z",
+              "user": null,
+              "flags": {}
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/members/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/members/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/releases/",
+          "query": {
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 41,
+              "version": "web@1.0.0",
+              "shortVersion": "web@1.0.0",
+              "status": "open",
+              "ref": null,
+              "url": null,
+              "dateCreated": "2026-02-01T10:00:00Z",
+              "dateReleased": null,
+              "firstEvent": null,
+              "lastEvent": null,
+              "newGroups": 0,
+              "commitCount": 0,
+              "deployCount": 0,
+              "authors": [],
+              "projects": [],
+              "data": {},
+              "versionInfo": null,
+              "owner": null,
+              "lastCommit": null,
+              "lastDeploy": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/releases/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/releases/?&cursor=0:100:0>; rel=\"next\"; results=\"true\"; cursor=\"0:100:0\""
+          }
+        },
+        {
+          "path": "/api/0/organizations/example-org/releases/",
+          "query": {
+            "per_page": "100",
+            "cursor": "0:100:0"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 42,
+              "version": "web@1.1.0",
+              "shortVersion": "web@1.1.0",
+              "status": "open",
+              "ref": null,
+              "url": null,
+              "dateCreated": "2026-02-01T10:00:00Z",
+              "dateReleased": null,
+              "firstEvent": null,
+              "lastEvent": null,
+              "newGroups": 0,
+              "commitCount": 0,
+              "deployCount": 0,
+              "authors": [],
+              "projects": [],
+              "data": {},
+              "versionInfo": null,
+              "owner": null,
+              "lastCommit": null,
+              "lastDeploy": null
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/0/organizations/example-org/releases/?&cursor=0:0:1>; rel=\"previous\"; results=\"false\"; cursor=\"0:0:1\", <{base}/api/0/organizations/example-org/releases/?&cursor=0:200:0>; rel=\"next\"; results=\"false\"; cursor=\"0:200:0\""
+          }
+        }
+      ],
+      "rows": {
+        "projects": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "11",
+              "slug": "web"
+            },
+            {
+              "id": "12",
+              "slug": "worker"
+            }
+          ]
+        },
+        "teams": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "21"
+            },
+            {
+              "id": "22"
+            }
+          ]
+        },
+        "members": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "31",
+              "pending": false
+            },
+            {
+              "id": "32",
+              "pending": true
+            }
+          ]
+        },
+        "releases": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 41,
+              "version": "web@1.0.0"
+            },
+            {
+              "id": 42,
+              "version": "web@1.1.0"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

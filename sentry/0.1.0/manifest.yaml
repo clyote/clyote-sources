@@ -1,0 +1,698 @@
+api_version: clyote/v1
+kind: manifest
+id: sentry
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Sentry: the projects, teams, members, releases, issues and error events of one organization,
+  from sentry.io or a self-hosted instance (`host`). API version 0. Read only.
+
+  Sign-in is an auth token given as a secret: the token of an internal integration of the
+  organization, or a personal token, with the scopes `org:read`, `project:read`, `event:read` and
+  `member:read` and no other. An organization auth token is not enough: it only has `org:ci`.
+  `host` is `sentry.io` by default; `us.sentry.io` or `de.sentry.io` names the region of the
+  organization directly, which Sentry says is usually faster.
+
+  `projects`, `teams`, `members` and `releases` are read in full on every run. `issues` can be
+  read incrementally by `lastSeen` and `events` by `dateCreated`; load them with `append_deduped`,
+  in a Pipeline of their own, and the other streams with `overwrite` in another.
+
+  `issues` holds issues of every status, not only the unresolved ones. Its filter is the time of
+  the last event: a change of status, assignment or priority without a new event is not read by an
+  incremental load. Run a full refresh from time to time to bring such changes. An issue with no
+  event since `start_date` (90 days before the run by default) is not read at all, so a full
+  refresh with `overwrite` drops it. `count` and `userCount` may count only the period asked for,
+  which the documentation does not say; `lifetime` holds the totals.
+
+  `events` asks for the events of each project the token has access to, without the full body:
+  no stack trace. Each run asks again from one hour before the newest event it saw; an event that
+  reaches Sentry later than that with an older time is missed until a full refresh. The
+  documentation does not say whether `dateCreated` is when the event happened or when it arrived,
+  in what order the events come, or how long they are kept. Events cannot be changed; deleting an
+  issue deletes them.
+
+  An old `start_date` is sent as given: the documentation does not say whether Sentry refuses a
+  start before the data it keeps.
+
+  A deleted record is not reported: an incremental load keeps its last row, and a full refresh
+  with `overwrite` drops it.
+
+  Limits that can lose or repeat rows. The pages are counted by position: a record that is deleted
+  while a list is being paged can make the next page skip one, and a new one can make one come
+  twice. A skipped row of an incremental stream is not asked for again. `events` sends at least
+  one request for each project, and a run stops when the projects pass `limits.max_partitions` of
+  the Pipeline (1,000 by default, 10,000 at most).
+
+  An `overwrite` in which a selected stream has no record at all, as `releases` of an organization
+  that never had one, is refused unless the destination sets `reject_empty_overwrite: false`.
+
+  Rate limits: Sentry limits each endpoint by requests in a window and by concurrent requests, and
+  publishes no numbers. Clyote sends one request at a time, at most five a second, and after a 429
+  waits until `X-Sentry-Rate-Limit-Reset`, for five minutes at most.
+
+  Not covered: transactions, traces, replays, logs, performance and release health data, monitors,
+  alerts, dashboards, environments, the commits and deploys of releases, and the full event body.
+
+  Written from the public documentation and the published OpenAPI document, without an account.
+  Never run against the live service. Tell us what you find. The pages read:
+  https://docs.sentry.io/api/auth/
+  https://docs.sentry.io/api/pagination/
+  https://docs.sentry.io/api/ratelimits/
+  https://docs.sentry.io/api/permissions/
+  https://docs.sentry.io/api/requests/
+  https://docs.sentry.io/api/
+  https://docs.sentry.io/account/auth-tokens/
+  https://docs.sentry.io/concepts/search/
+  https://docs.sentry.io/concepts/search/searchable-properties/issues/
+  https://docs.sentry.io/api/organizations/list-an-organizations-projects/
+  https://docs.sentry.io/api/events/list-an-organizations-issues/
+  https://docs.sentry.io/api/events/list-a-projects-error-events/
+  https://docs.sentry.io/api/releases/list-an-organizations-releases/
+  https://docs.sentry.io/api/teams/list-an-organizations-teams/
+  https://docs.sentry.io/api/organizations/list-an-organizations-members/
+  https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - organization
+    - auth_token
+  properties:
+    host:
+      description: >-
+        The host of Sentry, without `https://` and without a path: `sentry.io`, `us.sentry.io`,
+        `de.sentry.io` or that of your own instance.
+      type: string
+      maxLength: 253
+      pattern: '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?$'
+      default: sentry.io
+    organization:
+      description: The slug or the id of the organization.
+      type: string
+      maxLength: 100
+      pattern: '^[A-Za-z0-9_-]+$'
+    auth_token:
+      description: >-
+        An auth token with the scopes `org:read`, `project:read`, `event:read` and
+        `member:read`.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read issues last seen, and events dated, at or after this UTC time. The default is 90
+        days before the run. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+base_url: "https://{{ config.host }}/api/0/"
+auth:
+  type: bearer
+  token: "{{ config.auth_token }}"
+headers:
+  Accept: application/json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    # The reset time of the window, in seconds since 1970.
+    - until_header:
+        header: X-Sentry-Rate-Limit-Reset
+        min_wait: 1
+        max_wait_seconds: 300
+    - exponential:
+        factor: 2
+  rules:
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+        - 404
+    - action: rate_limited
+      http_codes:
+        - 429
+    - action: retry
+      http_codes:
+        - 500
+        - 502
+        - 503
+        - 504
+api_budget:
+  max_requests: 5
+  window_seconds: 1
+  max_concurrency: 1
+check:
+  stream_names:
+    - projects
+parent_streams:
+  # The projects the token has access to: the events of the others are not asked for.
+  - name: accessible_projects
+    path: organizations/{{ config.organization }}/projects/
+    method: GET
+    params:
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+      # Sentry sends a `next` link on the last page too, marked `results="false"`.
+      stop_condition: >-
+        {{ headers.link is defined and headers.link.next is defined
+        and headers.link.next.results == 'false' }}
+    transformations:
+      filter: "{{ record.hasAccess is not defined or record.hasAccess }}"
+streams:
+  - name: projects
+    path: organizations/{{ config.organization }}/projects/
+    method: GET
+    params:
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+      # Sentry sends a `next` link on the last page too, marked `results="false"`.
+      stop_condition: >-
+        {{ headers.link is defined and headers.link.next is defined
+        and headers.link.next.results == 'false' }}
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        slug:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        platform:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        firstEvent:
+          type:
+            - string
+            - "null"
+          format: date-time
+        isMember:
+          type:
+            - boolean
+            - "null"
+        hasAccess:
+          type:
+            - boolean
+            - "null"
+        platforms:
+          type:
+            - array
+            - "null"
+        teams:
+          type:
+            - array
+            - "null"
+        environments:
+          type:
+            - array
+            - "null"
+        latestRelease:
+          type:
+            - object
+            - "null"
+  - name: teams
+    path: organizations/{{ config.organization }}/teams/
+    method: GET
+    params:
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+      # Sentry sends a `next` link on the last page too, marked `results="false"`.
+      stop_condition: >-
+        {{ headers.link is defined and headers.link.next is defined
+        and headers.link.next.results == 'false' }}
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        slug:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        memberCount:
+          type:
+            - integer
+            - "null"
+        projects:
+          type:
+            - array
+            - "null"
+  - name: members
+    path: organizations/{{ config.organization }}/members/
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+      # Sentry sends a `next` link on the last page too, marked `results="false"`.
+      stop_condition: >-
+        {{ headers.link is defined and headers.link.next is defined
+        and headers.link.next.results == 'false' }}
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        orgRole:
+          type:
+            - string
+            - "null"
+        pending:
+          type:
+            - boolean
+            - "null"
+        expired:
+          type:
+            - boolean
+            - "null"
+        inviteStatus:
+          type:
+            - string
+            - "null"
+        inviterName:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        user:
+          type:
+            - object
+            - "null"
+        flags:
+          type:
+            - object
+            - "null"
+  - name: releases
+    path: organizations/{{ config.organization }}/releases/
+    method: GET
+    params:
+      per_page: "100"
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+      # Sentry sends a `next` link on the last page too, marked `results="false"`.
+      stop_condition: >-
+        {{ headers.link is defined and headers.link.next is defined
+        and headers.link.next.results == 'false' }}
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        version:
+          type:
+            - string
+            - "null"
+        shortVersion:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        ref:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        dateReleased:
+          type:
+            - string
+            - "null"
+          format: date-time
+        firstEvent:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastEvent:
+          type:
+            - string
+            - "null"
+          format: date-time
+        newGroups:
+          type:
+            - integer
+            - "null"
+        commitCount:
+          type:
+            - integer
+            - "null"
+        deployCount:
+          type:
+            - integer
+            - "null"
+        authors:
+          type:
+            - array
+            - "null"
+        projects:
+          type:
+            - array
+            - "null"
+        versionInfo:
+          type:
+            - object
+            - "null"
+        data:
+          type:
+            - object
+            - "null"
+        owner:
+          type:
+            - object
+            - "null"
+        lastCommit:
+          type:
+            - object
+            - "null"
+        lastDeploy:
+          type:
+            - object
+            - "null"
+  - name: issues
+    path: organizations/{{ config.organization }}/issues/
+    method: GET
+    params:
+      query: "lastSeen:>={{ stream_interval.start_time }}"
+      sort: date
+      limit: "100"
+      collapse: stats
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+      # Sentry sends a `next` link on the last page too, marked `results="false"`.
+      stop_condition: >-
+        {{ headers.link is defined and headers.link.next is defined
+        and headers.link.next.results == 'false' }}
+    incremental:
+      cursor_field: lastSeen
+      format: "%Y-%m-%dT%H:%M:%S+00:00"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: >-
+        {{ config.start_date | replace('Z', '+00:00') if config.start_date is defined
+        else format_datetime(now_utc() - duration('P90D'), '%Y-%m-%dT%H:%M:%S+00:00') }}
+      lookback: PT10M
+      start_param: start
+      end_param: end
+    transformations:
+      add_fields:
+        project_id:
+          value: >-
+            {{ record.project.id if record.project else '' }}
+          value_type: string
+        project_slug:
+          value: >-
+            {{ record.project.slug if record.project else '' }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        shortId:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        culprit:
+          type:
+            - string
+            - "null"
+        permalink:
+          type:
+            - string
+            - "null"
+        logger:
+          type:
+            - string
+            - "null"
+        level:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        substatus:
+          type:
+            - string
+            - "null"
+        priority:
+          type:
+            - string
+            - "null"
+        platform:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        issueType:
+          type:
+            - string
+            - "null"
+        issueCategory:
+          type:
+            - string
+            - "null"
+        project_id:
+          type:
+            - string
+            - "null"
+        project_slug:
+          type:
+            - string
+            - "null"
+        project:
+          type:
+            - object
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        assignedTo:
+          type:
+            - object
+            - "null"
+        numComments:
+          type:
+            - integer
+            - "null"
+        count:
+          type:
+            - string
+            - "null"
+        userCount:
+          type:
+            - integer
+            - "null"
+        isUnhandled:
+          type:
+            - boolean
+            - "null"
+        firstSeen:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastSeen:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lifetime:
+          type:
+            - object
+            - "null"
+  - name: events
+    path: projects/{{ config.organization }}/{{ stream_partition.project }}/events/
+    method: GET
+    records_path: []
+    primary_key:
+      - id
+    pagination:
+      type: link_header
+      # Sentry sends a `next` link on the last page too, marked `results="false"`.
+      stop_condition: >-
+        {{ headers.link is defined and headers.link.next is defined
+        and headers.link.next.results == 'false' }}
+    incremental:
+      cursor_field: dateCreated
+      format: "%Y-%m-%dT%H:%M:%S+00:00"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start: >-
+        {{ config.start_date | replace('Z', '+00:00') if config.start_date is defined
+        else format_datetime(now_utc() - duration('P90D'), '%Y-%m-%dT%H:%M:%S+00:00') }}
+      lookback: PT1H
+      start_param: start
+      end_param: end
+    partitions:
+      resolve:
+        parent_stream: accessible_projects
+        parent_key: id
+        param: project
+        inject_into: path
+    transformations:
+      # `event.type` becomes `event_type`: a dot in a column name is awkward to query.
+      keys:
+        replace:
+          old: "."
+          new: "_"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        eventID:
+          type:
+            - string
+            - "null"
+        projectID:
+          type:
+            - string
+            - "null"
+        groupID:
+          type:
+            - string
+            - "null"
+        event_type:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        message:
+          type:
+            - string
+            - "null"
+        culprit:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - string
+            - "null"
+        platform:
+          type:
+            - string
+            - "null"
+        dateCreated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        user:
+          type:
+            - object
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        crashFile:
+          type:
+            - string
+            - "null"
+questions:
+  - "Which unresolved issues affect the most users?"
+  - "How many new issues did each project get in each week?"
+  - "Which issues are still unresolved and were first seen more than 30 days ago?"
+  - "How many error events did each project report on each day?"
+  - "Which releases introduced the most new issues?"
+  - "Which teams own the projects with the most unresolved issues?"
+  - "Which culprits show up in the most events?"
+  - "Which members have pending or expired invitations?"
