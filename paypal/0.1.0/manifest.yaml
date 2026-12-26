@@ -37,6 +37,8 @@ description: |
   ID is not unique, so the key is the ID with the event code; two rows with the same pair
   would become one in `append_deduped`. The payer and cart details are asked for, which holds
   personal data (name, email, address): use `protect` in the Pipeline where you need it.
+  PayPal leaves `ending_balance` empty in a request with optional parameters, as these are, so
+  it is not a column: `available_balance` is.
 
   `disputes` lists those updated in the last 180 days, which is as far back as PayPal filters:
   a run asks for nothing updated more than 178 days ago. An older dispute that has not changed
@@ -44,16 +46,10 @@ description: |
   incrementally to keep it. A run starts one day before the newest `update_time` it has seen.
   Only the summary of each dispute is read, not the disputed transactions or the messages.
 
-  PayPal gives at most 50 disputes a page and limits the pages of a query, so no page past the
-  first is asked for. The run reads windows of seven days of `update_time`, and a window
-  answered with a full page, or with a link to a next one, is cut in two and read again. The
-  engine cuts a window ten times at most, down to about ten minutes: when 50 or more disputes
-  were updated within that time (a bulk change, say), every run that reads it stops with an
-  error that says so, and no dispute is left out in silence. Reading the 180 days takes 26
-  requests when disputes are few and more for each window cut: raise `limits.max_requests` for
-  an account with many. PayPal does not say whether its time bounds are inclusive, so each
-  window starts two seconds early: `overwrite` can write twice a dispute updated at the edge
-  of a window, `append_deduped` does not.
+  PayPal lists at most 50 pages of 50 disputes: when 2,500 or more were updated since the
+  start of a read, the run stops with an error, so set a later `start_date` and load
+  incrementally. A dispute opened or updated while the run reads can come twice: `overwrite`
+  then holds it twice, `append_deduped` does not.
 
   `balances`, `products` and `invoices` are read in full on every run; use `overwrite`.
   `balances` is the last refreshed balance of each currency. A list of products holds only id,
@@ -75,7 +71,9 @@ description: |
   https://developer.paypal.com/api/rate-limiting
   https://developer.paypal.com/api/rest/responses
   https://developer.paypal.com/api/transaction-search/v1
+  https://developer.paypal.com/api/transaction-search/v1/search-get
   https://developer.paypal.com/api/transaction-search/v1/errors/resultset_too_large
+  https://developer.paypal.com/api/customer-disputes/v1/disputes-list
   https://developer.paypal.com/api/customer-disputes/v1/schema.json
   https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/reporting_transactions_v1.json
   https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/main/openapi/catalogs_products_v1.json
@@ -284,10 +282,6 @@ streams:
           type:
             - object
             - "null"
-        ending_balance:
-          type:
-            - object
-            - "null"
         available_balance:
           type:
             - object
@@ -412,18 +406,14 @@ streams:
       - items
     primary_key:
       - dispute_id
-    # No pagination: a window of `update_time` whose answer may not be all of it is split, so no
-    # page past the first is ever asked for. Whether the bounds are inclusive is not documented:
-    # each window starts two seconds early.
-    params:
-      page_size: "50"
-      update_time_after: >-
-        {{ format_datetime(str_to_datetime(stream_interval.start_time) - duration('PT2S'),
-        '%Y-%m-%dT%H:%M:%SZ') }}
-      # The newest window has no end, so a dispute updated while the run reads is still in it.
-      update_time_before: >-
-        {{ stream_interval.end_time if stream_interval.end_time <
-        format_datetime(now_utc() - duration('PT1H'), '%Y-%m-%dT%H:%M:%SZ') else '' }}
+    # The filter has only a start, so a dispute never leaves the list while its pages are read: an
+    # update moves `update_time` forward, and a new dispute comes first in the list.
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 50
+      limit_param: page_size
     incremental:
       cursor_field: update_time
       format: "%Y-%m-%dT%H:%M:%SZ"
@@ -436,18 +426,7 @@ streams:
         {{ [config.start_date, format_datetime(now_utc() - duration('P178D'),
         '%Y-%m-%dT00:00:00Z')] | max }}
       lookback: P1D
-      # split_window asks for both bounds, and `params` cannot name a bound twice: the engine's
-      # own two go in headers PayPal does not read, and `params` sends the ones it does.
-      start_param: X-Window-Start
-      end_param: X-Window-End
-      inject_into: header
-      step: P7D
-      granularity: PT1S
-      split_window:
-        min_window: PT1S
-        failure_message: >-
-          PayPal answered a full page of disputes for a time of update too short to split, so
-          some could be left out. The run stops.
+      start_param: update_time_after
     retry:
       max_attempts: 6
       max_total_wait_seconds: 600
@@ -472,10 +451,14 @@ streams:
             - 403
           failure_type: config_error
           error_message: "PayPal refused the token, or the app has not the Disputes feature."
-        - action: split_request_window
-          predicate: >-
-            {{ response.get('items', []) | length >= 50 or
-            response.get('links', []) | selectattr('rel', 'equalto', 'next') | list | length > 0 }}
+        # PayPal takes `page` up to 50.
+        - action: fail
+          http_codes:
+            - 400
+            - 422
+          error_message: >-
+            PayPal refused the request for disputes. It lists 50 pages of 50 at most: when 2,500
+            or more were updated since the start of the read, set a later start_date.
     schema:
       type: object
       additionalProperties: true
