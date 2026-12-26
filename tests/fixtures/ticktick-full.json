@@ -1,0 +1,398 @@
+{
+  "source": "ticktick",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.ticktick.com/"
+  ],
+  "config": {
+    "completed_from": "{today-100}T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "projects": "full_refresh",
+    "project_groups": "full_refresh",
+    "tags": "full_refresh",
+    "tasks": "full_refresh",
+    "inbox_tasks": "full_refresh",
+    "completed_tasks": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/open/v1/project",
+          "query": {
+            "offset": "0",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "json": [
+            {
+              "id": "project-001",
+              "name": "Sample list 1",
+              "color": "#F18181",
+              "closed": false,
+              "groupId": "group-1",
+              "viewMode": "list",
+              "permission": "write",
+              "kind": "TASK",
+              "sortOrder": 1
+            },
+            {
+              "id": "project-002",
+              "name": "Sample list 2",
+              "color": "#F18181",
+              "closed": false,
+              "groupId": "group-1",
+              "viewMode": "list",
+              "permission": "write",
+              "kind": "TASK",
+              "sortOrder": 2
+            }
+          ]
+        },
+        {
+          "path": "/open/v1/project/group",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "json": [
+            {
+              "id": "group-1",
+              "name": "Sample folder",
+              "sortOrder": 0,
+              "showAll": true,
+              "viewMode": "list"
+            }
+          ]
+        },
+        {
+          "path": "/open/v1/tag",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "json": [
+            {
+              "name": "work",
+              "label": "Work",
+              "sortOrder": 0,
+              "color": "#F18181",
+              "type": 1
+            }
+          ]
+        },
+        {
+          "path": "/open/v1/project",
+          "query": {
+            "offset": "0",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "json": [
+            {
+              "id": "project-001",
+              "name": "Sample list 1",
+              "color": "#F18181",
+              "closed": false,
+              "groupId": "group-1",
+              "viewMode": "list",
+              "permission": "write",
+              "kind": "TASK",
+              "sortOrder": 1
+            },
+            {
+              "id": "project-002",
+              "name": "Sample list 2",
+              "color": "#F18181",
+              "closed": false,
+              "groupId": "group-1",
+              "viewMode": "list",
+              "permission": "write",
+              "kind": "TASK",
+              "sortOrder": 2
+            }
+          ]
+        },
+        {
+          "path": "/open/v1/project/project-001/data",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "json": {
+            "project": {
+              "id": "project-001",
+              "name": "Sample list 1",
+              "color": "#F18181",
+              "closed": false,
+              "groupId": "group-1",
+              "viewMode": "list",
+              "permission": "write",
+              "kind": "TASK",
+              "sortOrder": 1
+            },
+            "tasks": [
+              {
+                "id": "task-001",
+                "projectId": "project-001",
+                "title": "Sample task 1",
+                "status": 0,
+                "priority": 1,
+                "isAllDay": false,
+                "timeZone": "America/Los_Angeles",
+                "tags": [
+                  "work"
+                ],
+                "startDate": "2026-03-05T09:00:00+0000",
+                "dueDate": "2026-03-06T09:00:00.000+0000",
+                "items": [],
+                "kind": "TEXT",
+                "sortOrder": -1099511627776
+              }
+            ],
+            "columns": []
+          }
+        },
+        {
+          "path": "/open/v1/project/project-002/data",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "json": {
+            "project": {
+              "id": "project-002",
+              "name": "Sample list 2",
+              "color": "#F18181",
+              "closed": false,
+              "groupId": "group-1",
+              "viewMode": "list",
+              "permission": "write",
+              "kind": "TASK",
+              "sortOrder": 2
+            },
+            "tasks": [
+              {
+                "id": "task-002",
+                "projectId": "project-002",
+                "title": "Sample task 2",
+                "status": 0,
+                "priority": 5,
+                "isAllDay": false,
+                "timeZone": "America/Los_Angeles",
+                "tags": [
+                  "work"
+                ],
+                "startDate": "2026-03-05T09:00:00+0000",
+                "dueDate": "2026-03-06T09:00:00.000+0000",
+                "items": [],
+                "kind": "TEXT",
+                "sortOrder": -1099511627776
+              }
+            ],
+            "columns": []
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/open/v1/project/project-002/data",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "json": {
+            "project": {
+              "id": "project-002",
+              "name": "Sample list 2",
+              "color": "#F18181",
+              "closed": false,
+              "groupId": "group-1",
+              "viewMode": "list",
+              "permission": "write",
+              "kind": "TASK",
+              "sortOrder": 2
+            },
+            "tasks": [
+              {
+                "id": "task-002",
+                "projectId": "project-002",
+                "title": "Sample task 2",
+                "status": 0,
+                "priority": 5,
+                "isAllDay": false,
+                "timeZone": "America/Los_Angeles",
+                "tags": [
+                  "work"
+                ],
+                "startDate": "2026-03-05T09:00:00+0000",
+                "dueDate": "2026-03-06T09:00:00.000+0000",
+                "items": [],
+                "kind": "TEXT",
+                "sortOrder": -1099511627776
+              }
+            ],
+            "columns": []
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/open/v1/task/filter",
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "body_json": {
+            "projectIds": [
+              "inbox"
+            ],
+            "status": [
+              0
+            ]
+          },
+          "json": [
+            {
+              "id": "task-003",
+              "projectId": "inbox-of-sample-user",
+              "title": "Sample task 3",
+              "status": 0,
+              "priority": 1,
+              "isAllDay": false,
+              "timeZone": "America/Los_Angeles",
+              "tags": [
+                "work"
+              ],
+              "startDate": "2026-03-05T09:00:00+0000",
+              "dueDate": "2026-03-06T09:00:00.000+0000",
+              "items": [],
+              "kind": "TEXT",
+              "sortOrder": -1099511627776
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/open/v1/task/completed",
+          "headers": {
+            "Authorization": "Bearer FAKE-api-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-100}T00:00:00.000+0000",
+            "endDate": "sent"
+          },
+          "json": [
+            {
+              "id": "task-004",
+              "projectId": "project-001",
+              "title": "Sample task 4",
+              "status": 2,
+              "priority": 1,
+              "isAllDay": false,
+              "timeZone": "America/Los_Angeles",
+              "tags": [
+                "work"
+              ],
+              "startDate": "2026-03-05T09:00:00+0000",
+              "dueDate": "2026-03-06T09:00:00.000+0000",
+              "items": [],
+              "kind": "TEXT",
+              "sortOrder": -1099511627776,
+              "completedTime": "{today-20}T10:00:00.000+0000"
+            }
+          ],
+          "ignore": [
+            "endDate"
+          ]
+        }
+      ],
+      "rows": {
+        "projects": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "project-001",
+              "name": "Sample list 1"
+            },
+            {
+              "id": "project-002",
+              "closed": false
+            }
+          ]
+        },
+        "project_groups": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "group-1",
+              "name": "Sample folder"
+            }
+          ]
+        },
+        "tags": {
+          "key": [
+            "name"
+          ],
+          "rows": [
+            {
+              "name": "work",
+              "label": "Work"
+            }
+          ]
+        },
+        "tasks": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "task-001",
+              "projectId": "project-001",
+              "dueDate": "2026-03-06T09:00:00.000+0000"
+            },
+            {
+              "id": "task-002",
+              "priority": 5
+            }
+          ]
+        },
+        "inbox_tasks": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "task-003",
+              "projectId": "inbox-of-sample-user"
+            }
+          ]
+        },
+        "completed_tasks": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "task-004",
+              "status": 2,
+              "completedTime": "{today-20}T10:00:00Z"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

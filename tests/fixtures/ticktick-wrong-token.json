@@ -1,0 +1,36 @@
+{
+  "source": "ticktick",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.ticktick.com/"
+  ],
+  "config": {
+    "completed_from": "{today-100}T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "projects": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "401",
+      "exchanges": [
+        {
+          "path": "/open/v1/project",
+          "query": {
+            "offset": "0",
+            "limit": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token-for-tests"
+          },
+          "status": 401,
+          "json": {}
+        }
+      ]
+    }
+  ]
+}
