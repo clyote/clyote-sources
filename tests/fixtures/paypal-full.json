@@ -191,9 +191,163 @@
         {
           "path": "/v1/customer/disputes",
           "query": {
-            "page": "1",
             "page_size": "50",
-            "update_time_after": "{today-179}T00:00:00Z"
+            "update_time_after": "{today-179}T23:59:58Z",
+            "update_time_before": "{today-172}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-172}T23:59:58Z",
+            "update_time_before": "{today-165}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-165}T23:59:58Z",
+            "update_time_before": "{today-158}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-158}T23:59:58Z",
+            "update_time_before": "{today-151}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-151}T23:59:58Z",
+            "update_time_before": "{today-144}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-144}T23:59:58Z",
+            "update_time_before": "{today-137}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-137}T23:59:58Z",
+            "update_time_before": "{today-130}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-130}T23:59:58Z",
+            "update_time_before": "{today-123}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-123}T23:59:58Z",
+            "update_time_before": "{today-116}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-116}T23:59:58Z",
+            "update_time_before": "{today-109}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-109}T23:59:58Z",
+            "update_time_before": "{today-102}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-102}T23:59:58Z",
+            "update_time_before": "{today-95}T23:59:59Z"
           },
           "headers": {
             "Authorization": "Bearer FAKE-access-token-for-tests"
@@ -212,6 +366,201 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-95}T23:59:58Z",
+            "update_time_before": "{today-88}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-88}T23:59:58Z",
+            "update_time_before": "{today-81}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-81}T23:59:58Z",
+            "update_time_before": "{today-74}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-74}T23:59:58Z",
+            "update_time_before": "{today-67}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-67}T23:59:58Z",
+            "update_time_before": "{today-60}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-60}T23:59:58Z",
+            "update_time_before": "{today-53}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-53}T23:59:58Z",
+            "update_time_before": "{today-46}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-46}T23:59:58Z",
+            "update_time_before": "{today-39}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-39}T23:59:58Z",
+            "update_time_before": "{today-32}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-32}T23:59:58Z",
+            "update_time_before": "{today-25}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-25}T23:59:58Z",
+            "update_time_before": "{today-18}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-18}T23:59:58Z",
+            "update_time_before": "{today-11}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-11}T23:59:58Z",
+            "update_time_before": "{today-4}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page_size": "50",
+            "update_time_after": "{today-4}T23:59:58Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": []
           }
         },
         {
