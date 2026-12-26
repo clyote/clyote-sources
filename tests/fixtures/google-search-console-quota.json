@@ -73,6 +73,52 @@
             "Authorization": "Bearer FAKE-issued-token-for-tests"
           },
           "json": {
+            "error": {
+              "code": 403,
+              "message": "Serving limit exceeded.",
+              "errors": [
+                {
+                  "domain": "usageLimits",
+                  "reason": "servingLimitExceeded",
+                  "message": "Serving limit exceeded."
+                }
+              ]
+            }
+          },
+          "status": 403,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "error": {
+              "code": 403,
+              "message": "Concurrent limit exceeded.",
+              "errors": [
+                {
+                  "domain": "usageLimits",
+                  "reason": "concurrentLimitExceeded",
+                  "message": "Concurrent limit exceeded."
+                }
+              ]
+            }
+          },
+          "status": 403,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
             "sitemap": [
               {
                 "path": "https://www.example.com/sitemap.xml",

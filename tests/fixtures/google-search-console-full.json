@@ -181,6 +181,29 @@
             "startDate": "{today-4}",
             "endDate": "{today-2}",
             "dimensions": [
+              "date"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 4
+          },
+          "json": {
+            "rows": [],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-2}",
+            "dimensions": [
               "date",
               "country",
               "device"
@@ -205,6 +228,30 @@
                 "position": 6.0
               }
             ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "country",
+              "device"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
             "responseAggregationType": "byProperty"
           }
         },
@@ -283,7 +330,32 @@
                 "impressions": 9,
                 "ctr": 0.111,
                 "position": 4.0
-              },
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 4
+          },
+          "json": {
+            "rows": [
               {
                 "keys": [
                   "{today-4}",
@@ -315,7 +387,7 @@
             "dataState": "final",
             "aggregationType": "byProperty",
             "rowLimit": 2,
-            "startRow": 4
+            "startRow": 6
           },
           "json": {
             "responseAggregationType": "byProperty"
@@ -353,6 +425,29 @@
                 "position": 1.0
               }
             ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-3}",
+            "endDate": "{today-3}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
             "responseAggregationType": "byProperty"
           }
         },
@@ -411,6 +506,29 @@
                 "position": 4.0
               }
             ],
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "page"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
             "responseAggregationType": "auto"
           }
         },
@@ -494,6 +612,30 @@
                 "position": 4.0
               }
             ],
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "page",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
             "responseAggregationType": "auto"
           }
         },
