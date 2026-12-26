@@ -1,0 +1,43 @@
+{
+  "source": "datadog",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.{{ config.site }}/"
+  ],
+  "config": {
+    "site": "datadoghq.eu"
+  },
+  "secrets": {
+    "api_key": "FAKE-datadog-api-key",
+    "application_key": "FAKE-datadog-application-key"
+  },
+  "streams": {
+    "monitors": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=403/config_error",
+      "exchanges": [
+        {
+          "path": "/api/v1/monitor",
+          "query": {
+            "page": "0",
+            "page_size": "1000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "errors": [
+              "Forbidden"
+            ]
+          },
+          "status": 403
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "source": "zoom",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.zoom.us/",
+    "https://zoom.us/"
+  ],
+  "config": {
+    "account_id": "zoom-account-id",
+    "client_id": "zoom-client-id"
+  },
+  "secrets": {
+    "client_secret": "zoom-client-secret-fixture"
+  },
+  "streams": {
+    "users": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "query": {
+            "grant_type": "account_credentials",
+            "account_id": "zoom-account-id"
+          },
+          "headers": {
+            "Authorization": "Basic em9vbS1jbGllbnQtaWQ6em9vbS1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "json": {
+            "access_token": "zoom-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "active",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "code": 124,
+            "message": "Access token is expired."
+          },
+          "status": 401
+        },
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "query": {
+            "grant_type": "account_credentials",
+            "account_id": "zoom-account-id"
+          },
+          "headers": {
+            "Authorization": "Basic em9vbS1jbGllbnQtaWQ6em9vbS1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "json": {
+            "access_token": "zoom-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "active",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "code": 429,
+            "message": "You have reached the maximum per-second rate limit for this API. Try again later."
+          },
+          "status": 429,
+          "answer_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "active",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "users": [
+              {
+                "id": "u-1",
+                "email": "ana@example.com",
+                "first_name": "Ana",
+                "last_name": "Example",
+                "type": 2,
+                "status": "active",
+                "created_at": "2025-01-10T12:00:00Z",
+                "group_ids": [
+                  "g-1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "inactive",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "users": []
+          }
+        }
+      ],
+      "rows": {
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "u-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "query": {
+            "grant_type": "account_credentials",
+            "account_id": "zoom-account-id"
+          },
+          "headers": {
+            "Authorization": "Basic em9vbS1jbGllbnQtaWQ6em9vbS1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "json": {
+            "access_token": "zoom-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "active",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "code": 429,
+            "message": "You have reached the maximum daily rate limit for this API. Refer to the response header for details on when you can make another request."
+          },
+          "status": 429
+        }
+      ],
+      "fails": "daily rate limit"
+    }
+  ]
+}

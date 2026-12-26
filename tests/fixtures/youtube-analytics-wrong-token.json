@@ -1,0 +1,46 @@
+{
+  "source": "youtube-analytics",
+  "version": "0.1.0",
+  "hosts": [
+    "https://youtube.googleapis.com/",
+    "https://youtubeanalytics.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "client_id": "000000000000-example.apps.googleusercontent.com",
+    "start_date": "{today-5}"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests",
+    "refresh_token": "FAKE-refresh-token-for-tests"
+  },
+  "streams": {
+    "channels": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "CLY-EXECUTION-OAUTH-TOKEN-ENDPOINT",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "refresh_token",
+            "client_id": "000000000000-example.apps.googleusercontent.com",
+            "client_secret": "FAKE-client-secret-for-tests",
+            "refresh_token": "FAKE-refresh-token-for-tests"
+          },
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "error": "invalid_grant",
+            "error_description": "Token has been expired or revoked."
+          },
+          "status": 400
+        }
+      ]
+    }
+  ]
+}

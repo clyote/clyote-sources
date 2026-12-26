@@ -143,6 +143,38 @@
         }
       ]
     },
+    "confluence": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "confluence/0.1.0/manifest.yaml",
+              "sha256": "0f1e6222c405c6c07466f906d34cb73881e57731ef9e6bb810e9284c786cfe5b"
+            }
+          ]
+        }
+      ]
+    },
+    "datadog": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "datadog/0.1.0/manifest.yaml",
+              "sha256": "6de44fe0a01606d27d63b037c6346f7d4676382b0de72b52dae4c6dd661e7d4d"
+            }
+          ]
+        }
+      ]
+    },
     "freshdesk": {
       "stability": "experimental",
       "versions": [
@@ -235,6 +267,22 @@
             {
               "path": "google-analytics/0.1.0/manifest.yaml",
               "sha256": "086a457b176c456938dcbc7b089bcf89320091730b372eb700bbd9815612ad97"
+            }
+          ]
+        }
+      ]
+    },
+    "google-search-console": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "google-search-console/0.1.0/manifest.yaml",
+              "sha256": "492eb3f84c3183631d79b7a279fad2ebc704cf6918cb6a09aff3eb9b679cc106"
             }
           ]
         }
@@ -351,6 +399,22 @@
             {
               "path": "linear/0.1.0/manifest.yaml",
               "sha256": "54e074318ddf9863c4aa335e94eb7a1827de1ef79c60162c87fb56fd15d69103"
+            }
+          ]
+        }
+      ]
+    },
+    "linkedin-ads": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "linkedin-ads/0.1.0/manifest.yaml",
+              "sha256": "fe52bbff8070755ea5ccdeacdb6388f32bc4b8ffce93638f3705d8a6e2ca5461"
             }
           ]
         }
@@ -531,6 +595,23 @@
         }
       ]
     },
+    "quickbooks": {
+      "stability": "experimental",
+      "experimental_reason": "the renewal of its refresh token was never run, and no live company was read. Clyote keeps a renewed token only in Google Secret Manager, so this source needs one.",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "quickbooks/0.1.0/manifest.yaml",
+              "sha256": "5e78b9e1cc51f40f8381fb89f2e70b955c99ac01281ee53abd4ced1574a08683"
+            }
+          ]
+        }
+      ]
+    },
     "salesforce": {
       "stability": "experimental",
       "versions": [
@@ -675,6 +756,22 @@
         }
       ]
     },
+    "trello": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "trello/0.1.0/manifest.yaml",
+              "sha256": "7920ef19336f2fa251a3f400d35124a8f5a4452ab6ade09cecb6d92bc7de9934"
+            }
+          ]
+        }
+      ]
+    },
     "twilio": {
       "stability": "experimental",
       "versions": [
@@ -738,6 +835,38 @@
         }
       ]
     },
+    "xero": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "xero/0.1.0/manifest.yaml",
+              "sha256": "c7e3defd2aaea1aff2c9870d18a0fe4bb6e2e36fc9b0cba1dcb59fcc68347c9e"
+            }
+          ]
+        }
+      ]
+    },
+    "youtube-analytics": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "youtube-analytics/0.1.0/manifest.yaml",
+              "sha256": "61db43863bd61b0ead8f2548bceda899cb04af7453f37f802728d6aaccb65ec5"
+            }
+          ]
+        }
+      ]
+    },
     "zendesk": {
       "stability": "experimental",
       "versions": [
@@ -749,6 +878,22 @@
             {
               "path": "zendesk/0.1.0/manifest.yaml",
               "sha256": "7bc5d3abd694fad4c04f21a150cb12f947f11995d94fcf7c8894b217e6ea2f40"
+            }
+          ]
+        }
+      ]
+    },
+    "zoom": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "zoom/0.1.0/manifest.yaml",
+              "sha256": "b53322df844bf3ab619248738ee518b10c1ee1a8d6fcbe99fb77337add5eb7ba"
             }
           ]
         }

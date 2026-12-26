@@ -1,0 +1,129 @@
+{
+  "source": "xero",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.xero.com/",
+    "https://identity.xero.com/"
+  ],
+  "config": {
+    "client_id": "xero-client-id"
+  },
+  "secrets": {
+    "client_secret": "xero-client-secret-fixture"
+  },
+  "streams": {
+    "credit_notes": "incremental",
+    "bank_transactions": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/connect/token",
+          "headers": {
+            "Authorization": "Basic eGVyby1jbGllbnQtaWQ6eGVyby1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "form": {
+            "grant_type": "client_credentials",
+            "scope": "accounting.contacts.read accounting.settings.read accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.manualjournals.read"
+          },
+          "json": {
+            "access_token": "xero-access-fixture",
+            "expires_in": 1800,
+            "token_type": "Bearer"
+          }
+        },
+        {
+          "path": "/api.xro/2.0/CreditNotes",
+          "query": {
+            "order": "CreditNoteID",
+            "unitdp": "4",
+            "page": "1",
+            "pageSize": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "If-Modified-Since": "1970-01-01T00:00:00"
+          },
+          "json": {
+            "CreditNotes": [
+              {
+                "CreditNoteID": "cn-1",
+                "Type": "ACCRECCREDIT",
+                "Status": "AUTHORISED",
+                "Total": 12.5,
+                "LineItems": [
+                  {
+                    "Description": "Flour, by the gram",
+                    "Quantity": 1000,
+                    "UnitAmount": 0.0125,
+                    "LineAmount": 12.5
+                  }
+                ],
+                "UpdatedDateUTC": "/Date(1770000000000+0000)/"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api.xro/2.0/BankTransactions",
+          "query": {
+            "order": "BankTransactionID",
+            "unitdp": "4",
+            "page": "1",
+            "pageSize": "500"
+          },
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "If-Modified-Since": "1970-01-01T00:00:00"
+          },
+          "json": {
+            "BankTransactions": [
+              {
+                "BankTransactionID": "bt-1",
+                "Type": "SPEND",
+                "Status": "AUTHORISED",
+                "Total": 12.5,
+                "LineItems": [
+                  {
+                    "Description": "Flour, by the gram",
+                    "Quantity": 1000,
+                    "UnitAmount": 0.0125,
+                    "LineAmount": 12.5
+                  }
+                ],
+                "UpdatedDateUTC": "/Date(1770000000000+0000)/"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "credit_notes": {
+          "key": [
+            "CreditNoteID"
+          ],
+          "rows": [
+            {
+              "CreditNoteID": "cn-1",
+              "LineItems": "[{\"Description\":\"Flour, by the gram\",\"LineAmount\":12.5,\"Quantity\":1000,\"UnitAmount\":0.0125}]"
+            }
+          ]
+        },
+        "bank_transactions": {
+          "key": [
+            "BankTransactionID"
+          ],
+          "rows": [
+            {
+              "BankTransactionID": "bt-1",
+              "LineItems": "[{\"Description\":\"Flour, by the gram\",\"LineAmount\":12.5,\"Quantity\":1000,\"UnitAmount\":0.0125}]"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

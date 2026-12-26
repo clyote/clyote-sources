@@ -1,0 +1,583 @@
+api_version: clyote/v1
+kind: manifest
+id: trello
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Trello: boards, lists, cards, members, labels, checklists and actions (the history of a board,
+  comments included), through the REST API. Read only.
+
+  Sign-in is an API key and a user token, sent in the `Authorization` header, not in the address.
+  Make a Power-Up at https://trello.com/apps/admin, generate its API key on the Trello Auth tab,
+  and then a token with read access only:
+  `https://trello.com/1/authorize?expiration=never&scope=read&response_type=token&key=<key>`.
+  Keep the token secret: whoever has it and the key reads all that its user reads. A token with a
+  shorter `expiration` works until it ends.
+
+  `boards` holds the boards the user of the token is a member of, closed ones too. A board of a
+  Workspace that the user has not joined is not listed. The other streams are read board by
+  board. `cards` and `lists` include the archived ones: `closed` says so. A card can have
+  `closed: false` and sit in an archived list or on a closed board. `members` has one row for each
+  board and member.
+
+  `actions` can be read incrementally, on `date`. `clyote create pipeline` writes it as
+  `full_refresh`: under `- name: actions` in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  Each board keeps its own position, and a run asks again for the last ten minutes. The filter is
+  on the date an action was made: a comment edited or deleted later is not read again, so only a
+  full refresh shows it. `start_date` bounds a full refresh too. The other streams are read in
+  full on every run.
+
+  A deleted card, list, label or checklist is no longer returned: a full refresh with `overwrite`
+  drops it, and an archived card stays with `closed: true`. An `overwrite` in which a selected
+  stream has no record at all is refused by default: leave such a stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  Cards and actions come 1,000 at a time, newest first, and each page asks for what was made
+  before the oldest ID of the page before, as the documentation describes, until a page is empty.
+  The documentation says that Trello turns such an ID into its creation date, and does not say how
+  records made in the same second as that one are then cut: on a large or copied board, compare the
+  counts. The other lists are asked for once, with no pages. The documentation says that long
+  results are cut at 1,000 records, so a board with more than 1,000 lists, members or checklists,
+  or a user with more than 1,000 boards, may lack some with no error. `labels` is asked with the
+  largest limit, 1,000 (Trello asks for 50 unless told). The documentation does not say whether
+  `checklists` holds those of archived cards.
+
+  A run takes a request for each board and stream, and one more for the `cards` and for the
+  `actions` of a board that has any.
+  A Pipeline without `limits` stops at 100 requests and 1,000 boards: set `limits.max_requests`,
+  `max_pages` and, past 1,000 boards, `max_partitions`, and `max_records` past 100,000 records.
+  Trello allows 100 requests in 10 seconds for a token and 300 for a key: this manifest sends at
+  most 80, and waits after a 429.
+
+  Not covered: Workspaces, attachments, custom fields, stickers, the search, webhooks, and boards
+  the user is not a member of.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://developer.atlassian.com/cloud/trello/swagger.v3.json
+  https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/
+  https://developer.atlassian.com/cloud/trello/guides/rest-api/api-introduction/
+  https://developer.atlassian.com/cloud/trello/guides/rest-api/nested-resources/
+  https://developer.atlassian.com/cloud/trello/guides/rest-api/object-definitions/
+  https://developer.atlassian.com/cloud/trello/guides/rest-api/rate-limits/
+  https://developer.atlassian.com/cloud/trello/guides/rest-api/limits/
+  https://developer.atlassian.com/cloud/trello/guides/rest-api/status-codes/
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_key
+    - token
+  properties:
+    api_key:
+      description: The API key of your Power-Up.
+      type: string
+      secret: true
+    token:
+      description: A token of a Trello user for that key, with the `read` scope.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read actions made at or after this UTC time. It bounds a full refresh of `actions` too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1970-01-01T00:00:00Z"
+base_url: https://api.trello.com/1/
+auth:
+  type: none
+# Both the key and the token are secrets, and one `auth` of this form takes one secret.
+headers:
+  Authorization: 'OAuth oauth_consumer_key="{{ config.api_key }}", oauth_token="{{ config.token }}"'
+  Accept: application/json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - exponential:
+        factor: 2
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 449
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Trello refused the API key and token, or the rights of their user."
+api_budget:
+  policies:
+    - type: fixed_window
+      max_requests: 80
+      window: PT10S
+check:
+  stream_names:
+    - boards
+streams:
+  - name: boards
+    path: members/me/boards
+    method: GET
+    params:
+      filter: all
+      fields: all
+    records_path: []
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        desc:
+          type:
+            - string
+            - "null"
+        closed:
+          type:
+            - boolean
+            - "null"
+        idOrganization:
+          type:
+            - string
+            - "null"
+        idMemberCreator:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        shortUrl:
+          type:
+            - string
+            - "null"
+        shortLink:
+          type:
+            - string
+            - "null"
+        pinned:
+          type:
+            - boolean
+            - "null"
+        starred:
+          type:
+            - boolean
+            - "null"
+        enterpriseOwned:
+          type:
+            - boolean
+            - "null"
+        dateLastActivity:
+          type:
+            - string
+            - "null"
+          format: date-time
+        dateLastView:
+          type:
+            - string
+            - "null"
+          format: date-time
+        prefs:
+          type:
+            - object
+            - "null"
+        labelNames:
+          type:
+            - object
+            - "null"
+  - name: lists
+    path: "boards/{{ stream_partition.board_id }}/lists"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: boards
+        parent_key: id
+        param: board_id
+        inject_into: path
+    params:
+      filter: all
+      fields: all
+    records_path: []
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        idBoard:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        closed:
+          type:
+            - boolean
+            - "null"
+        pos:
+          type:
+            - number
+            - "null"
+        subscribed:
+          type:
+            - boolean
+            - "null"
+  - name: cards
+    path: "boards/{{ stream_partition.board_id }}/cards"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: boards
+        parent_key: id
+        param: board_id
+        inject_into: path
+    params:
+      filter: all
+      sort: "-id"
+    records_path: []
+    primary_key:
+      - id
+    # Newest first; the next page is what was made before the oldest ID of this one.
+    pagination:
+      type: cursor
+      expression: "{{ last_record.id }}"
+      param: before
+      page_size: 1000
+      limit_param: limit
+      stop_condition: "{{ last_page_size == 0 }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        idBoard:
+          type:
+            - string
+            - "null"
+        idList:
+          type:
+            - string
+            - "null"
+        idShort:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        desc:
+          type:
+            - string
+            - "null"
+        closed:
+          type:
+            - boolean
+            - "null"
+        due:
+          type:
+            - string
+            - "null"
+          format: date-time
+        dueComplete:
+          type:
+            - boolean
+            - "null"
+        start:
+          type:
+            - string
+            - "null"
+        dateLastActivity:
+          type:
+            - string
+            - "null"
+          format: date-time
+        pos:
+          type:
+            - number
+            - "null"
+        idMembers:
+          type:
+            - array
+            - "null"
+        idLabels:
+          type:
+            - array
+            - "null"
+        idChecklists:
+          type:
+            - array
+            - "null"
+        labels:
+          type:
+            - array
+            - "null"
+        badges:
+          type:
+            - object
+            - "null"
+        subscribed:
+          type:
+            - boolean
+            - "null"
+        locationName:
+          type:
+            - string
+            - "null"
+        address:
+          type:
+            - string
+            - "null"
+        shortLink:
+          type:
+            - string
+            - "null"
+        shortUrl:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+  - name: members
+    path: "boards/{{ stream_partition.board_id }}/members"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: boards
+        parent_key: id
+        param: board_id
+        inject_into: path
+    params:
+      fields: id,fullName,username
+    records_path: []
+    primary_key:
+      - idBoard
+      - id
+    transformations:
+      add_fields:
+        idBoard:
+          value: >-
+            {{ stream_partition.board_id }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        idBoard:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        fullName:
+          type:
+            - string
+            - "null"
+        username:
+          type:
+            - string
+            - "null"
+  - name: labels
+    path: "boards/{{ stream_partition.board_id }}/labels"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: boards
+        parent_key: id
+        param: board_id
+        inject_into: path
+    params:
+      limit: "1000"
+    records_path: []
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        idBoard:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+  - name: checklists
+    path: "boards/{{ stream_partition.board_id }}/checklists"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: boards
+        parent_key: id
+        param: board_id
+        inject_into: path
+    params:
+      fields: all
+      checkItems: all
+    records_path: []
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        idBoard:
+          type:
+            - string
+            - "null"
+        idCard:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        pos:
+          type:
+            - number
+            - "null"
+        checkItems:
+          type:
+            - array
+            - "null"
+  - name: actions
+    path: "boards/{{ stream_partition.board_id }}/actions"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: boards
+        parent_key: id
+        param: board_id
+        inject_into: path
+    params:
+      filter: all
+      since: >-
+        {{ stream_interval.start_time if stream_interval.start_time > '1970-01-02' else '' }}
+      member_fields: fullName,username
+      memberCreator_fields: fullName,username
+    records_path: []
+    primary_key:
+      - id
+    # Newest first; the next page is what was made before the oldest ID of this one.
+    pagination:
+      type: cursor
+      expression: "{{ last_record.id }}"
+      param: before
+      page_size: 1000
+      limit_param: limit
+      stop_condition: "{{ last_page_size == 0 }}"
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    transformations:
+      add_fields:
+        idBoard:
+          value: >-
+            {{ stream_partition.board_id }}
+          value_type: string
+        idCard:
+          value: >-
+            {{ record.data.card.id if record.data and record.data.card else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        idBoard:
+          type:
+            - string
+            - "null"
+        idCard:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        idMemberCreator:
+          type:
+            - string
+            - "null"
+        data:
+          type:
+            - object
+            - "null"
+        memberCreator:
+          type:
+            - object
+            - "null"
+        member:
+          type:
+            - object
+            - "null"
+questions:
+  - "How many open cards are in each list of each board?"
+  - "Which members have the most cards with a due date passed and not done?"
+  - "Which labels are used on the most cards?"
+  - "How many cards were created in each week, by board?"
+  - "How many comments did each member write in the last 30 days?"
+  - "Which cards were moved from one list to another most often in the last 30 days?"
+  - "Which checklists have the lowest share of items that are complete?"

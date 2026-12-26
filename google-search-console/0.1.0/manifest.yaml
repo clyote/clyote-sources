@@ -1,0 +1,783 @@
+api_version: clyote/v1
+kind: manifest
+id: google-search-console
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Google Search Console: the Google Search traffic of one property by day (alone, by country and
+  device, by query, by page, and by page and query), the sites the account can see and the
+  sitemaps of the property, through the Search Console API (`webmasters/v3`). Read only.
+
+  Sign-in is a service account with a JSON key.
+  1. In the Google Cloud console, pick or make a project and enable the Google Search Console API
+     in it.
+  2. Under IAM & Admin, Service accounts, create a service account. It needs no role in the
+     project.
+  3. Open the account, then Keys, Add key, Create new key, JSON. The file is downloaded once;
+     keep it as you keep a password. An organisation may forbid these keys (those made since May
+     2024 do by default): an administrator can allow them for the project, and without a key this
+     manifest cannot be used.
+  4. In Search Console, as an owner of the property, open Settings, Users and permissions, Add
+     user, give the e-mail of the account (`client_email` in the file) and choose Restricted, the
+     lowest permission that shows the performance data. Google documents adding a service account
+     as an owner (for its Indexing API); no page read says whether every screen accepts it as a
+     Restricted user, or whether a Restricted user may list the sitemaps.
+
+  `site_url` is the property as Search Console names it: `https://www.example.com/` (a URL-prefix
+  property, with its final slash) or `sc-domain:example.com` (a Domain property). The `sites`
+  stream lists what the account sees. Put the whole key file in a variable and name it when the
+  Pipeline is created:
+
+      export GSC_SERVICE_ACCOUNT_KEY="$(cat key.json)"
+      clyote create pipeline work --source google-search-console \
+        --source-value site_url=sc-domain:example.com --source-value start_date=2026-01-01 \
+        --source-secret service_account_key=env:GSC_SERVICE_ACCOUNT_KEY
+
+  The five `search_by_*` streams have `clicks`, `impressions`, `ctr` (from 0 to 1) and `position`,
+  one row for each day and combination of dimensions, for one type of search (`search_type`,
+  `web` unless you set it). Days are those of California (Pacific time). Only final data is asked
+  for. Google says data is usually there after two or three days, so the most recent days have no
+  row yet; the run asks up to two days before today.
+
+  Every `search_by_*` stream can be read incrementally. `clyote create pipeline` writes them as
+  `full_refresh`: under `- name: search_by_date`, or another stream, in the Pipeline, write these
+  two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  An incremental run reads the last `lookback_days` days again (7 unless you set it), so that a
+  day that Google finished late is not lost. A day that Google finishes later than that, after a
+  later day was already read, is not read again: a full refresh brings it. `sites` and
+  `sitemaps` are read whole on each run.
+
+  Search Console keeps about 16 months of data. Keep `start_date` inside that: older days answer
+  with no row and cost a request each. A full refresh with `overwrite` drops what has left the 16
+  months, and an incremental load keeps it.
+
+  The API does not return all rows. Google says it returns the top rows, sorted by clicks, at most
+  50,000 rows a day for each type of search, and leaves out queries that few people made, to
+  protect privacy. So the sum of `search_by_query`, `search_by_page` or `search_by_page_query` is
+  lower than `search_by_date`, whose totals are the ones to trust. `search_by_date` and
+  `search_by_country_device` count by property; the two streams with `page` count by canonical
+  page. Rows with the same clicks come in no set order, and the documentation does not promise
+  that the order holds from one page of 25,000 rows to the next: in a day with more rows than
+  that, a row could come twice (one row is kept) or be missed.
+
+  `search_by_date` and `search_by_country_device` are asked for thirty days at a time, the other
+  three one day at a time, which Google recommends for queries by page and query. As Google's
+  guide says, the rows are asked for until an answer has none, so thirty days, or one day, with
+  rows take at least two requests. A Pipeline with no `limits` block stops at 100 requests and
+  100,000 records: a long first read needs higher `limits.max_requests`, `limits.max_pages` and
+  `limits.max_records`, or incremental streams and `clyote run --max-runs`, which continues where
+  the run before stopped. A full refresh that reaches a limit fails and leaves the table as it
+  was.
+
+  Google limits the load of these queries in 10-minute and daily quotas that have no published
+  number. A quota error is tried again a few times, and then the run fails; wait 15 minutes, and
+  if it still fails the daily quota is spent.
+
+  A site or sitemap that was removed leaves its stream. An `overwrite` in which a selected stream
+  has no record at all is refused by default, so leave out `sitemaps` for a property without one,
+  or set `reject_empty_overwrite: false` in the destination's config. `sitemaps` holds the
+  sitemaps submitted for the property, not the ones inside a sitemap index.
+
+  Not covered: hourly data, fresh (not yet final) data, search appearance, Discover and Google
+  News, the URL Inspection API, and more than one property in a Pipeline. Do not point two
+  Pipelines with different `search_type` at one table and then filter it by date alone: filter by
+  `search_type` too.
+
+  Written from the public documentation, without access to a property. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://developers.google.com/webmaster-tools/v1/searchanalytics/query
+  https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data
+  https://developers.google.com/webmaster-tools/v1/sites
+  https://developers.google.com/webmaster-tools/v1/sites/list
+  https://developers.google.com/webmaster-tools/v1/sitemaps
+  https://developers.google.com/webmaster-tools/v1/sitemaps/list
+  https://developers.google.com/webmaster-tools/limits
+  https://developers.google.com/webmaster-tools/v1/errors
+  https://developers.google.com/webmaster-tools/v1/how-tos/authorizing
+  https://searchconsole.googleapis.com/$discovery/rest?version=v1
+  https://developers.google.com/identity/protocols/oauth2/service-account
+  https://developers.google.com/search/apis/indexing-api/v3/prereqs
+  https://developers.google.com/search/blog/2018/01/introducing-new-search-console
+  https://developers.google.com/search/blog/2022/10/performance-data-deep-dive
+  https://support.google.com/webmasters/answer/7687615
+  https://support.google.com/webmasters/answer/96568
+
+  The names of the service belong to their owner and imply no endorsement.
+questions:
+  - "How many clicks and impressions did each week of the last three months bring?"
+  - "Which queries brought the most clicks in the last 28 days?"
+  - "Which pages lost the most clicks this month against the month before?"
+  - "Which queries have many impressions and a low click-through rate?"
+  - "Which pages rank between position 8 and 20 for which queries?"
+  - "How do clicks and average position differ between phones and computers?"
+  - "From which countries does the search traffic come?"
+  - "Which sitemaps have errors or warnings?"
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - site_url
+    - start_date
+    - service_account_key
+  properties:
+    site_url:
+      description: The property as Search Console names it, `https://www.example.com/` or `sc-domain:example.com`.
+      type: string
+      pattern: '^(https?://.+/|sc-domain:.+)$'
+    start_date:
+      description: The first day to read, `YYYY-MM-DD`. Search Console keeps about 16 months.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+    service_account_key:
+      description: The whole JSON key file of the service account.
+      type: string
+      secret: true
+    search_type:
+      description: The type of search results counted.
+      type: string
+      enum:
+        - web
+        - image
+        - video
+        - news
+      default: web
+    lookback_days:
+      description: Days that an incremental run reads again.
+      type: integer
+      minimum: 1
+      maximum: 60
+      default: 7
+    page_size:
+      description: Rows asked for in one request.
+      type: integer
+      minimum: 1
+      maximum: 25000
+      default: 25000
+base_url: https://www.googleapis.com/webmasters/v3/
+auth:
+  type: oauth2_jwt_bearer
+  token_url: https://oauth2.googleapis.com/token
+  secret_key: "{{ json_loads(config['service_account_key'])['private_key'] }}"
+  algorithm: RS256
+  token_duration: 3600
+  jwt_payload:
+    iss: "{{ json_loads(config['service_account_key'])['client_email'] }}"
+    aud: https://oauth2.googleapis.com/token
+  scopes:
+    - https://www.googleapis.com/auth/webmasters.readonly
+api_budget:
+  # The documented limit for one site and one user is 1,200 queries a minute.
+  max_requests: 1200
+  window_seconds: 60
+retry:
+  max_attempts: 5
+  max_total_wait_seconds: 1800
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 900
+    - exponential:
+        factor: 30
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    # Google also reports a spent quota with 403.
+    - action: retry
+      predicate: >-
+        {{ response.error.errors[0].reason in ['rateLimitExceeded', 'userRateLimitExceeded',
+        'quotaExceeded', 'concurrentLimitExceeded', 'servingLimitExceeded'] }}
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+        - 404
+      failure_type: config_error
+      error_message: "Google Search Console refused the request: {{ response.error.message }}"
+    - action: fail
+      http_codes:
+        - 400
+      error_message: "Google Search Console refused the request: {{ response.error.message }}"
+check:
+  stream_names:
+    - sitemaps
+streams:
+  - name: sites
+    path: sites
+    records_path:
+      - siteEntry
+    primary_key:
+      - siteUrl
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        siteUrl:
+          type:
+            - string
+            - "null"
+        permissionLevel:
+          type:
+            - string
+            - "null"
+        platformProperty:
+          type:
+            - object
+            - "null"
+  - name: sitemaps
+    path: "sites/{{ config.site_url | urlencode | replace('/', '%2F') }}/sitemaps"
+    records_path:
+      - sitemap
+    primary_key:
+      - site_url
+      - path
+    # Google writes the counts as text in JSON.
+    schema_normalization: default
+    transformations:
+      add_fields:
+        site_url:
+          value: "{{ config.site_url }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        site_url:
+          type:
+            - string
+            - "null"
+        path:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        isPending:
+          type:
+            - boolean
+            - "null"
+        isSitemapsIndex:
+          type:
+            - boolean
+            - "null"
+        lastSubmitted:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastDownloaded:
+          type:
+            - string
+            - "null"
+          format: date-time
+        errors:
+          type:
+            - integer
+            - "null"
+        warnings:
+          type:
+            - integer
+            - "null"
+        contents:
+          type:
+            - array
+            - "null"
+  - name: search_by_date
+    path: "sites/{{ config.site_url | urlencode | replace('/', '%2F') }}/searchAnalytics/query"
+    method: POST
+    body:
+      startDate: "{{ stream_interval.start_time }}"
+      endDate: "{{ stream_interval.end_time }}"
+      dimensions:
+        - date
+      type: "{{ config.search_type }}"
+      dataState: final
+      aggregationType: byProperty
+    records_path:
+      - rows
+    primary_key:
+      - site_url
+      - search_type
+      - date
+    pagination:
+      type: cursor
+      # Google says to ask until an answer has no rows: a short page is not promised to be the last.
+      expression: "{{ (last_page_token_value or 0) + page_size }}"
+      stop_condition: "{{ not response.rows }}"
+      start_cursor: 0
+      param: startRow
+      inject_into: body_json
+      page_size: "{{ config.page_size }}"
+      limit_param: rowLimit
+      limit_inject_into: body_json
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      end:
+        datetime: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+        format: "%Y-%m-%d"
+      step: P30D
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    transformations:
+      add_fields:
+        site_url:
+          value: "{{ config.site_url }}"
+          value_type: string
+        search_type:
+          value: "{{ config.search_type }}"
+          value_type: string
+        # A row holds its keys in the order of the dimensions of the request.
+        date:
+          value: "{{ record['keys'][0] }}"
+          value_type: string
+      remove_fields:
+        - keys
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        site_url:
+          type:
+            - string
+            - "null"
+        search_type:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - string
+            - "null"
+          format: date
+        clicks:
+          type:
+            - number
+            - "null"
+        impressions:
+          type:
+            - number
+            - "null"
+        ctr:
+          type:
+            - number
+            - "null"
+        position:
+          type:
+            - number
+            - "null"
+  - name: search_by_country_device
+    path: "sites/{{ config.site_url | urlencode | replace('/', '%2F') }}/searchAnalytics/query"
+    method: POST
+    body:
+      startDate: "{{ stream_interval.start_time }}"
+      endDate: "{{ stream_interval.end_time }}"
+      dimensions:
+        - date
+        - country
+        - device
+      type: "{{ config.search_type }}"
+      dataState: final
+      aggregationType: byProperty
+    records_path:
+      - rows
+    primary_key:
+      - site_url
+      - search_type
+      - date
+      - country
+      - device
+    pagination:
+      type: cursor
+      # Google says to ask until an answer has no rows: a short page is not promised to be the last.
+      expression: "{{ (last_page_token_value or 0) + page_size }}"
+      stop_condition: "{{ not response.rows }}"
+      start_cursor: 0
+      param: startRow
+      inject_into: body_json
+      page_size: "{{ config.page_size }}"
+      limit_param: rowLimit
+      limit_inject_into: body_json
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      end:
+        datetime: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+        format: "%Y-%m-%d"
+      step: P30D
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    transformations:
+      add_fields:
+        site_url:
+          value: "{{ config.site_url }}"
+          value_type: string
+        search_type:
+          value: "{{ config.search_type }}"
+          value_type: string
+        # A row holds its keys in the order of the dimensions of the request.
+        date:
+          value: "{{ record['keys'][0] }}"
+          value_type: string
+        country:
+          value: "{{ record['keys'][1] }}"
+          value_type: string
+        device:
+          value: "{{ record['keys'][2] }}"
+          value_type: string
+      remove_fields:
+        - keys
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        site_url:
+          type:
+            - string
+            - "null"
+        search_type:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - string
+            - "null"
+          format: date
+        country:
+          type:
+            - string
+            - "null"
+        device:
+          type:
+            - string
+            - "null"
+        clicks:
+          type:
+            - number
+            - "null"
+        impressions:
+          type:
+            - number
+            - "null"
+        ctr:
+          type:
+            - number
+            - "null"
+        position:
+          type:
+            - number
+            - "null"
+  - name: search_by_query
+    path: "sites/{{ config.site_url | urlencode | replace('/', '%2F') }}/searchAnalytics/query"
+    method: POST
+    body:
+      startDate: "{{ stream_interval.start_time }}"
+      endDate: "{{ stream_interval.end_time }}"
+      dimensions:
+        - date
+        - query
+      type: "{{ config.search_type }}"
+      dataState: final
+      aggregationType: byProperty
+    records_path:
+      - rows
+    primary_key:
+      - site_url
+      - search_type
+      - date
+      - query
+    pagination:
+      type: cursor
+      # Google says to ask until an answer has no rows: a short page is not promised to be the last.
+      expression: "{{ (last_page_token_value or 0) + page_size }}"
+      stop_condition: "{{ not response.rows }}"
+      start_cursor: 0
+      param: startRow
+      inject_into: body_json
+      page_size: "{{ config.page_size }}"
+      limit_param: rowLimit
+      limit_inject_into: body_json
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      end:
+        datetime: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+        format: "%Y-%m-%d"
+      step: P1D
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    transformations:
+      add_fields:
+        site_url:
+          value: "{{ config.site_url }}"
+          value_type: string
+        search_type:
+          value: "{{ config.search_type }}"
+          value_type: string
+        # A row holds its keys in the order of the dimensions of the request.
+        date:
+          value: "{{ record['keys'][0] }}"
+          value_type: string
+        query:
+          value: "{{ record['keys'][1] }}"
+          value_type: string
+      remove_fields:
+        - keys
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        site_url:
+          type:
+            - string
+            - "null"
+        search_type:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - string
+            - "null"
+          format: date
+        query:
+          type:
+            - string
+            - "null"
+        clicks:
+          type:
+            - number
+            - "null"
+        impressions:
+          type:
+            - number
+            - "null"
+        ctr:
+          type:
+            - number
+            - "null"
+        position:
+          type:
+            - number
+            - "null"
+  - name: search_by_page
+    path: "sites/{{ config.site_url | urlencode | replace('/', '%2F') }}/searchAnalytics/query"
+    method: POST
+    body:
+      startDate: "{{ stream_interval.start_time }}"
+      endDate: "{{ stream_interval.end_time }}"
+      dimensions:
+        - date
+        - page
+      type: "{{ config.search_type }}"
+      dataState: final
+      aggregationType: auto
+    records_path:
+      - rows
+    primary_key:
+      - site_url
+      - search_type
+      - date
+      - page
+    pagination:
+      type: cursor
+      # Google says to ask until an answer has no rows: a short page is not promised to be the last.
+      expression: "{{ (last_page_token_value or 0) + page_size }}"
+      stop_condition: "{{ not response.rows }}"
+      start_cursor: 0
+      param: startRow
+      inject_into: body_json
+      page_size: "{{ config.page_size }}"
+      limit_param: rowLimit
+      limit_inject_into: body_json
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      end:
+        datetime: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+        format: "%Y-%m-%d"
+      step: P1D
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    transformations:
+      add_fields:
+        site_url:
+          value: "{{ config.site_url }}"
+          value_type: string
+        search_type:
+          value: "{{ config.search_type }}"
+          value_type: string
+        # A row holds its keys in the order of the dimensions of the request.
+        date:
+          value: "{{ record['keys'][0] }}"
+          value_type: string
+        page:
+          value: "{{ record['keys'][1] }}"
+          value_type: string
+      remove_fields:
+        - keys
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        site_url:
+          type:
+            - string
+            - "null"
+        search_type:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - string
+            - "null"
+          format: date
+        page:
+          type:
+            - string
+            - "null"
+        clicks:
+          type:
+            - number
+            - "null"
+        impressions:
+          type:
+            - number
+            - "null"
+        ctr:
+          type:
+            - number
+            - "null"
+        position:
+          type:
+            - number
+            - "null"
+  - name: search_by_page_query
+    path: "sites/{{ config.site_url | urlencode | replace('/', '%2F') }}/searchAnalytics/query"
+    method: POST
+    body:
+      startDate: "{{ stream_interval.start_time }}"
+      endDate: "{{ stream_interval.end_time }}"
+      dimensions:
+        - date
+        - page
+        - query
+      type: "{{ config.search_type }}"
+      dataState: final
+      aggregationType: auto
+    records_path:
+      - rows
+    primary_key:
+      - site_url
+      - search_type
+      - date
+      - page
+      - query
+    pagination:
+      type: cursor
+      # Google says to ask until an answer has no rows: a short page is not promised to be the last.
+      expression: "{{ (last_page_token_value or 0) + page_size }}"
+      stop_condition: "{{ not response.rows }}"
+      start_cursor: 0
+      param: startRow
+      inject_into: body_json
+      page_size: "{{ config.page_size }}"
+      limit_param: rowLimit
+      limit_inject_into: body_json
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      end:
+        datetime: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+        format: "%Y-%m-%d"
+      step: P1D
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    transformations:
+      add_fields:
+        site_url:
+          value: "{{ config.site_url }}"
+          value_type: string
+        search_type:
+          value: "{{ config.search_type }}"
+          value_type: string
+        # A row holds its keys in the order of the dimensions of the request.
+        date:
+          value: "{{ record['keys'][0] }}"
+          value_type: string
+        page:
+          value: "{{ record['keys'][1] }}"
+          value_type: string
+        query:
+          value: "{{ record['keys'][2] }}"
+          value_type: string
+      remove_fields:
+        - keys
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        site_url:
+          type:
+            - string
+            - "null"
+        search_type:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - string
+            - "null"
+          format: date
+        page:
+          type:
+            - string
+            - "null"
+        query:
+          type:
+            - string
+            - "null"
+        clicks:
+          type:
+            - number
+            - "null"
+        impressions:
+          type:
+            - number
+            - "null"
+        ctr:
+          type:
+            - number
+            - "null"
+        position:
+          type:
+            - number
+            - "null"

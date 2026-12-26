@@ -1,0 +1,460 @@
+{
+  "source": "confluence",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}/"
+  ],
+  "config": {
+    "site": "example.atlassian.net",
+    "email": "reader@example.com"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "spaces": "full_refresh",
+    "pages": "full_refresh",
+    "blogposts": "full_refresh",
+    "footer_comments": "full_refresh",
+    "inline_comments": "full_refresh",
+    "labels": "full_refresh",
+    "label_pages": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/wiki/api/v2/spaces",
+          "query": {
+            "limit": "250",
+            "sort": "id",
+            "description-format": "plain"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": {},
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/wiki/api/v2/spaces",
+          "query": {
+            "limit": "250",
+            "sort": "id",
+            "description-format": "plain"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "100",
+                "key": "DEMO",
+                "name": "Sample space",
+                "type": "global",
+                "status": "current",
+                "authorId": "5b10ac8d82e05b22cc7d4ef5",
+                "createdAt": "2026-01-01T08:00:00.000Z",
+                "homepageId": "201",
+                "description": {
+                  "plain": {
+                    "representation": "plain",
+                    "value": "Sample"
+                  }
+                },
+                "_links": {
+                  "webui": "/spaces/DEMO"
+                }
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/pages",
+          "query": {
+            "limit": "250",
+            "sort": "id"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "201",
+                "status": "current",
+                "title": "Sample home",
+                "spaceId": "100",
+                "parentId": null,
+                "parentType": null,
+                "position": 1,
+                "authorId": "5b10ac8d82e05b22cc7d4ef5",
+                "ownerId": null,
+                "lastOwnerId": null,
+                "createdAt": "2026-01-01T08:00:00.000Z",
+                "version": {
+                  "createdAt": "2026-03-01T10:00:00.000Z",
+                  "message": "",
+                  "number": 1,
+                  "minorEdit": false,
+                  "authorId": "5b10ac8d82e05b22cc7d4ef5"
+                },
+                "body": {},
+                "_links": {
+                  "webui": "/spaces/DEMO/pages/201"
+                }
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki",
+              "next": "/wiki/api/v2/pages?limit=250&sort=id&cursor=eyJpZCI6IjIwMSJ9%3D"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/pages",
+          "query": {
+            "limit": "250",
+            "sort": "id",
+            "cursor": "eyJpZCI6IjIwMSJ9="
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "202",
+                "status": "archived",
+                "title": "Sample child",
+                "spaceId": "100",
+                "parentId": "201",
+                "parentType": "page",
+                "position": 1,
+                "authorId": "5b10ac8d82e05b22cc7d4ef5",
+                "ownerId": null,
+                "lastOwnerId": null,
+                "createdAt": "2026-01-01T08:00:00.000Z",
+                "version": {
+                  "createdAt": "2026-03-02T11:30:00.500Z",
+                  "message": "",
+                  "number": 1,
+                  "minorEdit": false,
+                  "authorId": "5b10ac8d82e05b22cc7d4ef5"
+                },
+                "body": {},
+                "_links": {
+                  "webui": "/spaces/DEMO/pages/202"
+                }
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/blogposts",
+          "query": {
+            "limit": "250",
+            "sort": "id"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "301",
+                "status": "current",
+                "title": "Sample news",
+                "spaceId": "100",
+                "authorId": "5b10ac8d82e05b22cc7d4ef5",
+                "createdAt": "2026-02-01T08:00:00.000Z",
+                "version": {
+                  "createdAt": "2026-02-01T08:00:00.000Z",
+                  "message": "",
+                  "number": 1,
+                  "minorEdit": false,
+                  "authorId": "5b10ac8d82e05b22cc7d4ef5"
+                },
+                "body": {},
+                "_links": {}
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/footer-comments",
+          "query": {
+            "limit": "250",
+            "sort": "created-date"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "401",
+                "status": "current",
+                "title": "Re: Sample home",
+                "pageId": "201",
+                "version": {
+                  "createdAt": "2026-03-03T09:00:00.000Z",
+                  "message": "",
+                  "number": 1,
+                  "minorEdit": false,
+                  "authorId": "5b10ac8d82e05b22cc7d4ef5"
+                },
+                "body": {},
+                "_links": {}
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/inline-comments",
+          "query": {
+            "limit": "250",
+            "sort": "created-date"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "501",
+                "status": "current",
+                "title": "Re: Sample child",
+                "pageId": "202",
+                "resolutionStatus": "resolved",
+                "resolutionLastModifiedAt": "2026-03-05T09:00:00.000Z",
+                "resolutionLastModifierId": "5b10ac8d82e05b22cc7d4ef5",
+                "version": {
+                  "createdAt": "2026-03-04T09:00:00.000Z",
+                  "message": "",
+                  "number": 1,
+                  "minorEdit": false,
+                  "authorId": "5b10ac8d82e05b22cc7d4ef5"
+                },
+                "properties": {
+                  "inlineOriginalSelection": "sample words"
+                },
+                "body": {},
+                "_links": {}
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/labels",
+          "query": {
+            "limit": "250",
+            "sort": "id"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "601",
+                "name": "sample",
+                "prefix": "global"
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/labels",
+          "query": {
+            "limit": "250",
+            "sort": "id"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "601",
+                "name": "sample",
+                "prefix": "global"
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        },
+        {
+          "path": "/wiki/api/v2/labels/601/pages",
+          "query": {
+            "limit": "250",
+            "sort": "id"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [
+              {
+                "id": "201",
+                "status": "current",
+                "title": "Sample home",
+                "spaceId": "100",
+                "parentId": null,
+                "parentType": null,
+                "position": 1,
+                "authorId": "5b10ac8d82e05b22cc7d4ef5",
+                "ownerId": null,
+                "lastOwnerId": null,
+                "createdAt": "2026-01-01T08:00:00.000Z",
+                "version": {
+                  "createdAt": "2026-03-01T10:00:00.000Z",
+                  "message": "",
+                  "number": 1,
+                  "minorEdit": false,
+                  "authorId": "5b10ac8d82e05b22cc7d4ef5"
+                },
+                "body": {},
+                "_links": {
+                  "webui": "/spaces/DEMO/pages/201"
+                }
+              }
+            ],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          }
+        }
+      ],
+      "rows": {
+        "spaces": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "100",
+              "key": "DEMO",
+              "createdAt": "2026-01-01T08:00:00Z"
+            }
+          ]
+        },
+        "pages": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "201",
+              "versionCreatedAt": "2026-03-01T10:00:00Z"
+            },
+            {
+              "id": "202",
+              "parentId": "201",
+              "status": "archived",
+              "position": 1,
+              "versionCreatedAt": "2026-03-02T11:30:00.500Z"
+            }
+          ]
+        },
+        "blogposts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "301"
+            }
+          ]
+        },
+        "footer_comments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "401",
+              "pageId": "201"
+            }
+          ]
+        },
+        "inline_comments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "501",
+              "resolutionStatus": "resolved",
+              "resolutionLastModifiedAt": "2026-03-05T09:00:00Z"
+            }
+          ]
+        },
+        "labels": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "601",
+              "name": "sample"
+            }
+          ]
+        },
+        "label_pages": {
+          "key": [
+            "labelId",
+            "id"
+          ],
+          "rows": [
+            {
+              "labelId": "601",
+              "id": "201",
+              "title": "Sample home"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

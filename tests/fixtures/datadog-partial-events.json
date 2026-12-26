@@ -1,0 +1,74 @@
+{
+  "source": "datadog",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.{{ config.site }}/"
+  ],
+  "config": {
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-datadog-api-key",
+    "application_key": "FAKE-datadog-application-key"
+  },
+  "streams": {
+    "events": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "may be partial",
+      "exchanges": [
+        {
+          "path": "/api/v2/events",
+          "query": {
+            "sort": "timestamp",
+            "page[limit]": "1000",
+            "filter[from]": "1767225600000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "AAAA1",
+                "type": "event",
+                "attributes": {
+                  "attributes": {
+                    "title": "First",
+                    "monitor_id": 101
+                  },
+                  "message": "Sample event",
+                  "status": "info",
+                  "host": "sample-host",
+                  "service": "sample-service",
+                  "tags": [
+                    "env:example"
+                  ],
+                  "timestamp": "2026-03-01T10:00:00.000Z"
+                }
+              }
+            ],
+            "meta": {
+              "elapsed": 5,
+              "status": "done",
+              "warnings": [
+                {
+                  "code": "unknown_index",
+                  "title": "Missing index",
+                  "detail": "indexes: sample"
+                }
+              ]
+            }
+          },
+          "ignore_query": [
+            "filter[to]"
+          ]
+        }
+      ]
+    }
+  ]
+}

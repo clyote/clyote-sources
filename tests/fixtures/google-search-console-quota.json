@@ -1,0 +1,148 @@
+{
+  "source": "google-search-console",
+  "version": "0.1.0",
+  "hosts": [
+    "https://www.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "site_url": "sc-domain:example.com",
+    "start_date": "{today-4}"
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "sitemaps": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "error": {
+              "code": 403,
+              "message": "Quota exceeded.",
+              "errors": [
+                {
+                  "domain": "usageLimits",
+                  "reason": "rateLimitExceeded",
+                  "message": "Quota exceeded."
+                }
+              ]
+            }
+          },
+          "status": 403,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "error": {
+              "code": 403,
+              "message": "Serving limit exceeded.",
+              "errors": [
+                {
+                  "domain": "usageLimits",
+                  "reason": "servingLimitExceeded",
+                  "message": "Serving limit exceeded."
+                }
+              ]
+            }
+          },
+          "status": 403,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "error": {
+              "code": 403,
+              "message": "Concurrent limit exceeded.",
+              "errors": [
+                {
+                  "domain": "usageLimits",
+                  "reason": "concurrentLimitExceeded",
+                  "message": "Concurrent limit exceeded."
+                }
+              ]
+            }
+          },
+          "status": 403,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "sitemap": [
+              {
+                "path": "https://www.example.com/sitemap.xml",
+                "warnings": "0",
+                "errors": "1"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "sitemaps": {
+          "key": [
+            "path"
+          ],
+          "rows": [
+            {
+              "path": "https://www.example.com/sitemap.xml",
+              "errors": 1,
+              "warnings": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

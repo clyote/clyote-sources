@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Tests of run.py: `python3 -I tests/test_run.py`. No Clyote is needed; the key test needs openssl."""
 
+import contextlib
 import datetime
 import importlib.util
+import io
 import json
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -68,6 +71,42 @@ class Bodies(unittest.TestCase):
         self.assertEqual(found({}, ""), [])
 
 
+class Rotation(unittest.TestCase):
+    def test_only_the_rotation_line_is_dropped(self):
+        text = "auth:\n  type: oauth2_refresh_token\n  rotate: true\nstreams: []\n"
+        self.assertEqual(
+            run.without_rotation("m", text), "auth:\n  type: oauth2_refresh_token\nstreams: []\n"
+        )
+
+    def test_a_manifest_without_that_line_is_refused(self):
+        with self.assertRaises(SystemExit):
+            run.without_rotation("m", "auth:\n  type: bearer\n")
+
+    def test_the_output_names_the_fixture_that_drops_the_line(self):
+        output = io.StringIO()
+        with unittest.mock.patch.object(run, "run_fixture", return_value=(["  ran"], [])), \
+                unittest.mock.patch.object(run, "binary_version", return_value=None), \
+                unittest.mock.patch("sys.argv", ["run.py", "--only", "quickbooks"]), \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(run.main(), 0)
+        lines = output.getvalue().splitlines()
+        self.assertIn("quickbooks (run without rotate: true)", lines)
+        self.assertIn("quickbooks-local-secret", lines)
+
+
+class Queries(unittest.TestCase):
+    def sent(self, wanted, query):
+        return run.differences({"path": "/q", "query": wanted}, "GET", "/q?" + query, {}, "")
+
+    def test_a_list_is_one_parameter_for_each_item_in_order(self):
+        self.assertEqual(self.sent({"id": ["a", "b"]}, "id=a&id=b"), [])
+        self.assertEqual(len(self.sent({"id": ["a", "b"]}, "id=b&id=a")), 1)
+        self.assertEqual(len(self.sent({"id": ["a", "b"]}, "id=a")), 1)
+
+    def test_a_parameter_sent_twice_fails_unless_it_is_a_list(self):
+        self.assertIn("a query parameter is sent twice", self.sent({"id": "a"}, "id=a&id=a"))
+
+
 class Secrets(unittest.TestCase):
     def test_the_throwaway_key_is_made_and_named_as_fake(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -107,6 +146,14 @@ class Dates(unittest.TestCase):
             run.with_dates('"{today}" "{today-3}" "{today-3:ymd}" "{base}"', today),
             '"2026-01-03" "2025-12-31" "20251231" "{base}"',
         )
+
+    def test_the_parts_of_a_date_have_no_leading_zeros(self):
+        today = datetime.date(2026, 1, 3)
+        self.assertEqual(
+            run.with_dates("year:{today-3:year},month:{today:month},day:{today:day}", today),
+            "year:2025,month:1,day:3",
+        )
+        self.assertEqual(run.with_dates('[ "{today:month_number}", "{today:day_number}" ]', today), "[ 1, 3 ]")
 
 
 class Versions(unittest.TestCase):

@@ -1,0 +1,43 @@
+{
+  "source": "linkedin-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.linkedin.com/",
+    "https://www.linkedin.com/"
+  ],
+  "config": {
+    "account_id": "1000000001",
+    "start_date": "{today-9}"
+  },
+  "secrets": {
+    "access_token": "FAKE-access-token-for-tests"
+  },
+  "streams": {
+    "accounts": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "LinkedIn refused the access token",
+      "exchanges": [
+        {
+          "path": "/rest/adAccounts",
+          "query": {
+            "q": "search",
+            "pageSize": "1000"
+          },
+          "headers": {
+            "Linkedin-Version": "202611",
+            "X-Restli-Protocol-Version": "2.0.0",
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "status": 401,
+            "message": "Invalid access token"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

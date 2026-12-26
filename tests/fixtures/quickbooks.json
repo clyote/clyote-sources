@@ -1,0 +1,507 @@
+{
+  "source": "quickbooks",
+  "version": "0.1.0",
+  "without_rotation": true,
+  "hosts": [
+    "https://{{ config.api_host }}/",
+    "https://oauth.platform.intuit.com/"
+  ],
+  "config": {
+    "realm_id": "1234567890",
+    "client_id": "qb-client-id",
+    "page_size": 2
+  },
+  "secrets": {
+    "client_secret": "qb-client-secret-fixture",
+    "refresh_token": "qb-refresh-fixture"
+  },
+  "streams": {
+    "customers": "incremental",
+    "invoices": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth2/v1/tokens/bearer",
+          "headers": {
+            "Authorization": "Basic cWItY2xpZW50LWlkOnFiLWNsaWVudC1zZWNyZXQtZml4dHVyZQ=="
+          },
+          "form": {
+            "grant_type": "refresh_token",
+            "refresh_token": "qb-refresh-fixture"
+          },
+          "json": {
+            "access_token": "qb-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3600,
+            "refresh_token": "qb-refresh-next",
+            "x_refresh_token_expires_in": 8640000
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Customer WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '1970-01-01T00:00:00Z' ORDERBY Id STARTPOSITION 1 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json",
+            "X-Start-Position": "0"
+          },
+          "json": {
+            "QueryResponse": {
+              "Customer": [
+                {
+                  "Id": "1",
+                  "SyncToken": "0",
+                  "DisplayName": "Example Bakery",
+                  "Active": true,
+                  "Balance": 120.5,
+                  "PrimaryEmailAddr": {
+                    "Address": "billing1@example.com"
+                  },
+                  "MetaData": {
+                    "CreateTime": "2026-01-05T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-10T08:00:00-07:00"
+                  }
+                },
+                {
+                  "Id": "2",
+                  "SyncToken": "0",
+                  "DisplayName": "Example Studio",
+                  "Active": true,
+                  "Balance": 0,
+                  "PrimaryEmailAddr": {
+                    "Address": "billing2@example.com"
+                  },
+                  "MetaData": {
+                    "CreateTime": "2026-01-05T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-12T08:30:00-07:00"
+                  }
+                }
+              ],
+              "startPosition": 1,
+              "maxResults": 2
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Customer WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '1970-01-01T00:00:00Z' ORDERBY Id STARTPOSITION 3 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json",
+            "X-Start-Position": "2"
+          },
+          "json": {
+            "QueryResponse": {
+              "Customer": [
+                {
+                  "Id": "3",
+                  "SyncToken": "0",
+                  "DisplayName": "Example Garage",
+                  "Active": false,
+                  "Balance": 0,
+                  "PrimaryEmailAddr": {
+                    "Address": "billing3@example.com"
+                  },
+                  "MetaData": {
+                    "CreateTime": "2026-01-05T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-11T10:00:00-07:00"
+                  }
+                }
+              ],
+              "startPosition": 3,
+              "maxResults": 1
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Invoice WHERE MetaData.LastUpdatedTime >= '1970-01-01T00:00:00Z' ORDERBY Id STARTPOSITION 1 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json"
+          },
+          "json": {
+            "QueryResponse": {
+              "Invoice": [
+                {
+                  "Id": "7",
+                  "SyncToken": "0",
+                  "DocNumber": "1001",
+                  "TxnDate": "2026-02-01",
+                  "DueDate": "2026-03-03",
+                  "CustomerRef": {
+                    "value": "1",
+                    "name": "Example Bakery"
+                  },
+                  "TotalAmt": 100,
+                  "Balance": 100,
+                  "Line": [
+                    {
+                      "Amount": 100,
+                      "DetailType": "SalesItemLineDetail"
+                    }
+                  ],
+                  "MetaData": {
+                    "CreateTime": "2026-02-01T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-20T12:00:00-07:00"
+                  }
+                }
+              ],
+              "startPosition": 1,
+              "maxResults": 1
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "1",
+              "Balance": 120.5,
+              "LastUpdatedTime": "2026-02-10T15:00:00Z"
+            },
+            {
+              "Id": "2",
+              "DisplayName": "Example Studio"
+            },
+            {
+              "Id": "3",
+              "Active": false
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "7",
+              "DocNumber": "1001",
+              "Balance": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth2/v1/tokens/bearer",
+          "headers": {
+            "Authorization": "Basic cWItY2xpZW50LWlkOnFiLWNsaWVudC1zZWNyZXQtZml4dHVyZQ=="
+          },
+          "form": {
+            "grant_type": "refresh_token",
+            "refresh_token": "qb-refresh-fixture"
+          },
+          "json": {
+            "access_token": "qb-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3600,
+            "refresh_token": "qb-refresh-next",
+            "x_refresh_token_expires_in": 8640000
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Customer WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '2026-02-12T14:30:00Z' ORDERBY Id STARTPOSITION 1 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json"
+          },
+          "json": {
+            "QueryResponse": {
+              "Customer": [
+                {
+                  "Id": "2",
+                  "SyncToken": "0",
+                  "DisplayName": "Example Studio",
+                  "Active": true,
+                  "Balance": 40,
+                  "PrimaryEmailAddr": {
+                    "Address": "billing2@example.com"
+                  },
+                  "MetaData": {
+                    "CreateTime": "2026-01-05T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-25T08:30:00-07:00"
+                  }
+                }
+              ],
+              "startPosition": 1,
+              "maxResults": 1
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Invoice WHERE MetaData.LastUpdatedTime >= '2026-02-20T18:00:00Z' ORDERBY Id STARTPOSITION 1 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json"
+          },
+          "json": {
+            "QueryResponse": {},
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "1"
+            },
+            {
+              "Id": "2",
+              "Balance": 40
+            },
+            {
+              "Id": "3"
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "Id"
+          ],
+          "rows": [
+            {
+              "Id": "7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth2/v1/tokens/bearer",
+          "headers": {
+            "Authorization": "Basic cWItY2xpZW50LWlkOnFiLWNsaWVudC1zZWNyZXQtZml4dHVyZQ=="
+          },
+          "form": {
+            "grant_type": "refresh_token",
+            "refresh_token": "qb-refresh-fixture"
+          },
+          "json": {
+            "access_token": "qb-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3600,
+            "refresh_token": "qb-refresh-next",
+            "x_refresh_token_expires_in": 8640000
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Customer WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '2026-02-25T14:30:00Z' ORDERBY Id STARTPOSITION 1 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json"
+          },
+          "json": {
+            "QueryResponse": {
+              "Customer": [
+                {
+                  "Id": "1",
+                  "SyncToken": "0",
+                  "DisplayName": "Example Bakery",
+                  "Active": true,
+                  "Balance": 120.5,
+                  "PrimaryEmailAddr": {
+                    "Address": "billing1@example.com"
+                  },
+                  "MetaData": {
+                    "CreateTime": "2026-01-05T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-10T08:00:00-07:00"
+                  }
+                },
+                {
+                  "Id": "2",
+                  "SyncToken": "0",
+                  "DisplayName": "Example Studio",
+                  "Active": true,
+                  "Balance": 0,
+                  "PrimaryEmailAddr": {
+                    "Address": "billing2@example.com"
+                  },
+                  "MetaData": {
+                    "CreateTime": "2026-01-05T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-12T08:30:00-07:00"
+                  }
+                }
+              ],
+              "startPosition": 1,
+              "maxResults": 2
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Customer WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '2026-02-25T14:30:00Z' ORDERBY Id STARTPOSITION 3 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json",
+            "X-Start-Position": "2"
+          },
+          "json": {
+            "QueryResponse": {
+              "Fault": {
+                "type": "ValidationFault",
+                "Error": [
+                  {
+                    "Message": "Time value is incorrect",
+                    "code": "300",
+                    "element": "query"
+                  }
+                ]
+              }
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        }
+      ],
+      "fails": "QuickBooks answered the query with an error."
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth2/v1/tokens/bearer",
+          "headers": {
+            "Authorization": "Basic cWItY2xpZW50LWlkOnFiLWNsaWVudC1zZWNyZXQtZml4dHVyZQ=="
+          },
+          "form": {
+            "grant_type": "refresh_token",
+            "refresh_token": "qb-refresh-fixture"
+          },
+          "json": {
+            "access_token": "qb-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3600,
+            "refresh_token": "qb-refresh-next",
+            "x_refresh_token_expires_in": 8640000
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Customer WHERE Active IN (true, false) AND MetaData.LastUpdatedTime >= '2026-02-25T14:30:00Z' ORDERBY Id STARTPOSITION 1 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json"
+          },
+          "json": {
+            "QueryResponse": {
+              "Customer": [
+                {
+                  "Id": "2",
+                  "SyncToken": "0",
+                  "DisplayName": "Example Studio",
+                  "Active": true,
+                  "Balance": 40,
+                  "PrimaryEmailAddr": {
+                    "Address": "billing2@example.com"
+                  },
+                  "MetaData": {
+                    "CreateTime": "2026-01-05T09:00:00-07:00",
+                    "LastUpdatedTime": "2026-02-25T08:30:00-07:00"
+                  }
+                }
+              ],
+              "startPosition": 1,
+              "maxResults": 1
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        },
+        {
+          "path": "/v3/company/1234567890/query",
+          "query": {
+            "query": "SELECT * FROM Invoice WHERE MetaData.LastUpdatedTime >= '2026-02-20T18:00:00Z' ORDERBY Id STARTPOSITION 1 MAXRESULTS 2",
+            "minorversion": "75"
+          },
+          "headers": {
+            "Authorization": "Bearer qb-access-fixture",
+            "Accept": "application/json"
+          },
+          "json": {
+            "Fault": {
+              "type": "ValidationFault",
+              "Error": [
+                {
+                  "Message": "Time value is incorrect",
+                  "code": "300",
+                  "element": "query"
+                }
+              ]
+            },
+            "time": "2026-03-01T00:00:00.000-07:00"
+          }
+        }
+      ],
+      "fails": "QuickBooks answered the query with an error."
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth2/v1/tokens/bearer",
+          "headers": {
+            "Authorization": "Basic cWItY2xpZW50LWlkOnFiLWNsaWVudC1zZWNyZXQtZml4dHVyZQ=="
+          },
+          "form": {
+            "grant_type": "refresh_token",
+            "refresh_token": "qb-refresh-fixture"
+          },
+          "json": {
+            "error": "invalid_grant"
+          },
+          "status": 400
+        }
+      ],
+      "fails": "CLY-EXECUTION-OAUTH-TOKEN-ENDPOINT"
+    }
+  ]
+}

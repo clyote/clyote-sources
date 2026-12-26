@@ -1,0 +1,277 @@
+{
+  "source": "linkedin-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.linkedin.com/",
+    "https://www.linkedin.com/"
+  ],
+  "config": {
+    "account_id": "1000000001",
+    "start_date": "{today-9}",
+    "lookback_days": 2
+  },
+  "secrets": {
+    "access_token": "FAKE-access-token-for-tests"
+  },
+  "streams": {
+    "campaign_analytics_daily": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/rest/adAnalytics",
+          "query": {
+            "q": "analytics",
+            "pivot": "CAMPAIGN",
+            "timeGranularity": "DAILY",
+            "dateRange": "(start:(year:{today-9:year},month:{today-9:month},day:{today-9:day}),end:(year:{today-3:year},month:{today-3:month},day:{today-3:day}))",
+            "accounts": "List(urn:li:sponsoredAccount:1000000001)",
+            "fields": "dateRange,pivotValues,impressions,clicks,costInLocalCurrency,costInUsd,landingPageClicks,totalEngagements,reactions,comments,shares,follows,videoViews,videoStarts,videoCompletions,externalWebsiteConversions,oneClickLeads,oneClickLeadFormOpens,opens,sends"
+          },
+          "headers": {
+            "Linkedin-Version": "202611",
+            "X-Restli-Protocol-Version": "2.0.0",
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "elements": [
+              {
+                "dateRange": {
+                  "start": {
+                    "year": "{today-9:year_number}",
+                    "month": "{today-9:month_number}",
+                    "day": "{today-9:day_number}"
+                  },
+                  "end": {
+                    "year": "{today-9:year_number}",
+                    "month": "{today-9:month_number}",
+                    "day": "{today-9:day_number}"
+                  }
+                },
+                "pivotValues": [
+                  "urn:li:sponsoredCampaign:4000000001"
+                ],
+                "impressions": 165,
+                "clicks": 3,
+                "costInLocalCurrency": "19.9",
+                "costInUsd": "0.0"
+              },
+              {
+                "dateRange": {
+                  "start": {
+                    "year": "{today-5:year_number}",
+                    "month": "{today-5:month_number}",
+                    "day": "{today-5:day_number}"
+                  },
+                  "end": {
+                    "year": "{today-5:year_number}",
+                    "month": "{today-5:month_number}",
+                    "day": "{today-5:day_number}"
+                  }
+                },
+                "pivotValues": [
+                  "urn:li:sponsoredCampaign:4000000001"
+                ],
+                "impressions": 6,
+                "clicks": 3,
+                "costInLocalCurrency": "1",
+                "costInUsd": "0.0"
+              }
+            ],
+            "paging": {
+              "start": 0,
+              "count": 10,
+              "links": []
+            }
+          }
+        },
+        {
+          "path": "/rest/adAnalytics",
+          "query": {
+            "q": "analytics",
+            "pivot": "CAMPAIGN",
+            "timeGranularity": "DAILY",
+            "dateRange": "(start:(year:{today-2:year},month:{today-2:month},day:{today-2:day}),end:(year:{today:year},month:{today:month},day:{today:day}))",
+            "accounts": "List(urn:li:sponsoredAccount:1000000001)",
+            "fields": "dateRange,pivotValues,impressions,clicks,costInLocalCurrency,costInUsd,landingPageClicks,totalEngagements,reactions,comments,shares,follows,videoViews,videoStarts,videoCompletions,externalWebsiteConversions,oneClickLeads,oneClickLeadFormOpens,opens,sends"
+          },
+          "headers": {
+            "Linkedin-Version": "202611",
+            "X-Restli-Protocol-Version": "2.0.0",
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "elements": [],
+            "paging": {
+              "start": 0,
+              "count": 10,
+              "links": []
+            }
+          }
+        }
+      ],
+      "rows": {
+        "campaign_analytics_daily": {
+          "key": [
+            "campaignUrn",
+            "date"
+          ],
+          "rows": [
+            {
+              "campaignUrn": "urn:li:sponsoredCampaign:4000000001",
+              "date": "{today-9}",
+              "impressions": 165,
+              "clicks": 3,
+              "costInLocalCurrency": 19.9,
+              "costInUsd": 0,
+              "videoViews": null
+            },
+            {
+              "campaignUrn": "urn:li:sponsoredCampaign:4000000001",
+              "date": "{today-5}",
+              "impressions": 6,
+              "clicks": 3,
+              "costInLocalCurrency": 1,
+              "costInUsd": 0,
+              "videoViews": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/rest/adAnalytics",
+          "query": {
+            "q": "analytics",
+            "pivot": "CAMPAIGN",
+            "timeGranularity": "DAILY",
+            "dateRange": "(start:(year:{today-7:year},month:{today-7:month},day:{today-7:day}),end:(year:{today-1:year},month:{today-1:month},day:{today-1:day}))",
+            "accounts": "List(urn:li:sponsoredAccount:1000000001)",
+            "fields": "dateRange,pivotValues,impressions,clicks,costInLocalCurrency,costInUsd,landingPageClicks,totalEngagements,reactions,comments,shares,follows,videoViews,videoStarts,videoCompletions,externalWebsiteConversions,oneClickLeads,oneClickLeadFormOpens,opens,sends"
+          },
+          "headers": {
+            "Linkedin-Version": "202611",
+            "X-Restli-Protocol-Version": "2.0.0",
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "elements": [
+              {
+                "dateRange": {
+                  "start": {
+                    "year": "{today-5:year_number}",
+                    "month": "{today-5:month_number}",
+                    "day": "{today-5:day_number}"
+                  },
+                  "end": {
+                    "year": "{today-5:year_number}",
+                    "month": "{today-5:month_number}",
+                    "day": "{today-5:day_number}"
+                  }
+                },
+                "pivotValues": [
+                  "urn:li:sponsoredCampaign:4000000001"
+                ],
+                "impressions": 8,
+                "clicks": 3,
+                "costInLocalCurrency": "1.5",
+                "costInUsd": "0.0"
+              },
+              {
+                "dateRange": {
+                  "start": {
+                    "year": "{today-1:year_number}",
+                    "month": "{today-1:month_number}",
+                    "day": "{today-1:day_number}"
+                  },
+                  "end": {
+                    "year": "{today-1:year_number}",
+                    "month": "{today-1:month_number}",
+                    "day": "{today-1:day_number}"
+                  }
+                },
+                "pivotValues": [
+                  "urn:li:sponsoredCampaign:4000000001"
+                ],
+                "impressions": 4,
+                "clicks": 3,
+                "costInLocalCurrency": "2",
+                "costInUsd": "0.0"
+              }
+            ],
+            "paging": {
+              "start": 0,
+              "count": 10,
+              "links": []
+            }
+          }
+        },
+        {
+          "path": "/rest/adAnalytics",
+          "query": {
+            "q": "analytics",
+            "pivot": "CAMPAIGN",
+            "timeGranularity": "DAILY",
+            "dateRange": "(start:(year:{today:year},month:{today:month},day:{today:day}),end:(year:{today:year},month:{today:month},day:{today:day}))",
+            "accounts": "List(urn:li:sponsoredAccount:1000000001)",
+            "fields": "dateRange,pivotValues,impressions,clicks,costInLocalCurrency,costInUsd,landingPageClicks,totalEngagements,reactions,comments,shares,follows,videoViews,videoStarts,videoCompletions,externalWebsiteConversions,oneClickLeads,oneClickLeadFormOpens,opens,sends"
+          },
+          "headers": {
+            "Linkedin-Version": "202611",
+            "X-Restli-Protocol-Version": "2.0.0",
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "elements": [],
+            "paging": {
+              "start": 0,
+              "count": 10,
+              "links": []
+            }
+          }
+        }
+      ],
+      "rows": {
+        "campaign_analytics_daily": {
+          "key": [
+            "campaignUrn",
+            "date"
+          ],
+          "rows": [
+            {
+              "campaignUrn": "urn:li:sponsoredCampaign:4000000001",
+              "date": "{today-9}",
+              "impressions": 165,
+              "clicks": 3,
+              "costInLocalCurrency": 19.9,
+              "costInUsd": 0,
+              "videoViews": null
+            },
+            {
+              "campaignUrn": "urn:li:sponsoredCampaign:4000000001",
+              "date": "{today-5}",
+              "impressions": 8,
+              "clicks": 3,
+              "costInLocalCurrency": 1.5,
+              "costInUsd": 0,
+              "videoViews": null
+            },
+            {
+              "campaignUrn": "urn:li:sponsoredCampaign:4000000001",
+              "date": "{today-1}",
+              "impressions": 4,
+              "clicks": 3,
+              "costInLocalCurrency": 2,
+              "costInUsd": 0,
+              "videoViews": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

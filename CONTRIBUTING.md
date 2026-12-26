@@ -18,8 +18,10 @@ In a fixture, each run lists the requests expected, in order, and the answer to 
 - A request body is named as `form` or `body_json` and compared whole. `ignore` lists fields of it that must be sent with any value, such as a signed `assertion`.
 - A secret is a text, or an object that is written as JSON. `{fake_rsa_key}` in it becomes a throwaway key made for the run: no private key is committed.
 - A run with `"fails": "<text>"` must end with an error that contains the text, for example a wrong credential.
-- `{today}`, `{today-7}` and `{today-7:ymd}` are dates counted from the day of the run, in UTC, for a manifest that reads up to the present. `{today-7:unix}` is the second that day begins, and `"{today-7:unix_number}"`, quotes included, becomes the same as a number.
+- `{today}`, `{today-7}` and `{today-7:ymd}` are dates counted from the day of the run, in UTC, for a manifest that reads up to the present. `{today-7:unix}` is the second that day begins, and `"{today-7:unix_number}"`, quotes included, becomes the same as a number. `{today-7:year}`, `{today-7:month}` and `{today-7:day}` are the parts of that date, without leading zeros; `"{today-7:year_number}"` and its like, quotes included, are the same parts as numbers.
 - `ignore_query` lists query parameters that must be sent with any value, such as the present time as the end of a window.
+- `"without_rotation": true` runs a manifest that has `rotate: true` without that line, because Clyote stores a rotated refresh token only in Google Secret Manager. Keep a second fixture that runs the manifest as published and expects it to fail before any request.
+- A query parameter that is sent once for each value, such as `id=a&id=b`, is expected as a list, `"id": ["a", "b"]`.
 - A fixture whose manifest needs a newer Clyote than the binary given is skipped, and the output says so.
 
 ## An API version with an end

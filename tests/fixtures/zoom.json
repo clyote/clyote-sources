@@ -1,0 +1,444 @@
+{
+  "source": "zoom",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.zoom.us/",
+    "https://zoom.us/"
+  ],
+  "config": {
+    "account_id": "zoom-account-id",
+    "client_id": "zoom-client-id"
+  },
+  "secrets": {
+    "client_secret": "zoom-client-secret-fixture"
+  },
+  "streams": {
+    "users": "full_refresh",
+    "groups": "full_refresh",
+    "group_members": "full_refresh",
+    "meetings": "full_refresh",
+    "webinars": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "query": {
+            "grant_type": "account_credentials",
+            "account_id": "zoom-account-id"
+          },
+          "headers": {
+            "Authorization": "Basic em9vbS1jbGllbnQtaWQ6em9vbS1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "json": {
+            "access_token": "zoom-access-fixture",
+            "token_type": "bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "active",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "users-page-2",
+            "users": [
+              {
+                "id": "u-1",
+                "email": "ana@example.com",
+                "first_name": "Ana",
+                "last_name": "Example",
+                "type": 2,
+                "status": "active",
+                "created_at": "2025-01-10T12:00:00Z",
+                "group_ids": [
+                  "g-1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "active",
+            "page_size": "300",
+            "next_page_token": "users-page-2"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "users": [
+              {
+                "id": "u-2",
+                "email": "bruno@example.com",
+                "first_name": "Bruno",
+                "last_name": "Example",
+                "type": 2,
+                "status": "active",
+                "created_at": "2025-01-10T12:00:00Z",
+                "group_ids": [
+                  "g-1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "inactive",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "users": [
+              {
+                "id": "u-3",
+                "email": "carla@example.com",
+                "first_name": "Carla",
+                "last_name": "Example",
+                "type": 2,
+                "status": "inactive",
+                "created_at": "2025-01-10T12:00:00Z",
+                "group_ids": [
+                  "g-1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/groups",
+          "query": {
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "groups": [
+              {
+                "id": "g-1",
+                "name": "Sales",
+                "total_members": 2
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/groups",
+          "query": {
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "groups": [
+              {
+                "id": "g-1",
+                "name": "Sales",
+                "total_members": 2
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/groups/g-1/members",
+          "query": {
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "members": [
+              {
+                "id": "u-1",
+                "email": "ana@example.com",
+                "type": 2
+              },
+              {
+                "id": "u-2",
+                "email": "bruno@example.com",
+                "type": 2
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/users",
+          "query": {
+            "status": "active",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "users": [
+              {
+                "id": "u-1",
+                "email": "ana@example.com",
+                "first_name": "Ana",
+                "last_name": "Example",
+                "type": 2,
+                "status": "active",
+                "created_at": "2025-01-10T12:00:00Z",
+                "group_ids": [
+                  "g-1"
+                ]
+              },
+              {
+                "id": "u-2",
+                "email": "bruno@example.com",
+                "first_name": "Bruno",
+                "last_name": "Example",
+                "type": 2,
+                "status": "active",
+                "created_at": "2025-01-10T12:00:00Z",
+                "group_ids": [
+                  "g-1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/users/u-1/meetings",
+          "query": {
+            "type": "scheduled",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "meetings-page-2",
+            "meetings": [
+              {
+                "uuid": "m-uuid-1",
+                "id": 1001,
+                "host_id": "u-1",
+                "topic": "Weekly review",
+                "type": 2,
+                "start_time": "2027-01-05T10:00:00Z",
+                "duration": 30,
+                "timezone": "UTC",
+                "created_at": "2026-12-01T09:00:00Z",
+                "join_url": "https://example.com/j/1001"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/users/u-1/meetings",
+          "query": {
+            "type": "scheduled",
+            "page_size": "300",
+            "next_page_token": "meetings-page-2"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "meetings": [
+              {
+                "uuid": "m-uuid-2",
+                "id": 1002,
+                "host_id": "u-1",
+                "topic": "Weekly review",
+                "type": 2,
+                "start_time": "2027-01-05T10:00:00Z",
+                "duration": 30,
+                "timezone": "UTC",
+                "created_at": "2026-12-01T09:00:00Z",
+                "join_url": "https://example.com/j/1002"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/users/u-2/meetings",
+          "query": {
+            "type": "scheduled",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "code": 3161,
+            "message": "Meeting hosting and scheduling capabilities are not allowed for your user account."
+          },
+          "status": 400
+        },
+        {
+          "path": "/v2/users/u-1/webinars",
+          "query": {
+            "type": "scheduled",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "code": 200,
+            "message": "Webinar plan is missing. Please subscribe to the webinar plan and enable webinar for this user."
+          },
+          "status": 400
+        },
+        {
+          "path": "/v2/users/u-2/webinars",
+          "query": {
+            "type": "scheduled",
+            "page_size": "300"
+          },
+          "headers": {
+            "Authorization": "Bearer zoom-access-fixture"
+          },
+          "json": {
+            "page_size": 300,
+            "next_page_token": "",
+            "webinars": [
+              {
+                "uuid": "w-uuid-1",
+                "id": 2001,
+                "host_id": "u-2",
+                "topic": "Weekly review",
+                "type": 2,
+                "start_time": "2027-01-05T10:00:00Z",
+                "duration": 30,
+                "timezone": "UTC",
+                "created_at": "2026-12-01T09:00:00Z",
+                "join_url": "https://example.com/j/2001"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "u-1",
+              "status": "active"
+            },
+            {
+              "id": "u-2"
+            },
+            {
+              "id": "u-3",
+              "status": "inactive"
+            }
+          ]
+        },
+        "groups": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "g-1",
+              "total_members": 2
+            }
+          ]
+        },
+        "group_members": {
+          "key": [
+            "group_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "group_id": "g-1",
+              "id": "u-1"
+            },
+            {
+              "group_id": "g-1",
+              "id": "u-2"
+            }
+          ]
+        },
+        "meetings": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1001,
+              "host_id": "u-1",
+              "start_time": "2027-01-05T10:00:00Z"
+            },
+            {
+              "id": 1002
+            }
+          ]
+        },
+        "webinars": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 2001,
+              "host_id": "u-2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "query": {
+            "grant_type": "account_credentials",
+            "account_id": "zoom-account-id"
+          },
+          "headers": {
+            "Authorization": "Basic em9vbS1jbGllbnQtaWQ6em9vbS1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "json": {
+            "reason": "Invalid client_id or client_secret",
+            "error": "invalid_client"
+          },
+          "status": 401
+        }
+      ],
+      "fails": "CLY-EXECUTION-SESSION-LOGIN-ENDPOINT"
+    }
+  ]
+}

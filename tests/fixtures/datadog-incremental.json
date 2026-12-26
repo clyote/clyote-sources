@@ -1,0 +1,212 @@
+{
+  "source": "datadog",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.{{ config.site }}/"
+  ],
+  "config": {
+    "site": "datadoghq.com",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-datadog-api-key",
+    "application_key": "FAKE-datadog-application-key"
+  },
+  "streams": {
+    "events": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/events",
+          "query": {
+            "sort": "timestamp",
+            "page[limit]": "1000",
+            "filter[from]": "1767225600000"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "AAAA1",
+                "type": "event",
+                "attributes": {
+                  "attributes": {
+                    "title": "First",
+                    "monitor_id": 101
+                  },
+                  "message": "Sample event",
+                  "status": "info",
+                  "host": "sample-host",
+                  "service": "sample-service",
+                  "tags": [
+                    "env:example"
+                  ],
+                  "timestamp": "2026-03-01T10:00:00.000Z"
+                }
+              }
+            ],
+            "meta": {
+              "elapsed": 5,
+              "status": "done",
+              "page": {
+                "after": "FAKE-cursor-2"
+              }
+            }
+          },
+          "ignore_query": [
+            "filter[to]"
+          ]
+        },
+        {
+          "path": "/api/v2/events",
+          "query": {
+            "sort": "timestamp",
+            "page[limit]": "1000",
+            "filter[from]": "1767225600000",
+            "page[cursor]": "FAKE-cursor-2"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "AAAA2",
+                "type": "event",
+                "attributes": {
+                  "attributes": {
+                    "title": "Second",
+                    "monitor_id": 101
+                  },
+                  "message": "Sample event",
+                  "status": "info",
+                  "host": "sample-host",
+                  "service": "sample-service",
+                  "tags": [
+                    "env:example"
+                  ],
+                  "timestamp": "2026-03-02T11:00:00.500Z"
+                }
+              }
+            ],
+            "meta": {
+              "elapsed": 5,
+              "status": "done"
+            }
+          },
+          "ignore_query": [
+            "filter[to]"
+          ]
+        }
+      ],
+      "rows": {
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "AAAA1"
+            },
+            {
+              "id": "AAAA2",
+              "timestamp": "2026-03-02T11:00:00.500Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/events",
+          "query": {
+            "sort": "timestamp",
+            "page[limit]": "1000",
+            "filter[from]": "1772362800500"
+          },
+          "headers": {
+            "DD-API-KEY": "FAKE-datadog-api-key",
+            "DD-APPLICATION-KEY": "FAKE-datadog-application-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "AAAA2",
+                "type": "event",
+                "attributes": {
+                  "attributes": {
+                    "title": "Second",
+                    "monitor_id": 101
+                  },
+                  "message": "Sample event",
+                  "status": "info",
+                  "host": "sample-host",
+                  "service": "sample-service",
+                  "tags": [
+                    "env:example"
+                  ],
+                  "timestamp": "2026-03-02T11:00:00.500Z"
+                }
+              },
+              {
+                "id": "AAAA3",
+                "type": "event",
+                "attributes": {
+                  "attributes": {
+                    "title": "Third",
+                    "monitor_id": 101
+                  },
+                  "message": "Sample event",
+                  "status": "info",
+                  "host": "sample-host",
+                  "service": "sample-service",
+                  "tags": [
+                    "env:example"
+                  ],
+                  "timestamp": "2026-03-03T09:00:00Z"
+                }
+              }
+            ],
+            "meta": {
+              "elapsed": 5,
+              "status": "done"
+            }
+          },
+          "ignore_query": [
+            "filter[to]"
+          ]
+        }
+      ],
+      "rows": {
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "AAAA1"
+            },
+            {
+              "id": "AAAA2"
+            },
+            {
+              "id": "AAAA3",
+              "title": "Third"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

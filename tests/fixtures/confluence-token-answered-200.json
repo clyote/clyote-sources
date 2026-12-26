@@ -1,0 +1,46 @@
+{
+  "source": "confluence",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}/"
+  ],
+  "config": {
+    "site": "example.atlassian.net",
+    "email": "reader@example.com"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "spaces": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "config_error",
+      "exchanges": [
+        {
+          "path": "/wiki/api/v2/spaces",
+          "query": {
+            "limit": "250",
+            "sort": "id",
+            "description-format": "plain"
+          },
+          "headers": {
+            "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
+            "Accept": "application/json"
+          },
+          "json": {
+            "results": [],
+            "_links": {
+              "base": "https://example.atlassian.net/wiki"
+            }
+          },
+          "response_headers": {
+            "X-Seraph-LoginReason": "AUTHENTICATED_FAILED"
+          }
+        }
+      ]
+    }
+  ]
+}

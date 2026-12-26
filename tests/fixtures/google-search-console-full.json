@@ -1,0 +1,875 @@
+{
+  "source": "google-search-console",
+  "version": "0.1.0",
+  "hosts": [
+    "https://www.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "site_url": "sc-domain:example.com",
+    "start_date": "{today-4}",
+    "page_size": 2
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "sites": "full_refresh",
+    "sitemaps": "full_refresh",
+    "search_by_date": "full_refresh",
+    "search_by_country_device": "full_refresh",
+    "search_by_query": "full_refresh",
+    "search_by_page": "full_refresh",
+    "search_by_page_query": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "siteEntry": [
+              {
+                "siteUrl": "sc-domain:example.com",
+                "permissionLevel": "siteRestrictedUser"
+              },
+              {
+                "siteUrl": "https://www.example.com/",
+                "permissionLevel": "siteOwner"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/sitemaps",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "sitemap": [
+              {
+                "path": "https://www.example.com/sitemap.xml",
+                "lastSubmitted": "2026-01-05T10:00:00.000Z",
+                "isPending": false,
+                "isSitemapsIndex": false,
+                "type": "sitemap",
+                "lastDownloaded": "2026-01-06T11:30:00.000Z",
+                "warnings": "2",
+                "errors": "0",
+                "contents": [
+                  {
+                    "type": "web",
+                    "submitted": "14",
+                    "indexed": "0"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}"
+                ],
+                "clicks": 10,
+                "impressions": 200,
+                "ctr": 0.05,
+                "position": 7.5
+              },
+              {
+                "keys": [
+                  "{today-3}"
+                ],
+                "clicks": 12.0,
+                "impressions": 240.0,
+                "ctr": 0.05,
+                "position": 7.1
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-2}"
+                ],
+                "clicks": 3,
+                "impressions": 90,
+                "ctr": 0.033,
+                "position": 8.0
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 4
+          },
+          "json": {
+            "rows": [],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "country",
+              "device"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}",
+                  "nld",
+                  "MOBILE"
+                ],
+                "clicks": 6,
+                "impressions": 100,
+                "ctr": 0.06,
+                "position": 6.0
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "country",
+              "device"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}",
+                  "null"
+                ],
+                "clicks": 4,
+                "impressions": 50,
+                "ctr": 0.08,
+                "position": 2.0
+              },
+              {
+                "keys": [
+                  "{today-4}",
+                  "1.50"
+                ],
+                "clicks": 2,
+                "impressions": 20,
+                "ctr": 0.1,
+                "position": 3.0
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}",
+                  "true"
+                ],
+                "clicks": 1,
+                "impressions": 9,
+                "ctr": 0.111,
+                "position": 4.0
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 4
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}",
+                  "None"
+                ],
+                "clicks": 1,
+                "impressions": 8,
+                "ctr": 0.125,
+                "position": 5.0
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 6
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-3}",
+            "endDate": "{today-3}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-3}",
+                  "007"
+                ],
+                "clicks": 1,
+                "impressions": 5,
+                "ctr": 0.2,
+                "position": 1.0
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-3}",
+            "endDate": "{today-3}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-2}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "page"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}",
+                  "https://www.example.com/a?b=1&c=2"
+                ],
+                "clicks": 5,
+                "impressions": 60,
+                "ctr": 0.083,
+                "position": 4.0
+              }
+            ],
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "page"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-3}",
+            "endDate": "{today-3}",
+            "dimensions": [
+              "date",
+              "page"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-2}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "page"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "page",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}",
+                  "https://www.example.com/",
+                  "example shop"
+                ],
+                "clicks": 5,
+                "impressions": 60,
+                "ctr": 0.083,
+                "position": 4.0
+              }
+            ],
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "page",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 2
+          },
+          "json": {
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-3}",
+            "endDate": "{today-3}",
+            "dimensions": [
+              "date",
+              "page",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "auto"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/sc-domain%3Aexample.com/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-2}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "page",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "auto",
+            "rowLimit": 2,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "auto"
+          }
+        }
+      ],
+      "rows": {
+        "sites": {
+          "key": [
+            "siteUrl"
+          ],
+          "rows": [
+            {
+              "siteUrl": "sc-domain:example.com",
+              "permissionLevel": "siteRestrictedUser"
+            },
+            {
+              "siteUrl": "https://www.example.com/",
+              "permissionLevel": "siteOwner"
+            }
+          ]
+        },
+        "sitemaps": {
+          "key": [
+            "path"
+          ],
+          "rows": [
+            {
+              "site_url": "sc-domain:example.com",
+              "path": "https://www.example.com/sitemap.xml",
+              "errors": 0,
+              "warnings": 2,
+              "isPending": false,
+              "type": "sitemap"
+            }
+          ]
+        },
+        "search_by_date": {
+          "key": [
+            "date"
+          ],
+          "rows": [
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "clicks": 10,
+              "impressions": 200,
+              "ctr": 0.05,
+              "position": 7.5
+            },
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-3}",
+              "clicks": 12,
+              "impressions": 240,
+              "ctr": 0.05,
+              "position": 7.1
+            },
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-2}",
+              "clicks": 3,
+              "impressions": 90,
+              "ctr": 0.033,
+              "position": 8
+            }
+          ]
+        },
+        "search_by_country_device": {
+          "key": [
+            "date",
+            "country",
+            "device"
+          ],
+          "rows": [
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "country": "nld",
+              "device": "MOBILE",
+              "clicks": 6,
+              "impressions": 100,
+              "ctr": 0.06,
+              "position": 6
+            }
+          ]
+        },
+        "search_by_query": {
+          "key": [
+            "date",
+            "query"
+          ],
+          "rows": [
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "query": "null",
+              "clicks": 4,
+              "impressions": 50,
+              "ctr": 0.08,
+              "position": 2
+            },
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "query": "1.50",
+              "clicks": 2,
+              "impressions": 20,
+              "ctr": 0.1,
+              "position": 3
+            },
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "query": "true",
+              "clicks": 1,
+              "impressions": 9,
+              "ctr": 0.111,
+              "position": 4
+            },
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "query": "None",
+              "clicks": 1,
+              "impressions": 8,
+              "ctr": 0.125,
+              "position": 5
+            },
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-3}",
+              "query": "007",
+              "clicks": 1,
+              "impressions": 5,
+              "ctr": 0.2,
+              "position": 1
+            }
+          ]
+        },
+        "search_by_page": {
+          "key": [
+            "date",
+            "page"
+          ],
+          "rows": [
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "page": "https://www.example.com/a?b=1&c=2",
+              "clicks": 5,
+              "impressions": 60,
+              "ctr": 0.083,
+              "position": 4
+            }
+          ]
+        },
+        "search_by_page_query": {
+          "key": [
+            "date",
+            "page",
+            "query"
+          ],
+          "rows": [
+            {
+              "site_url": "sc-domain:example.com",
+              "search_type": "web",
+              "date": "{today-4}",
+              "page": "https://www.example.com/",
+              "query": "example shop",
+              "clicks": 5,
+              "impressions": 60,
+              "ctr": 0.083,
+              "position": 4
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

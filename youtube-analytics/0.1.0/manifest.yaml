@@ -1,0 +1,800 @@
+api_version: clyote/v1
+kind: manifest
+id: youtube-analytics
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  YouTube: the daily numbers of your channel and the totals of each of its videos, from the
+  YouTube Analytics API (`v2` `reports.query`), with the channel and its uploaded videos from
+  the YouTube Data API (`v3`) to name them. Read only.
+
+  Sign-in is OAuth with a refresh token, as the owner of the channel. A service account does not
+  work: Google says that it cannot act as a YouTube channel (only as a content owner, which this
+  manifest does not read). API keys are not accepted either.
+  1. In the Google Cloud console, pick or make a project and enable the YouTube Analytics API and
+     the YouTube Data API v3 in it.
+  2. Configure the consent screen. While an external app is in "Testing", Google ends its refresh
+     token after 7 days: publish it ("In production"), or use an internal app where your
+     organisation allows that. An app that Google has not verified shows a warning at consent.
+  3. Under APIs and services, Credentials, create an OAuth client of the type Desktop app.
+  4. Ask for consent once, in a browser signed in with the account of the channel (choose the
+     channel, if the account has several). Open this address as one line, with your client ID:
+
+         https://accounts.google.com/o/oauth2/v2/auth?client_id=CLIENT_ID
+           &redirect_uri=http%3A//127.0.0.1%3A9004&response_type=code
+           &scope=https%3A//www.googleapis.com/auth/yt-analytics.readonly%20
+           https%3A//www.googleapis.com/auth/youtube.readonly
+
+     After consent the browser goes to `http://127.0.0.1:9004/?code=...`; nothing needs to
+     listen there, copy the `code` from the address bar (decode `%2F` as `/`). Then exchange it:
+
+         curl https://oauth2.googleapis.com/token -d grant_type=authorization_code \
+           -d code=CODE -d client_id=CLIENT_ID -d client_secret=CLIENT_SECRET \
+           -d redirect_uri=http://127.0.0.1:9004
+
+     The answer holds `refresh_token`. Keep it, and the client secret, as you keep a password.
+
+  The two scopes are the read-only ones the calls need. The refresh token does not change when it
+  is used, so it can stay in an environment variable. It stops working when you revoke the
+  access, when it is not used for six months, and in the other cases Google lists.
+
+      export YOUTUBE_CLIENT_SECRET=...
+      export YOUTUBE_REFRESH_TOKEN=...
+      clyote create pipeline work --source youtube-analytics \
+        --source-value client_id=CLIENT_ID --source-value start_date=2026-01-01 \
+        --source-secret client_secret=env:YOUTUBE_CLIENT_SECRET \
+        --source-secret refresh_token=env:YOUTUBE_REFRESH_TOKEN
+
+  `channel_daily` has one row for each day with views, engaged views, minutes watched, average
+  view duration (seconds) and percentage, likes, dislikes, comments, shares and subscribers
+  gained and lost. Days are those of California (Pacific time). It is asked one day a request,
+  because the report answers its rows as lists without names, which this Clyote cannot split into
+  rows, so each request asks for one row: a year of history is 365 requests. It can be read incrementally:
+  `clyote create pipeline` writes it as `full_refresh`, and under `- name: channel_daily` in the
+  Pipeline write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  An incremental run reads the last `lookback_days` days again (7 unless you set it). Google says
+  that the numbers are 48 to 72 hours behind, so the most recent days have no row yet; the run
+  asks up to two days before today. A day that Google finishes after a later day was already
+  read, outside the days read again, is not read again: a full refresh brings it.
+
+  `video_totals` has one row for each uploaded video, with the same measures over the time from
+  `start_date` to two days before today (averages stay averages). Subscribers gained and lost
+  count only those from the page of that video, so their sum is lower than in `channel_daily`.
+  `end_date` is the day asked for, and the last days may not be in the numbers yet. It is one
+  request a video on every run and is read in full only. A video with nothing to report in that
+  time has no row.
+
+  `channels` and `videos` are read whole. `videos` holds the videos of the uploads playlist of
+  the channel, asked for 50 at a time; a deleted video leaves it, and its numbers leave
+  `video_totals` but stay in the days of `channel_daily`. The documentation read does not say
+  whether private and unlisted videos are in the uploads playlist. `statistics` counts
+  (`view_count` and the like) are those of the moment of the run, and the subscriber count is
+  rounded by YouTube to three figures. Google may hold back numbers that are too small to keep
+  people unknown.
+
+  A Pipeline with no `limits` block stops at 100 requests, 100 pages and 1,000 partitions: a
+  channel with many videos, or a long first read, needs higher `limits.max_requests`,
+  `limits.max_pages` and `limits.max_partitions`, or, for `channel_daily`, an incremental stream
+  and `clyote run --max-runs`, which continues where the run before stopped. A full refresh that
+  reaches a limit fails and leaves the table as it was.
+
+  The Data API gives a project 10,000 units a day unless Google raised it; each request here
+  costs one. The Analytics API counts its requests against a quota shown in the console. A rate
+  error is tried again a few times; a spent daily quota fails the run.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config. For a channel with no uploaded video YouTube may answer that the playlist does not
+  exist, which fails the run: leave out `videos` and `video_totals`.
+
+  Not covered: numbers by video and day, by country, device, traffic source or viewer, revenue and
+  ad metrics (they need another scope and a channel in the Partner Program), playlist reports,
+  groups, content owner reports, the bulk Reporting API, and more than one channel in a Pipeline.
+
+  Written from the public documentation, without access to a channel. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://developers.google.com/youtube/analytics/reference/reports/query
+  https://developers.google.com/youtube/analytics/channel_reports
+  https://developers.google.com/youtube/analytics/dimensions
+  https://developers.google.com/youtube/analytics/metrics
+  https://developers.google.com/youtube/analytics/data_model
+  https://developers.google.com/youtube/analytics/revision_history
+  https://developers.google.com/youtube/reporting/guides/authorization
+  https://developers.google.com/identity/protocols/oauth2
+  https://developers.google.com/identity/protocols/oauth2/native-app
+  https://developers.google.com/youtube/data/reference/rest/v3/channels/list
+  https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/list
+  https://developers.google.com/youtube/data/reference/rest/v3/videos/list
+  https://developers.google.com/youtube/data/determine_quota_cost
+  https://youtube.googleapis.com/$discovery/rest?version=v3
+
+  The names of the service belong to their owner and imply no endorsement.
+questions:
+  - "How many views and watch minutes did each week of the last three months have?"
+  - "On which days did the channel gain or lose the most subscribers?"
+  - "Which videos had the most views and watch time since the start date?"
+  - "Which videos were watched through the furthest?"
+  - "Which videos of the last 90 days have the most comments and likes for their views?"
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - client_id
+    - client_secret
+    - refresh_token
+    - start_date
+  properties:
+    client_id:
+      description: The ID of the OAuth client.
+      type: string
+      minLength: 1
+    client_secret:
+      description: The secret of the OAuth client.
+      type: string
+      secret: true
+    refresh_token:
+      description: The refresh token of the owner of the channel.
+      type: string
+      secret: true
+    start_date:
+      description: The first day of the numbers, `YYYY-MM-DD`.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+    lookback_days:
+      description: Days that an incremental run reads again.
+      type: integer
+      minimum: 1
+      maximum: 60
+      default: 7
+base_url: https://youtube.googleapis.com/youtube/v3/
+auth:
+  type: oauth2_refresh_token
+  token_url: https://oauth2.googleapis.com/token
+  client_id: "{{ config.client_id }}"
+  client_secret: "{{ config.client_secret }}"
+  refresh_token: "{{ config.refresh_token }}"
+retry:
+  max_attempts: 4
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 600
+    - exponential:
+        factor: 5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: retry
+      predicate: >-
+        {{ response.error.errors[0].reason in ['rateLimitExceeded', 'userRateLimitExceeded'] }}
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "YouTube refused the request: {{ response.error.message }}"
+    - action: fail
+      http_codes:
+        - 400
+        - 404
+      error_message: "YouTube refused the request: {{ response.error.message }}"
+check:
+  stream_names:
+    - channels
+parent_streams:
+  - name: uploads
+    path: playlistItems
+    params:
+      part: contentDetails
+      maxResults: "50"
+    records_path:
+      - items
+    partitions:
+      resolve:
+        parent_stream: channels
+        parent_key: uploads_playlist_id
+        param: playlistId
+        inject_into: request_parameter
+    pagination:
+      type: cursor
+      cursor_path:
+        - nextPageToken
+      param: pageToken
+      stop_condition: "{{ not response.nextPageToken }}"
+    transformations:
+      add_fields:
+        video_id:
+          value: "{{ record.contentDetails.videoId }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        video_id:
+          type:
+            - string
+            - "null"
+streams:
+  - name: channels
+    path: channels
+    params:
+      part: snippet,contentDetails,statistics
+      mine: "true"
+      maxResults: "50"
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - nextPageToken
+      param: pageToken
+      stop_condition: "{{ not response.nextPageToken }}"
+    transformations:
+      add_fields:
+        title:
+          value: "{{ record.snippet.title }}"
+          value_type: string
+        description:
+          value: "{{ record.snippet.description }}"
+          value_type: string
+        custom_url:
+          value: "{{ record.snippet.customUrl }}"
+          value_type: string
+        country:
+          value: "{{ record.snippet.country }}"
+          value_type: string
+        published_at:
+          value: "{{ record.snippet.publishedAt }}"
+          value_type: string
+        uploads_playlist_id:
+          value: "{{ record.contentDetails.relatedPlaylists.uploads }}"
+          value_type: string
+        view_count:
+          value: "{{ record.statistics.viewCount }}"
+          value_type: integer
+        subscriber_count:
+          value: "{{ record.statistics.subscriberCount }}"
+          value_type: integer
+        hidden_subscriber_count:
+          value: "{{ record.statistics.hiddenSubscriberCount }}"
+          value_type: boolean
+        video_count:
+          value: "{{ record.statistics.videoCount }}"
+          value_type: integer
+      remove_fields:
+        - kind
+        - etag
+        - snippet
+        - contentDetails
+        - statistics
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        custom_url:
+          type:
+            - string
+            - "null"
+        country:
+          type:
+            - string
+            - "null"
+        published_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        uploads_playlist_id:
+          type:
+            - string
+            - "null"
+        view_count:
+          type:
+            - integer
+            - "null"
+        subscriber_count:
+          type:
+            - integer
+            - "null"
+        hidden_subscriber_count:
+          type:
+            - boolean
+            - "null"
+        video_count:
+          type:
+            - integer
+            - "null"
+  - name: videos
+    path: videos
+    params:
+      part: snippet,contentDetails,statistics,status
+    records_path:
+      - items
+    primary_key:
+      - id
+    partitions:
+      resolve:
+        parent_stream: uploads
+        parent_key: video_id
+        # Sent as `id=a&id=b`: Google's discovery document marks `id` as repeated.
+        param: id
+        inject_into: request_parameter
+      group_size: 50
+    transformations:
+      add_fields:
+        channel_id:
+          value: "{{ record.snippet.channelId }}"
+          value_type: string
+        title:
+          value: "{{ record.snippet.title }}"
+          value_type: string
+        description:
+          value: "{{ record.snippet.description }}"
+          value_type: string
+        published_at:
+          value: "{{ record.snippet.publishedAt }}"
+          value_type: string
+        category_id:
+          value: "{{ record.snippet.categoryId }}"
+          value_type: string
+        live_broadcast_content:
+          value: "{{ record.snippet.liveBroadcastContent }}"
+          value_type: string
+        duration:
+          value: "{{ record.contentDetails.duration }}"
+          value_type: string
+        definition:
+          value: "{{ record.contentDetails.definition }}"
+          value_type: string
+        privacy_status:
+          value: "{{ record.status.privacyStatus }}"
+          value_type: string
+        publish_at:
+          value: "{{ record.status.publishAt }}"
+          value_type: string
+        made_for_kids:
+          value: "{{ record.status.madeForKids }}"
+          value_type: boolean
+        view_count:
+          value: "{{ record.statistics.viewCount }}"
+          value_type: integer
+        like_count:
+          value: "{{ record.statistics.likeCount }}"
+          value_type: integer
+        dislike_count:
+          value: "{{ record.statistics.dislikeCount }}"
+          value_type: integer
+        comment_count:
+          value: "{{ record.statistics.commentCount }}"
+          value_type: integer
+        tags:
+          value: "{{ record.snippet.tags }}"
+      remove_fields:
+        - kind
+        - etag
+        - snippet
+        - contentDetails
+        - statistics
+        - status
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        channel_id:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        published_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        category_id:
+          type:
+            - string
+            - "null"
+        live_broadcast_content:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        definition:
+          type:
+            - string
+            - "null"
+        privacy_status:
+          type:
+            - string
+            - "null"
+        publish_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        made_for_kids:
+          type:
+            - boolean
+            - "null"
+        view_count:
+          type:
+            - integer
+            - "null"
+        like_count:
+          type:
+            - integer
+            - "null"
+        dislike_count:
+          type:
+            - integer
+            - "null"
+        comment_count:
+          type:
+            - integer
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+  - name: channel_daily
+    base_url: https://youtubeanalytics.googleapis.com/v2/
+    path: reports
+    params:
+      ids: channel==MINE
+      startDate: "{{ stream_interval.start_time }}"
+      endDate: "{{ stream_interval.end_time }}"
+      dimensions: day
+      metrics: views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,dislikes,comments,shares,subscribersGained,subscribersLost
+    records_path: []
+    primary_key:
+      - day
+    retry:
+      max_attempts: 4
+      max_total_wait_seconds: 600
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 600
+        - exponential:
+            factor: 5
+      rules:
+        # The rows have no names, so a report whose columns are not those asked for must not be read.
+        - action: fail
+          predicate: >-
+            {{ response.columnHeaders is defined and
+            response.columnHeaders | map(attribute='name') | join(',') != 'day,views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,dislikes,comments,shares,subscribersGained,subscribersLost' }}
+          error_message: "YouTube Analytics answered other columns than the ones asked for"
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: retry
+          predicate: >-
+            {{ response.error.errors[0].reason in ['rateLimitExceeded', 'userRateLimitExceeded'] }}
+        - action: fail
+          http_codes:
+            - 401
+            - 403
+          failure_type: config_error
+          error_message: "YouTube refused the request: {{ response.error.message }}"
+        - action: fail
+          http_codes:
+            - 400
+            - 404
+          error_message: "YouTube refused the request: {{ response.error.message }}"
+    incremental:
+      cursor_field: day
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      end:
+        datetime: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+        format: "%Y-%m-%d"
+      step: P1D
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    transformations:
+      add_fields:
+        day:
+          value: "{{ record.rows[0][0] }}"
+          value_type: string
+        views:
+          value: "{{ record.rows[0][1] | int if record.rows[0][1] is not none else none }}"
+          value_type: integer
+        engagedViews:
+          value: "{{ record.rows[0][2] | int if record.rows[0][2] is not none else none }}"
+          value_type: integer
+        estimatedMinutesWatched:
+          value: "{{ record.rows[0][3] | int if record.rows[0][3] is not none else none }}"
+          value_type: integer
+        averageViewDuration:
+          value: "{{ record.rows[0][4] | int if record.rows[0][4] is not none else none }}"
+          value_type: integer
+        averageViewPercentage:
+          value: "{{ record.rows[0][5] }}"
+          value_type: number
+        likes:
+          value: "{{ record.rows[0][6] | int if record.rows[0][6] is not none else none }}"
+          value_type: integer
+        dislikes:
+          value: "{{ record.rows[0][7] | int if record.rows[0][7] is not none else none }}"
+          value_type: integer
+        comments:
+          value: "{{ record.rows[0][8] | int if record.rows[0][8] is not none else none }}"
+          value_type: integer
+        shares:
+          value: "{{ record.rows[0][9] | int if record.rows[0][9] is not none else none }}"
+          value_type: integer
+        subscribersGained:
+          value: "{{ record.rows[0][10] | int if record.rows[0][10] is not none else none }}"
+          value_type: integer
+        subscribersLost:
+          value: "{{ record.rows[0][11] | int if record.rows[0][11] is not none else none }}"
+          value_type: integer
+      filter: "{{ record.rows | default([]) | length > 0 }}"
+      remove_fields:
+        - kind
+        - columnHeaders
+        - rows
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        day:
+          type:
+            - string
+            - "null"
+          format: date
+        views:
+          type:
+            - integer
+            - "null"
+        engagedViews:
+          type:
+            - integer
+            - "null"
+        estimatedMinutesWatched:
+          type:
+            - integer
+            - "null"
+        averageViewDuration:
+          type:
+            - integer
+            - "null"
+        averageViewPercentage:
+          type:
+            - number
+            - "null"
+        likes:
+          type:
+            - integer
+            - "null"
+        dislikes:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        subscribersGained:
+          type:
+            - integer
+            - "null"
+        subscribersLost:
+          type:
+            - integer
+            - "null"
+  - name: video_totals
+    base_url: https://youtubeanalytics.googleapis.com/v2/
+    path: reports
+    params:
+      ids: channel==MINE
+      startDate: "{{ config.start_date }}"
+      endDate: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+      metrics: views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,dislikes,comments,shares,subscribersGained,subscribersLost
+      filters: "video=={{ stream_partition.video_id }}"
+    records_path: []
+    primary_key:
+      - video_id
+    partitions:
+      resolve:
+        parent_stream: uploads
+        parent_key: video_id
+        param: video_id
+        # The path does not use it: the value goes into `filters`, and nowhere else.
+        inject_into: path
+    retry:
+      max_attempts: 4
+      max_total_wait_seconds: 600
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 600
+        - exponential:
+            factor: 5
+      rules:
+        # The rows have no names, so a report whose columns are not those asked for must not be read.
+        - action: fail
+          predicate: >-
+            {{ response.columnHeaders is defined and
+            response.columnHeaders | map(attribute='name') | join(',') != 'views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,dislikes,comments,shares,subscribersGained,subscribersLost' }}
+          error_message: "YouTube Analytics answered other columns than the ones asked for"
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: retry
+          predicate: >-
+            {{ response.error.errors[0].reason in ['rateLimitExceeded', 'userRateLimitExceeded'] }}
+        - action: fail
+          http_codes:
+            - 401
+            - 403
+          failure_type: config_error
+          error_message: "YouTube refused the request: {{ response.error.message }}"
+        - action: fail
+          http_codes:
+            - 400
+            - 404
+          error_message: "YouTube refused the request: {{ response.error.message }}"
+    transformations:
+      add_fields:
+        video_id:
+          value: "{{ stream_partition.video_id }}"
+          value_type: string
+        start_date:
+          value: "{{ config.start_date }}"
+          value_type: string
+        end_date:
+          value: "{{ format_datetime(now_utc() - duration('P2D'), '%Y-%m-%d') }}"
+          value_type: string
+        views:
+          value: "{{ record.rows[0][0] | int if record.rows[0][0] is not none else none }}"
+          value_type: integer
+        engagedViews:
+          value: "{{ record.rows[0][1] | int if record.rows[0][1] is not none else none }}"
+          value_type: integer
+        estimatedMinutesWatched:
+          value: "{{ record.rows[0][2] | int if record.rows[0][2] is not none else none }}"
+          value_type: integer
+        averageViewDuration:
+          value: "{{ record.rows[0][3] | int if record.rows[0][3] is not none else none }}"
+          value_type: integer
+        averageViewPercentage:
+          value: "{{ record.rows[0][4] }}"
+          value_type: number
+        likes:
+          value: "{{ record.rows[0][5] | int if record.rows[0][5] is not none else none }}"
+          value_type: integer
+        dislikes:
+          value: "{{ record.rows[0][6] | int if record.rows[0][6] is not none else none }}"
+          value_type: integer
+        comments:
+          value: "{{ record.rows[0][7] | int if record.rows[0][7] is not none else none }}"
+          value_type: integer
+        shares:
+          value: "{{ record.rows[0][8] | int if record.rows[0][8] is not none else none }}"
+          value_type: integer
+        subscribersGained:
+          value: "{{ record.rows[0][9] | int if record.rows[0][9] is not none else none }}"
+          value_type: integer
+        subscribersLost:
+          value: "{{ record.rows[0][10] | int if record.rows[0][10] is not none else none }}"
+          value_type: integer
+      filter: "{{ record.rows | default([]) | length > 0 }}"
+      remove_fields:
+        - kind
+        - columnHeaders
+        - rows
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        video_id:
+          type:
+            - string
+            - "null"
+        start_date:
+          type:
+            - string
+            - "null"
+          format: date
+        end_date:
+          type:
+            - string
+            - "null"
+          format: date
+        views:
+          type:
+            - integer
+            - "null"
+        engagedViews:
+          type:
+            - integer
+            - "null"
+        estimatedMinutesWatched:
+          type:
+            - integer
+            - "null"
+        averageViewDuration:
+          type:
+            - integer
+            - "null"
+        averageViewPercentage:
+          type:
+            - number
+            - "null"
+        likes:
+          type:
+            - integer
+            - "null"
+        dislikes:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        subscribersGained:
+          type:
+            - integer
+            - "null"
+        subscribersLost:
+          type:
+            - integer
+            - "null"

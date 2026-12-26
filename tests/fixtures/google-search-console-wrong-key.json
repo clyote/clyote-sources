@@ -1,0 +1,48 @@
+{
+  "source": "google-search-console",
+  "version": "0.1.0",
+  "hosts": [
+    "https://www.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "site_url": "sc-domain:example.com",
+    "start_date": "{today-4}"
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "search_by_date": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "CLY-EXECUTION-OAUTH-TOKEN-ENDPOINT",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "status": 400,
+          "json": {
+            "error": "invalid_grant",
+            "error_description": "Invalid JWT Signature."
+          }
+        }
+      ]
+    }
+  ]
+}

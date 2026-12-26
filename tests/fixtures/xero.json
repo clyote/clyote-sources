@@ -1,0 +1,376 @@
+{
+  "source": "xero",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.xero.com/",
+    "https://identity.xero.com/"
+  ],
+  "config": {
+    "client_id": "xero-client-id",
+    "page_size": 2
+  },
+  "secrets": {
+    "client_secret": "xero-client-secret-fixture"
+  },
+  "streams": {
+    "contacts": "incremental",
+    "invoices": "incremental",
+    "accounts": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/connect/token",
+          "headers": {
+            "Authorization": "Basic eGVyby1jbGllbnQtaWQ6eGVyby1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "form": {
+            "grant_type": "client_credentials",
+            "scope": "accounting.contacts.read accounting.settings.read accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.manualjournals.read"
+          },
+          "json": {
+            "access_token": "xero-access-fixture",
+            "expires_in": 1800,
+            "token_type": "Bearer"
+          }
+        },
+        {
+          "path": "/api.xro/2.0/Contacts",
+          "query": {
+            "order": "ContactID",
+            "page": "1",
+            "pageSize": "2",
+            "includeArchived": "true"
+          },
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "Accept": "application/json",
+            "If-Modified-Since": "1970-01-01T00:00:00"
+          },
+          "absent_headers": [
+            "Xero-tenant-id"
+          ],
+          "json": {
+            "Status": "OK",
+            "Contacts": [
+              {
+                "ContactID": "c-1",
+                "Name": "Example Bakery",
+                "ContactStatus": "ACTIVE",
+                "EmailAddress": "bakery@example.com",
+                "IsCustomer": true,
+                "UpdatedDateUTC": "/Date(1770710400123+0000)/"
+              },
+              {
+                "ContactID": "c-2",
+                "Name": "Example Studio",
+                "ContactStatus": "ACTIVE",
+                "EmailAddress": "studio@example.com",
+                "IsCustomer": true,
+                "UpdatedDateUTC": "/Date(1770885000500+0000)/"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api.xro/2.0/Contacts",
+          "query": {
+            "order": "ContactID",
+            "page": "2",
+            "pageSize": "2",
+            "includeArchived": "true"
+          },
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "Accept": "application/json",
+            "If-Modified-Since": "1970-01-01T00:00:00"
+          },
+          "absent_headers": [
+            "Xero-tenant-id"
+          ],
+          "json": {
+            "Status": "OK",
+            "Contacts": [
+              {
+                "ContactID": "c-3",
+                "Name": "Example Garage",
+                "ContactStatus": "ARCHIVED",
+                "EmailAddress": "garage@example.com",
+                "IsCustomer": true,
+                "UpdatedDateUTC": "/Date(1770804000000+0000)/"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api.xro/2.0/Invoices",
+          "query": {
+            "order": "InvoiceID",
+            "page": "1",
+            "pageSize": "2",
+            "unitdp": "4",
+            "includeArchived": "true"
+          },
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "Accept": "application/json",
+            "If-Modified-Since": "1970-01-01T00:00:00"
+          },
+          "absent_headers": [
+            "Xero-tenant-id"
+          ],
+          "json": {
+            "Status": "OK",
+            "Invoices": [
+              {
+                "InvoiceID": "i-1",
+                "InvoiceNumber": "INV-0001",
+                "Type": "ACCREC",
+                "Status": "AUTHORISED",
+                "Contact": {
+                  "ContactID": "c-1",
+                  "Name": "Example Bakery"
+                },
+                "Date": "/Date(1769904000000+0000)/",
+                "DueDate": "/Date(1772496000000+0000)/",
+                "Total": 100,
+                "AmountDue": 100,
+                "UpdatedDateUTC": "/Date(1771588800999+0000)/",
+                "LineItems": [
+                  {
+                    "Description": "Bread",
+                    "LineAmount": 100
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api.xro/2.0/Accounts",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "Accept": "application/json",
+            "If-Modified-Since": "1970-01-01T00:00:00"
+          },
+          "absent_headers": [
+            "Xero-tenant-id"
+          ],
+          "json": {
+            "Status": "OK",
+            "Accounts": [
+              {
+                "AccountID": "a-1",
+                "Code": "090",
+                "Name": "Example Current Account",
+                "Type": "BANK",
+                "Status": "ACTIVE",
+                "UpdatedDateUTC": "/Date(1768467600000+0000)/",
+                "CreatedDateUTC": "/Date(1735689600000+0000)/"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "contacts": {
+          "key": [
+            "ContactID"
+          ],
+          "rows": [
+            {
+              "ContactID": "c-1",
+              "UpdatedDateUTC": "2026-02-10T08:00:00Z"
+            },
+            {
+              "ContactID": "c-2",
+              "Name": "Example Studio"
+            },
+            {
+              "ContactID": "c-3",
+              "ContactStatus": "ARCHIVED"
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "InvoiceID"
+          ],
+          "rows": [
+            {
+              "InvoiceID": "i-1",
+              "Date": "2026-02-01",
+              "DueDate": "2026-03-03",
+              "ExpectedPaymentDate": null,
+              "AmountDue": 100,
+              "UpdatedDateUTC": "2026-02-20T12:00:00Z"
+            }
+          ]
+        },
+        "accounts": {
+          "key": [
+            "AccountID"
+          ],
+          "rows": [
+            {
+              "AccountID": "a-1",
+              "Code": "090",
+              "CreatedDateUTC": "2025-01-01T00:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/connect/token",
+          "headers": {
+            "Authorization": "Basic eGVyby1jbGllbnQtaWQ6eGVyby1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "form": {
+            "grant_type": "client_credentials",
+            "scope": "accounting.contacts.read accounting.settings.read accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.manualjournals.read"
+          },
+          "json": {
+            "access_token": "xero-access-fixture",
+            "expires_in": 1800,
+            "token_type": "Bearer"
+          }
+        },
+        {
+          "path": "/api.xro/2.0/Contacts",
+          "query": {
+            "order": "ContactID",
+            "page": "1",
+            "pageSize": "2",
+            "includeArchived": "true"
+          },
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "Accept": "application/json",
+            "If-Modified-Since": "2026-02-12T07:30:00"
+          },
+          "absent_headers": [
+            "Xero-tenant-id"
+          ],
+          "json": {
+            "Status": "OK",
+            "Contacts": [
+              {
+                "ContactID": "c-2",
+                "Name": "Example Studio Two",
+                "ContactStatus": "ACTIVE",
+                "EmailAddress": "two@example.com",
+                "IsCustomer": true,
+                "UpdatedDateUTC": "/Date(1772008200000+0000)/"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api.xro/2.0/Invoices",
+          "query": {
+            "order": "InvoiceID",
+            "page": "1",
+            "pageSize": "2",
+            "unitdp": "4",
+            "includeArchived": "true"
+          },
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "Accept": "application/json",
+            "If-Modified-Since": "2026-02-20T11:00:00"
+          },
+          "absent_headers": [
+            "Xero-tenant-id"
+          ],
+          "json": {
+            "Status": "OK",
+            "Invoices": []
+          }
+        },
+        {
+          "path": "/api.xro/2.0/Accounts",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer xero-access-fixture",
+            "Accept": "application/json",
+            "If-Modified-Since": "2026-01-15T08:00:00"
+          },
+          "absent_headers": [
+            "Xero-tenant-id"
+          ],
+          "json": {
+            "Status": "OK",
+            "Accounts": []
+          }
+        }
+      ],
+      "rows": {
+        "contacts": {
+          "key": [
+            "ContactID"
+          ],
+          "rows": [
+            {
+              "ContactID": "c-1"
+            },
+            {
+              "ContactID": "c-2",
+              "Name": "Example Studio Two"
+            },
+            {
+              "ContactID": "c-3"
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "InvoiceID"
+          ],
+          "rows": [
+            {
+              "InvoiceID": "i-1"
+            }
+          ]
+        },
+        "accounts": {
+          "key": [
+            "AccountID"
+          ],
+          "rows": [
+            {
+              "AccountID": "a-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/connect/token",
+          "headers": {
+            "Authorization": "Basic eGVyby1jbGllbnQtaWQ6eGVyby1jbGllbnQtc2VjcmV0LWZpeHR1cmU="
+          },
+          "form": {
+            "grant_type": "client_credentials",
+            "scope": "accounting.contacts.read accounting.settings.read accounting.invoices.read accounting.payments.read accounting.banktransactions.read accounting.manualjournals.read"
+          },
+          "json": {
+            "error": "invalid_client"
+          },
+          "status": 400
+        }
+      ],
+      "fails": "CLY-EXECUTION-OAUTH-TOKEN-ENDPOINT"
+    }
+  ]
+}

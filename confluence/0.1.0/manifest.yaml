@@ -1,0 +1,634 @@
+api_version: clyote/v1
+kind: manifest
+id: confluence
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Confluence Cloud: spaces, pages, blog posts, footer and inline comments, labels and the pages
+  of each label, through REST API version 2. Read only.
+
+  Sign-in is the e-mail of an Atlassian account and an API token of it, sent as HTTP basic. Any
+  user makes one at https://id.atlassian.com/manage-profile/security/api-tokens, and it lasts one
+  year at most: make a new one before it ends. A token with scopes needs `read:space:confluence`,
+  `read:page:confluence`, `read:comment:confluence` and `read:label:confluence` and another
+  address: set `site` to `api.atlassian.com/ex/confluence/<cloud id of the site>`. The account
+  reads only what it may view in Confluence, so a space or page it cannot view is missing with no
+  error. Use an account that sees all you want to load.
+
+  `pages`, `blogposts` and `footer_comments` can be read incrementally, on the date of the current
+  version, kept in `versionCreatedAt`. `clyote create pipeline` writes them as `full_refresh`:
+  under the name of the stream in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  The API has no filter on a change date, so every run still reads all of them and Clyote keeps
+  those with a version newer than the saved position, less one hour: it saves writes, not
+  requests. A change that makes no new version (perhaps a move, a new owner or an archive: the
+  documentation does not say which do) then keeps the old row, and a page that becomes visible to
+  the account later with an old version is left out. A full refresh shows all of it. `spaces`,
+  `inline_comments` (a comment can be resolved), `labels` and `label_pages` are read in full.
+
+  `pages` holds current and archived pages, as the API does unless told, and `blogposts` current
+  ones. Drafts and deleted or trashed content are not returned: a full refresh with `overwrite`
+  drops what was deleted, an incremental load keeps its last row. The `body` of pages, blog posts
+  and comments is empty unless `body_format` is set; bodies make the answers much larger. The
+  documentation lists `footer_comments` as all footer comments and does not say whether replies to
+  comments are in that list.
+
+  Lists follow the cursor that the API returns, 250 records at a time, asked in the order of the
+  ID (comments, of creation), so a record added during a read comes at the end. Atlassian says
+  that traffic of an API token has burst limits and answers 429 with `Retry-After`, which this
+  manifest waits for. `label_pages` takes a request or more for each label. A Pipeline without
+  `limits` stops at 100 requests, 100 pages and 100,000 records, and at 1,000 labels: raise
+  `limits.max_requests`, `max_pages`, `max_records` and `max_partitions` as the site needs.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default: leave such
+  a stream out, or set `reject_empty_overwrite: false` in the destination's config. A sign-in that
+  Confluence does not accept may be answered as an anonymous visitor on a site that allows that;
+  the run fails when the header `X-Seraph-LoginReason` says the sign-in failed.
+
+  Not covered: attachments, whiteboards, databases, folders, smart links, custom content, tasks,
+  users, content properties, versions before the current one, and Confluence Data Center.
+
+  Written from the public documentation, without access to a site. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://developer.atlassian.com/cloud/confluence/openapi-v2.v3.json
+  https://developer.atlassian.com/cloud/confluence/rest/v2/intro/
+  https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/
+  https://developer.atlassian.com/cloud/confluence/rate-limiting/
+  https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - site
+    - email
+    - api_token
+  properties:
+    site:
+      description: >-
+        The address of the site without `https://`, such as `example.atlassian.net`. For a token
+        with scopes, `api.atlassian.com/ex/confluence/<cloud id>`.
+      type: string
+      maxLength: 120
+      pattern: '^([A-Za-z0-9-]+\.(atlassian\.net|jira\.com)|api\.atlassian\.com/ex/confluence/[A-Za-z0-9-]+)$'
+    email:
+      description: The e-mail of the Atlassian account that made the token.
+      type: string
+      minLength: 3
+    api_token:
+      description: An API token of that account.
+      type: string
+      secret: true
+    body_format:
+      description: >-
+        Set `storage` or `atlas_doc_format` to read the body of pages, blog posts and comments.
+      type: string
+      enum:
+        - ""
+        - storage
+        - atlas_doc_format
+      default: ""
+base_url: "https://{{ config.site }}/"
+auth:
+  type: basic
+  username: "{{ config.email }}"
+  password: "{{ config.api_token }}"
+headers:
+  Accept: application/json
+retry:
+  max_attempts: 5
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 2
+  rules:
+    - action: fail
+      predicate: >-
+        {{ 'AUTHENTICATED_FAILED' in headers.get('x-seraph-loginreason', '')
+        or 'AUTHENTICATION_DENIED' in headers.get('x-seraph-loginreason', '') }}
+      failure_type: config_error
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Confluence refused the e-mail and API token, or the account lacks the right."
+check:
+  stream_names:
+    - spaces
+streams:
+  - name: spaces
+    path: wiki/api/v2/spaces
+    method: GET
+    params:
+      limit: "250"
+      sort: id
+      description-format: plain
+    records_path:
+      - results
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      expression: >-
+        {% if response._links and response._links.next %}https://{{ config.site }}/wiki/{{ response._links.next.split('/wiki/', 1)[1] }}{% endif %}
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        key:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        authorId:
+          type:
+            - string
+            - "null"
+        spaceOwnerId:
+          type:
+            - string
+            - "null"
+        currentActiveAlias:
+          type:
+            - string
+            - "null"
+        homepageId:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        description:
+          type:
+            - object
+            - "null"
+        _links:
+          type:
+            - object
+            - "null"
+  - name: pages
+    path: wiki/api/v2/pages
+    method: GET
+    params:
+      limit: "250"
+      sort: id
+      body-format: "{{ config.body_format }}"
+    records_path:
+      - results
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      expression: >-
+        {% if response._links and response._links.next %}https://{{ config.site }}/wiki/{{ response._links.next.split('/wiki/', 1)[1] }}{% endif %}
+    # The API has no date filter: all is read, and Clyote keeps what is newer.
+    incremental:
+      cursor_field: versionCreatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "1970-01-01T00:00:00Z"
+      lookback: PT1H
+      is_client_side_incremental: true
+    transformations:
+      add_fields:
+        versionCreatedAt:
+          value: >-
+            {{ record.version.createdAt if record.version else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        spaceId:
+          type:
+            - string
+            - "null"
+        parentId:
+          type:
+            - string
+            - "null"
+        parentType:
+          type:
+            - string
+            - "null"
+        position:
+          type:
+            - integer
+            - "null"
+        authorId:
+          type:
+            - string
+            - "null"
+        ownerId:
+          type:
+            - string
+            - "null"
+        lastOwnerId:
+          type:
+            - string
+            - "null"
+        subtype:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        versionCreatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type:
+            - object
+            - "null"
+        body:
+          type:
+            - object
+            - "null"
+        _links:
+          type:
+            - object
+            - "null"
+  - name: blogposts
+    path: wiki/api/v2/blogposts
+    method: GET
+    params:
+      limit: "250"
+      sort: id
+      body-format: "{{ config.body_format }}"
+    records_path:
+      - results
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      expression: >-
+        {% if response._links and response._links.next %}https://{{ config.site }}/wiki/{{ response._links.next.split('/wiki/', 1)[1] }}{% endif %}
+    # The API has no date filter: all is read, and Clyote keeps what is newer.
+    incremental:
+      cursor_field: versionCreatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "1970-01-01T00:00:00Z"
+      lookback: PT1H
+      is_client_side_incremental: true
+    transformations:
+      add_fields:
+        versionCreatedAt:
+          value: >-
+            {{ record.version.createdAt if record.version else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        spaceId:
+          type:
+            - string
+            - "null"
+        authorId:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        versionCreatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type:
+            - object
+            - "null"
+        body:
+          type:
+            - object
+            - "null"
+        _links:
+          type:
+            - object
+            - "null"
+  - name: footer_comments
+    path: wiki/api/v2/footer-comments
+    method: GET
+    params:
+      limit: "250"
+      sort: created-date
+      body-format: "{{ config.body_format }}"
+    records_path:
+      - results
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      expression: >-
+        {% if response._links and response._links.next %}https://{{ config.site }}/wiki/{{ response._links.next.split('/wiki/', 1)[1] }}{% endif %}
+    # The API has no date filter: all is read, and Clyote keeps what is newer.
+    incremental:
+      cursor_field: versionCreatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%fZ"
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start: "1970-01-01T00:00:00Z"
+      lookback: PT1H
+      is_client_side_incremental: true
+    transformations:
+      add_fields:
+        versionCreatedAt:
+          value: >-
+            {{ record.version.createdAt if record.version else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        pageId:
+          type:
+            - string
+            - "null"
+        blogPostId:
+          type:
+            - string
+            - "null"
+        attachmentId:
+          type:
+            - string
+            - "null"
+        customContentId:
+          type:
+            - string
+            - "null"
+        parentCommentId:
+          type:
+            - string
+            - "null"
+        versionCreatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type:
+            - object
+            - "null"
+        body:
+          type:
+            - object
+            - "null"
+        _links:
+          type:
+            - object
+            - "null"
+  - name: inline_comments
+    path: wiki/api/v2/inline-comments
+    method: GET
+    params:
+      limit: "250"
+      sort: created-date
+      body-format: "{{ config.body_format }}"
+    records_path:
+      - results
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      expression: >-
+        {% if response._links and response._links.next %}https://{{ config.site }}/wiki/{{ response._links.next.split('/wiki/', 1)[1] }}{% endif %}
+    transformations:
+      add_fields:
+        versionCreatedAt:
+          value: >-
+            {{ record.version.createdAt if record.version else none }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        pageId:
+          type:
+            - string
+            - "null"
+        blogPostId:
+          type:
+            - string
+            - "null"
+        parentCommentId:
+          type:
+            - string
+            - "null"
+        resolutionStatus:
+          type:
+            - string
+            - "null"
+        resolutionLastModifierId:
+          type:
+            - string
+            - "null"
+        resolutionLastModifiedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        versionCreatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        version:
+          type:
+            - object
+            - "null"
+        properties:
+          type:
+            - object
+            - "null"
+        body:
+          type:
+            - object
+            - "null"
+        _links:
+          type:
+            - object
+            - "null"
+  - name: labels
+    path: wiki/api/v2/labels
+    method: GET
+    params:
+      limit: "250"
+      sort: id
+    records_path:
+      - results
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      expression: >-
+        {% if response._links and response._links.next %}https://{{ config.site }}/wiki/{{ response._links.next.split('/wiki/', 1)[1] }}{% endif %}
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        prefix:
+          type:
+            - string
+            - "null"
+  - name: label_pages
+    path: "wiki/api/v2/labels/{{ stream_partition.label_id }}/pages"
+    method: GET
+    partitions:
+      resolve:
+        parent_stream: labels
+        parent_key: id
+        param: label_id
+        inject_into: path
+    params:
+      limit: "250"
+      sort: id
+    records_path:
+      - results
+    primary_key:
+      - labelId
+      - id
+    pagination:
+      type: next_url
+      expression: >-
+        {% if response._links and response._links.next %}https://{{ config.site }}/wiki/{{ response._links.next.split('/wiki/', 1)[1] }}{% endif %}
+    transformations:
+      add_fields:
+        labelId:
+          value: >-
+            {{ stream_partition.label_id }}
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        labelId:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        spaceId:
+          type:
+            - string
+            - "null"
+questions:
+  - "How many current pages does each space have?"
+  - "Which pages have not had a new version for more than a year?"
+  - "Which people created the most pages and blog posts in the last 90 days?"
+  - "Which pages have the most footer and inline comments?"
+  - "Which inline comments are still open, by space?"
+  - "How many pages carry each label?"

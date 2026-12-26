@@ -19,7 +19,14 @@ makes for the run. A run with `fails` must end with an error that contains that 
 A manifest that reads up to the present makes requests with the date of the day, so a fixture
 writes dates from it: `{today}`, `{today-7}`, `{today-7:ymd}` for one without the dashes, and
 `{today-7:unix}` for the second the day begins, all in UTC. `"{today-7:unix_number}"`, with its
-quotes, becomes that second as a number.
+quotes, becomes that second as a number. `{today-7:year}`, `{today-7:month}` and `{today-7:day}`
+are the parts of that date, without leading zeros, for an API that takes them one by one;
+`"{today-7:year_number}"` and its like, quotes included, are the same parts as numbers.
+
+A fixture with `"without_rotation": true` also takes the line `rotate: true` out of the copy:
+Clyote stores a rotated refresh token only in Google Secret Manager, which the stand-in is not.
+Its streams are then run with an ordinary refresh token; the rotation itself is not tested, and
+the output says so beside the name of the fixture.
 
 A fixture whose manifest says a `min_clyote` above the version of the binary is not run, and the
 output says so.
@@ -52,13 +59,16 @@ def with_dates(text, today=None):
 
     def date(mark):
         day = today + datetime.timedelta(days=int(mark[1] or 0))
-        if (mark[2] or "").startswith(":unix"):
+        kind = (mark[2] or "").replace("_number", "")
+        if kind == ":unix":
             midnight = datetime.datetime.combine(day, datetime.time(), datetime.timezone.utc)
             return str(int(midnight.timestamp()))
-        return day.strftime("%Y%m%d" if mark[2] else "%Y-%m-%d")
+        if kind in (":year", ":month", ":day"):
+            return str(getattr(day, kind[1:]))
+        return day.strftime("%Y%m%d" if kind else "%Y-%m-%d")
 
-    text = re.sub(r'"\{today([+-]\d+)?(:unix_number)\}"', date, text)
-    return re.sub(r"\{today([+-]\d+)?(:ymd|:unix)?\}", date, text)
+    text = re.sub(r'"\{today([+-]\d+)?((?::unix|:year|:month|:day)_number)\}"', date, text)
+    return re.sub(r"\{today([+-]\d+)?(:ymd|:unix|:year|:month|:day)?\}", date, text)
 
 
 class Stand:
@@ -95,6 +105,23 @@ def body_differences(label, sent, wanted, ignored):
     return found
 
 
+def query_of(text, wanted):
+    """The parameters sent, and whether one was sent twice that the fixture does not list.
+
+    A parameter whose expected value is a list is sent once for each item, in that order."""
+    sent = {}
+    for name, value in parse_qsl(text, keep_blank_values=True):
+        sent.setdefault(name, []).append(value)
+    query, twice = {}, False
+    for name, values in sent.items():
+        if isinstance(wanted.get(name), list):
+            query[name] = values
+        else:
+            query[name] = values[-1]
+            twice = twice or len(values) > 1
+    return query, twice
+
+
 def differences(expected, method, target, headers, body):
     """What the request has that the expected exchange does not, one line each."""
     url = urlsplit(target)
@@ -103,9 +130,8 @@ def differences(expected, method, target, headers, body):
         found.append(f"method {method}")
     if url.path != expected["path"]:
         found.append(f"path {url.path}, expected {expected['path']}")
-    pairs = parse_qsl(url.query, keep_blank_values=True)
-    query = dict(pairs)
-    if len(pairs) != len(query):
+    query, twice = query_of(url.query, expected.get("query", {}))
+    if twice:
         found.append("a query parameter is sent twice")
     found += body_differences("query", query, expected.get("query", {}), expected.get("ignore_query", []))
     for name, value in expected.get("headers", {}).items():
@@ -180,6 +206,19 @@ def yaml_document(value):
     return json.dumps(value, indent=2) + "\n"
 
 
+def without_rotation(manifest, text):
+    """The manifest without the rotation of its refresh token, which needs a cloud secret store."""
+    line = "\n  rotate: true\n"
+    if text.count(line) != 1:
+        raise SystemExit(f"{manifest}: the fixture drops `rotate: true`, which is not in it once")
+    return text.replace(line, "\n")
+
+
+def title(name, fixture):
+    """The line that names a fixture. It says when the published file is not what ran."""
+    return f"{name} (run without rotate: true)" if fixture.get("without_rotation") else name
+
+
 def write_bundle(bundle, fixture, base):
     manifest = ROOT / fixture["source"] / fixture["version"] / "manifest.yaml"
     text = manifest.read_text(encoding="utf-8")
@@ -188,6 +227,8 @@ def write_bundle(bundle, fixture, base):
         if old not in text:
             raise SystemExit(f"{manifest}: the fixture replaces `{old}`, which is not in it")
         text = text.replace(old, base + "/")
+    if fixture.get("without_rotation"):
+        text = without_rotation(manifest, text)
     target = bundle / "manifests" / fixture["source"]
     target.mkdir(parents=True)
     (target / "manifest.yaml").write_text(text, encoding="utf-8")
@@ -393,8 +434,10 @@ def main():
         Path(options.keep).mkdir(parents=True, exist_ok=True)
     present = binary_version(binary)
     reasons = {}
+    titles = {}
     for path in paths:
         fixture = json.loads(path.read_text(encoding="utf-8"))
+        titles[path] = title(path.stem, fixture)
         manifest = ROOT / fixture["source"] / fixture["version"] / "manifest.yaml"
         reasons[path] = too_old(manifest.read_text(encoding="utf-8"), present)
     # Each fixture has its own server, folder and home, and some wait a minute as a service asks.
@@ -407,11 +450,11 @@ def main():
         }
         for path in paths:
             if reasons[path]:
-                print(f"{path.stem}\n  skipped: {reasons[path]}", flush=True)
+                print(f"{titles[path]}\n  skipped: {reasons[path]}", flush=True)
                 skipped += 1
                 continue
             lines, problems = results[path].result()
-            print("\n".join([path.stem, *lines]), flush=True)
+            print("\n".join([titles[path], *lines]), flush=True)
             for problem in problems:
                 print(f"  {problem}", file=sys.stderr, flush=True)
             failed += bool(problems)
