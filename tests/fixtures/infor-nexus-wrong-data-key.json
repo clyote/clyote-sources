@@ -1,0 +1,57 @@
+{
+  "source": "infor-nexus",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.server }}/"
+  ],
+  "config": {
+    "server": "demo.infornexus.com",
+    "client_id": "FAKE-access-key-id"
+  },
+  "secrets": {
+    "client_secret": "FAKE-nexus-secret-for-tests",
+    "data_key": "FAKE-wrong-nexus-data-key"
+  },
+  "streams": {
+    "orders": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "cannot send it there",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/dyncon/OAUTH/token",
+          "headers": {
+            "Authorization": "Basic RkFLRS1hY2Nlc3Mta2V5LWlkOkZBS0UtbmV4dXMtc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "form": {
+            "grant_type": "client_credentials"
+          },
+          "json": {
+            "access_token": "FAKE-nexus-access-token",
+            "token_type": "Bearer",
+            "expires_in": 3600
+          }
+        },
+        {
+          "path": "/rest/3.1/OrderDetail/query",
+          "query": {
+            "offset": "0",
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-nexus-access-token",
+            "x-nexus-api-key": "FAKE-wrong-nexus-data-key",
+            "Accept": "application/json"
+          },
+          "json": {
+            "error": "refused"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

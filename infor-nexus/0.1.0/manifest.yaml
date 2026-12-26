@@ -11,9 +11,11 @@ description: |
   Sign-in is OAuth 2.0 client credentials. A Trade Admin makes an OAuth Client Agent user and an
   Access Key for it: the AccessKeyID is client_id and the SecretAccessKey is client_secret. Every
   data request also carries the data key of your application (x-nexus-api-key), which Infor gives
-  on request. `server` is the host you log in to, such as network.infornexus.com. The agent sees
-  what its user rights allow, and these rights are the only limit the documentation gives: give
-  it read access to the objects you load and nothing more.
+  on request. The documentation says in one place that the sign-in request needs the data key too;
+  this manifest cannot send it there. If the sign-in fails with 401 and the Access Key is right,
+  this is the likely reason. `server` is the host you log in to, such as network.infornexus.com.
+  The agent sees what its user rights allow, and these rights are the only limit the documentation
+  gives: give it read access to the objects you load and nothing more.
 
   Every stream is read in full on every run, and `clyote create pipeline` writes them as
   `full_refresh`: the documented query fields of these objects have no time of change to filter
@@ -32,13 +34,14 @@ description: |
   large account raises `limits.max_requests` and `limits.max_records` in the Pipeline. A full
   refresh that reaches a limit fails, and the destination keeps what it had.
 
-  Pages use offset and limit, and stop when resultInfo.hasMore is false. The documentation gives
-  no order for the answers, so a document added or changed during a run can be repeated or
-  missed until the next full refresh. It gives no maximum page size either: a run fails, instead
-  of stopping early, when an answer holds fewer than 100 records and says there are more. The API
-  answers 429 when too many requests come, with no published number. Clyote sends at most two a
-  second, a choice of this manifest. The documentation also warns of 413 or 504 for queries that
-  are too wide; no filter is set here.
+  Pages use offset and limit, and stop when resultInfo.hasMore is false. This manifest asks for no
+  order, and the documentation promises none, so a document can be repeated or missed between two
+  pages even when nothing changed. Compare the number of distinct `uid`s (`organizationId` for
+  organizations) with `estimatedTotalCount` of the API. The documentation gives no maximum page
+  size either: a run fails, instead of stopping early, when an answer holds fewer than 100 records
+  and says there are more. The API answers 429 when too many requests come, with no published
+  number. Clyote sends at most two a second, a choice of this manifest. The documentation also
+  warns of 413 or 504 for queries that are too wide; no filter is set here.
 
   Not covered: the other objects, such as bills of lading and carrier bookings (their queries
   must be narrowed by number or by a date range under 90 days), parties and master data, custom
@@ -118,7 +121,10 @@ retry:
       http_codes:
         - 401
         - 403
-      error_message: Infor Nexus refused the sign-in or the data key, or the user may not read this.
+      error_message: >-
+        Infor Nexus refused the sign-in or the data key, or the user may not read this. The
+        documentation says the sign-in request needs the data key too, and this manifest cannot
+        send it there.
     - action: fail
       http_codes:
         - 413
