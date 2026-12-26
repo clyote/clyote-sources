@@ -13,7 +13,8 @@
     "users": "full_refresh",
     "teams": "full_refresh",
     "escalation_policies": "full_refresh",
-    "schedules": "full_refresh"
+    "schedules": "full_refresh",
+    "shift_schedules": "full_refresh"
   },
   "write_mode": "overwrite",
   "runs": [
@@ -285,6 +286,55 @@
             "more": false,
             "total": null
           }
+        },
+        {
+          "path": "/v3/schedules",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "schedules": [
+              {
+                "id": "PSFT001",
+                "type": "schedule_v3_reference",
+                "summary": "Weekend shifts",
+                "self": "https://example.com/v3/schedules/PSFT001",
+                "html_url": "https://example.com/PSFT001"
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true
+          }
+        },
+        {
+          "path": "/v3/schedules",
+          "query": {
+            "limit": "100",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "schedules": [
+              {
+                "id": "PSFT002",
+                "type": "schedule_v3_reference",
+                "summary": "Holiday shifts",
+                "self": "https://example.com/v3/schedules/PSFT002",
+                "html_url": "https://example.com/PSFT002"
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false
+          }
         }
       ],
       "rows": {
@@ -353,6 +403,23 @@
             },
             {
               "id": "PSCH002"
+            }
+          ]
+        },
+        "shift_schedules": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PSFT001",
+              "type": "schedule_v3_reference",
+              "summary": "Weekend shifts"
+            },
+            {
+              "id": "PSFT002",
+              "type": "schedule_v3_reference",
+              "summary": "Holiday shifts"
             }
           ]
         }

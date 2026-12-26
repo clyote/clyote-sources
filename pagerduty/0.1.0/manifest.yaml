@@ -5,16 +5,25 @@ version: 0.1.0
 min_clyote: 0.1.0
 description: |
   PagerDuty: incidents, log entries, services, users, teams, escalation policies and schedules of
-  one account, through REST API version 2. Read only.
+  one account, through REST API version 2 and, for shift-based schedules, `v3/schedules`. Read
+  only.
 
   Sign-in is a REST API key given as a secret. An account administrator can make an account key
   and mark it read-only, which is enough and the least this needs. A user key, where the account
   has them, reads what its user may see. `api_host` names the service region: `api.pagerduty.com`
   (US, the default) or `api.eu.pagerduty.com` (EU).
 
-  `services`, `users`, `teams`, `escalation_policies` and `schedules` are read in full on every
-  run; `overwrite` fits them. `teams` needs the ability `teams` of the account: without it the API
-  answers 402 and the run fails, so leave the stream out.
+  `services`, `users`, `teams`, `escalation_policies`, `schedules` and `shift_schedules` are read in
+  full on every run; `overwrite` fits them. `teams` needs the ability `teams` of the account:
+  without it the API answers 402 and the run fails, so leave the stream out.
+
+  PagerDuty has two kinds of schedule, each with a list of its own: `schedules` holds the
+  layer-based ones only, and `shift_schedules` the shift-based ones, so load both. A schedule
+  upgraded to shifts keeps its id, leaves `schedules` and is listed in `shift_schedules`. That
+  list gives only `id`, `type`, `summary` (the name), `self` and `html_url`: rotations, users
+  and teams are not read. A schedule that the key may not read is left out of it with no error.
+  PagerDuty says that some accounts may not have shift-based schedules yet, and not what
+  `v3/schedules` answers to them: if the run fails on `shift_schedules`, leave the stream out.
 
   `incidents` and `log_entries` can be read incrementally by `created_at`; load them with
   `append_deduped`, in a Pipeline of their own. Both are asked in windows of 30 days from
@@ -36,11 +45,12 @@ description: |
   offset, so a window whose total is more is cut in two, down to one minute, below which the run
   fails. The lists are counted by position: a record that is deleted while a list is being paged
   can make the next page skip one. A skipped row of an incremental stream is read again only if it
-  is still inside the lookback. The five lists read in full have no time filter, so one with more
+  is still inside the lookback. The six lists read in full have no time filter, so one with more
   than 10,000 records fails.
 
-  An `overwrite` in which a selected stream has no record at all, as `schedules` of an account
-  without any, is refused unless the destination sets `reject_empty_overwrite: false`.
+  An `overwrite` in which a selected stream has no record at all, as `schedules` or
+  `shift_schedules` of an account without schedules of that kind, is refused unless the
+  destination sets `reject_empty_overwrite: false`.
 
   Rate limits: 960 requests a minute for each key. Clyote sends at most 900 a minute, and on a 429
   waits the seconds `ratelimit-reset` says.
@@ -60,6 +70,9 @@ description: |
   https://docs.pagerduty.com/developer/errors
   https://docs.pagerduty.com/get-started/service-regions
   https://docs.pagerduty.com/account-admin/api-access-keys
+  https://docs.pagerduty.com/developer/schedules-v2-to-v3-upgrade
+  https://docs.pagerduty.com/incident-management/schedules/shift-based-schedules
+  https://docs.pagerduty.com/developer/api/reference/rest/schedules_v3/list-schedules-v3
   https://raw.githubusercontent.com/PagerDuty/api-schema/main/reference/REST/openapiv3.json
 
   The names of the service belong to their owner and imply no endorsement.
@@ -733,6 +746,45 @@ streams:
         escalation_policies:
           type:
             - array
+            - "null"
+        html_url:
+          type:
+            - string
+            - "null"
+  # The shift-based schedules, which the `schedules` list does not hold.
+  - name: shift_schedules
+    path: v3/schedules
+    method: GET
+    params:
+      limit: "100"
+    records_path:
+      - schedules
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      expression: "{{ response.offset + response.limit }}"
+      param: offset
+      stop_condition: "{{ not response.more }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        summary:
+          type:
+            - string
+            - "null"
+        self:
+          type:
+            - string
             - "null"
         html_url:
           type:
