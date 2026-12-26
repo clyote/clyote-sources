@@ -1,0 +1,710 @@
+api_version: clyote/v1
+kind: manifest
+id: klaviyo
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Klaviyo: profiles, lists, segments, campaigns, campaign messages, metrics and events, through
+  the server API with the revision 2026-10-15 sent on every request. Read only.
+
+  Sign-in is a private API key of the account, made by an Owner, Admin or Manager under Settings >
+  API keys, and given as a secret. Make it a custom key with read access only: `profiles:read`,
+  `lists:read`, `segments:read`, `campaigns:read`, `metrics:read` and `events:read`. The scopes of
+  a key cannot be changed later. OAuth is not supported.
+
+  Every stream but `metrics` can be read incrementally, each on the date the API filters and sorts
+  by, oldest first. `clyote create pipeline` writes them as `full_refresh`: under `- name:
+  profiles` (or another of them) in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  `profiles`, `lists`, `segments` and `campaign_messages` are asked by `updated`, `campaigns` by
+  `updated_at`; each run asks again from ten minutes before the newest value it saved. `metrics`
+  is read in full. `events` are asked by the time of the event itself, not by the time Klaviyo
+  received it: the API has no filter for the latter. A run asks again from one day before the
+  newest event it saved, so an event dated further back than that, such as a historical import or
+  a late upload, is not read by an incremental run. Read `events` in full, or a second Pipeline
+  from an earlier `start_date`, to get them. `start_date` bounds every stream but `metrics`, in a
+  full refresh too.
+
+  No request here reports deletions, and the pages read do not say how one shows in these
+  lists. A record deleted in Klaviyo, such as a profile erased on a privacy request, keeps its
+  row in an incremental load: where the law asks you to erase it, read in full with `overwrite`
+  or remove the row yourself. The documentation does not say that a change of consent alone
+  moves the `updated` of a profile.
+
+  Profiles come with their `subscriptions` (consent by channel); custom properties are one object,
+  `properties`. Predictive analytics is not asked for. An event has `profile_id`, `metric_id` and
+  `event_properties`; join `metric_id` to `metrics` for its name. Since this revision a campaign
+  has no channel or status of its own: `campaign_messages` holds the status and the send options,
+  with `campaign_id`.
+
+  Klaviyo limits each endpoint by the second and by the minute, shared by every private key of
+  the account, and answers 429 with `Retry-After`. Lists and segments come 10 a page.
+
+  A run makes at most 100 requests and reads at most 100,000 records unless the Pipeline's
+  `limits` say more, and a full refresh that passes a limit fails: raise them for a large
+  account. A long incremental load can also go in parts: a run of one stream alone commits
+  between pages with `write_mode: append` into a directory, a bucket, DuckDB, PostgreSQL, MySQL
+  or SQL Server, and with `append_deduped` into the last four; `--max-runs` then goes on where
+  it stopped.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config.
+
+  Klaviyo supports a revision for two years, so this one is due to end in October 2028. Not
+  covered: flows, forms, templates, tags, catalogs, coupons, the members of a list or segment,
+  reports and metric aggregates, campaign audiences and variations.
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://developers.klaviyo.com/en/reference/api_overview
+  https://developers.klaviyo.com/en/docs/authenticate_
+  https://developers.klaviyo.com/en/docs/rate_limits_and_error_handling
+  https://developers.klaviyo.com/en/docs/api_versioning_and_deprecation_policy
+  https://developers.klaviyo.com/en/docs/filtering_
+  https://developers.klaviyo.com/en/docs/relationships_
+  https://developers.klaviyo.com/en/docs/changelog_
+  https://developers.klaviyo.com/en/reference/events_api_overview
+  https://developers.klaviyo.com/en/reference/campaigns
+  https://raw.githubusercontent.com/klaviyo/openapi/main/openapi/stable.json
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_key
+  properties:
+    api_key:
+      description: A private API key with read access only.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read records changed, and events dated, from this UTC time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1990-01-01T00:00:00Z"
+base_url: https://a.klaviyo.com/api/
+auth:
+  type: api_key
+  header: Authorization
+  token: "Klaviyo-API-Key {{ config.api_key }}"
+headers:
+  revision: "2026-10-15"
+  Accept: application/vnd.api+json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Klaviyo refused the private API key or its scopes."
+api_budget:
+  policies:
+    - type: moving_window
+      rates:
+        - limit: 350
+          window: PT1S
+        - limit: 3500
+          window: PT1M
+      matchers:
+        - method: GET
+          path_pattern: "/api/events"
+    - type: moving_window
+      rates:
+        - limit: 10
+          window: PT1S
+        - limit: 150
+          window: PT1M
+      matchers:
+        - method: GET
+          path_pattern: "/api/campaign"
+    - type: moving_window
+      rates:
+        - limit: 10
+          window: PT1S
+        - limit: 150
+          window: PT1M
+      matchers:
+        - method: GET
+          path_pattern: "/api/metrics"
+    - type: moving_window
+      rates:
+        - limit: 75
+          window: PT1S
+        - limit: 700
+          window: PT1M
+      matchers:
+        - method: GET
+          path_pattern: "/api/(profiles|lists|segments)"
+  # A 429 waits for its `Retry-After`, and not for the rest of the window.
+  rate_limit_statuses: []
+check:
+  stream_names:
+    - metrics
+streams:
+  - name: profiles
+    path: profiles
+    method: GET
+    params:
+      filter: "greater-than(updated,{{ stream_interval.start_time }})"
+      sort: updated
+      "page[size]": "100"
+      "additional-fields[profile]": subscriptions
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - links
+        - next
+    incremental:
+      cursor_field: updated
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      flatten_object:
+        path:
+          - attributes
+        remove_original: true
+      remove_fields:
+        - type
+        - links
+        - relationships
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone_number:
+          type:
+            - string
+            - "null"
+        external_id:
+          type:
+            - string
+            - "null"
+        first_name:
+          type:
+            - string
+            - "null"
+        last_name:
+          type:
+            - string
+            - "null"
+        organization:
+          type:
+            - string
+            - "null"
+        locale:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        image:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_event_date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        location:
+          type:
+            - object
+            - "null"
+        properties:
+          type:
+            - object
+            - "null"
+        subscriptions:
+          type:
+            - object
+            - "null"
+  - name: lists
+    path: lists
+    method: GET
+    params:
+      filter: "greater-than(updated,{{ stream_interval.start_time }})"
+      sort: updated
+      "page[size]": "10"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - links
+        - next
+    incremental:
+      cursor_field: updated
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      flatten_object:
+        path:
+          - attributes
+        remove_original: true
+      remove_fields:
+        - type
+        - links
+        - relationships
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        opt_in_process:
+          type:
+            - string
+            - "null"
+  - name: segments
+    path: segments
+    method: GET
+    params:
+      filter: "greater-than(updated,{{ stream_interval.start_time }})"
+      sort: updated
+      "page[size]": "10"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - links
+        - next
+    incremental:
+      cursor_field: updated
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      flatten_object:
+        path:
+          - attributes
+        remove_original: true
+      remove_fields:
+        - type
+        - links
+        - relationships
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        definition:
+          type:
+            - object
+            - "null"
+        created:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        is_active:
+          type:
+            - boolean
+            - "null"
+        is_processing:
+          type:
+            - boolean
+            - "null"
+        is_starred:
+          type:
+            - boolean
+            - "null"
+  - name: campaigns
+    path: campaigns
+    method: GET
+    params:
+      filter: "greater-or-equal(updated_at,{{ stream_interval.start_time }})"
+      sort: updated_at
+      "page[size]": "100"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - links
+        - next
+    incremental:
+      cursor_field: updated_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      add_fields:
+        name:
+          value: >-
+            {{ record.attributes.definition.name if record.attributes and record.attributes.definition else none }}
+        builder:
+          value: >-
+            {{ record.attributes.definition.builder if record.attributes and record.attributes.definition else none }}
+        archived:
+          value: >-
+            {{ record.attributes.definition.archived if record.attributes and record.attributes.definition else none }}
+      flatten_object:
+        path:
+          - attributes
+        remove_original: true
+      remove_fields:
+        - type
+        - links
+        - relationships
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        builder:
+          type:
+            - string
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+        definition:
+          type:
+            - object
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: campaign_messages
+    path: campaign-messages
+    method: GET
+    params:
+      filter: "greater-or-equal(updated,{{ stream_interval.start_time }})"
+      sort: updated
+      "page[size]": "100"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - links
+        - next
+    incremental:
+      cursor_field: updated
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      add_fields:
+        campaign_id:
+          value: >-
+            {{ record.relationships.campaign.data.id if record.relationships and record.relationships.campaign and record.relationships.campaign.data else none }}
+        name:
+          value: >-
+            {{ record.attributes.definition.name if record.attributes and record.attributes.definition else none }}
+        status:
+          value: >-
+            {{ record.attributes.definition.status if record.attributes and record.attributes.definition else none }}
+      flatten_object:
+        path:
+          - attributes
+        remove_original: true
+      remove_fields:
+        - type
+        - links
+        - relationships
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        campaign_id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        definition:
+          type:
+            - object
+            - "null"
+        created:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: metrics
+    path: metrics
+    method: GET
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - links
+        - next
+    schema_normalization: default
+    transformations:
+      flatten_object:
+        path:
+          - attributes
+        remove_original: true
+      remove_fields:
+        - type
+        - links
+        - relationships
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        metric_type:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated:
+          type:
+            - string
+            - "null"
+          format: date-time
+        integration:
+          type:
+            - object
+            - "null"
+  - name: events
+    path: events
+    method: GET
+    params:
+      filter: "greater-or-equal(timestamp,{{ stream_interval.start_time }})"
+      sort: timestamp
+      "page[size]": "1000"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: next_url
+      next_url_path:
+        - links
+        - next
+    incremental:
+      cursor_field: timestamp
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      add_fields:
+        metric_id:
+          value: >-
+            {{ record.relationships.metric.data.id if record.relationships and record.relationships.metric and record.relationships.metric.data else none }}
+        profile_id:
+          value: >-
+            {{ record.relationships.profile.data.id if record.relationships and record.relationships.profile and record.relationships.profile.data else none }}
+      flatten_object:
+        path:
+          - attributes
+        remove_original: true
+      remove_fields:
+        - type
+        - links
+        - relationships
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        metric_id:
+          type:
+            - string
+            - "null"
+        profile_id:
+          type:
+            - string
+            - "null"
+        timestamp:
+          type:
+            - integer
+            - "null"
+        datetime:
+          type:
+            - string
+            - "null"
+          format: date-time
+        uuid:
+          type:
+            - string
+            - "null"
+        event_properties:
+          type:
+            - object
+            - "null"
+
+questions:
+  - "How many profiles were created in each month?"
+  - "How many profiles are subscribed to email marketing, by consent?"
+  - "How many events of each metric happened in each week?"
+  - "Which metrics come from which integration?"
+  - "Which campaign messages have each status?"
+  - "Which segments are inactive or starred?"
+  - "Which profiles have had no event for 90 days?"

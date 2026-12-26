@@ -1,0 +1,1187 @@
+{
+  "source": "klaviyo",
+  "version": "0.1.0",
+  "hosts": [
+    "https://a.klaviyo.com/"
+  ],
+  "config": {
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-private-key-for-tests"
+  },
+  "streams": {
+    "profiles": "incremental",
+    "lists": "incremental",
+    "segments": "incremental",
+    "campaigns": "incremental",
+    "campaign_messages": "incremental",
+    "events": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/profiles",
+          "query": {
+            "filter": "greater-than(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "100",
+            "additional-fields[profile]": "subscriptions"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "profile",
+                "id": "PROFILE-FAKE-1",
+                "attributes": {
+                  "email": "person1@example.com",
+                  "first_name": "Person 1",
+                  "last_name": "Example",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-02-01T09:00:00+00:00",
+                  "location": {
+                    "city": "Sample City",
+                    "country": "Exampleland"
+                  },
+                  "properties": {
+                    "plan": "free"
+                  },
+                  "subscriptions": {
+                    "email": {
+                      "marketing": {
+                        "consent": "SUBSCRIBED"
+                      }
+                    }
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/PROFILE-FAKE-1"
+                },
+                "relationships": {
+                  "lists": {
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/profiles",
+              "next": "{base}/api/profiles?filter=greater-than%28updated%2C2026-01-01T00%3A00%3A00Z%29&sort=updated&page%5Bsize%5D=100&additional-fields%5Bprofile%5D=subscriptions&page%5Bcursor%5D=next%3A%3AFAKEprofiles",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/profiles",
+          "query": {
+            "filter": "greater-than(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "100",
+            "additional-fields[profile]": "subscriptions",
+            "page[cursor]": "next::FAKEprofiles"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "profile",
+                "id": "PROFILE-FAKE-2",
+                "attributes": {
+                  "email": "person2@example.com",
+                  "first_name": "Person 2",
+                  "last_name": "Example",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "location": {
+                    "city": "Sample City",
+                    "country": "Exampleland"
+                  },
+                  "properties": {
+                    "plan": "free"
+                  },
+                  "subscriptions": {
+                    "email": {
+                      "marketing": {
+                        "consent": "SUBSCRIBED"
+                      }
+                    }
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/PROFILE-FAKE-2"
+                },
+                "relationships": {
+                  "lists": {
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/profiles",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/lists",
+          "query": {
+            "filter": "greater-than(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "10"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "list",
+                "id": "LIST1",
+                "attributes": {
+                  "name": "Sample list 1",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-02-01T09:00:00+00:00",
+                  "opt_in_process": "double_opt_in"
+                },
+                "links": {
+                  "self": "{base}/api/x/LIST1"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/lists",
+              "next": "{base}/api/lists?filter=greater-than%28updated%2C2026-01-01T00%3A00%3A00Z%29&sort=updated&page%5Bsize%5D=10&page%5Bcursor%5D=next%3A%3AFAKElists",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/lists",
+          "query": {
+            "filter": "greater-than(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "10",
+            "page[cursor]": "next::FAKElists"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "list",
+                "id": "LIST2",
+                "attributes": {
+                  "name": "Sample list 2",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "opt_in_process": "double_opt_in"
+                },
+                "links": {
+                  "self": "{base}/api/x/LIST2"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/lists",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/segments",
+          "query": {
+            "filter": "greater-than(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "10"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "segment",
+                "id": "SEG1",
+                "attributes": {
+                  "name": "Sample segment 1",
+                  "definition": {
+                    "condition_groups": []
+                  },
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-02-01T09:00:00+00:00",
+                  "is_active": true,
+                  "is_processing": false,
+                  "is_starred": false
+                },
+                "links": {
+                  "self": "{base}/api/x/SEG1"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/segments",
+              "next": "{base}/api/segments?filter=greater-than%28updated%2C2026-01-01T00%3A00%3A00Z%29&sort=updated&page%5Bsize%5D=10&page%5Bcursor%5D=next%3A%3AFAKEsegments",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/segments",
+          "query": {
+            "filter": "greater-than(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "10",
+            "page[cursor]": "next::FAKEsegments"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "segment",
+                "id": "SEG2",
+                "attributes": {
+                  "name": "Sample segment 2",
+                  "definition": {
+                    "condition_groups": []
+                  },
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "is_active": true,
+                  "is_processing": false,
+                  "is_starred": false
+                },
+                "links": {
+                  "self": "{base}/api/x/SEG2"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/segments",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/campaigns",
+          "query": {
+            "filter": "greater-or-equal(updated_at,2026-01-01T00:00:00Z)",
+            "sort": "updated_at",
+            "page[size]": "100"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "campaign",
+                "id": "CAMPAIGN1",
+                "attributes": {
+                  "created_at": "2026-01-02T10:00:00+00:00",
+                  "updated_at": "2026-02-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample campaign 1",
+                    "builder": "wizard",
+                    "archived": false
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/CAMPAIGN1"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/campaigns",
+              "next": "{base}/api/campaigns?filter=greater-or-equal%28updated_at%2C2026-01-01T00%3A00%3A00Z%29&sort=updated_at&page%5Bsize%5D=100&page%5Bcursor%5D=next%3A%3AFAKEcampaigns",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/campaigns",
+          "query": {
+            "filter": "greater-or-equal(updated_at,2026-01-01T00:00:00Z)",
+            "sort": "updated_at",
+            "page[size]": "100",
+            "page[cursor]": "next::FAKEcampaigns"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "campaign",
+                "id": "CAMPAIGN2",
+                "attributes": {
+                  "created_at": "2026-01-02T10:00:00+00:00",
+                  "updated_at": "2026-03-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample campaign 2",
+                    "builder": "wizard",
+                    "archived": false
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/CAMPAIGN2"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/campaigns",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/campaign-messages",
+          "query": {
+            "filter": "greater-or-equal(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "100"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "campaign-message",
+                "id": "MESSAGE1",
+                "attributes": {
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-02-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample message 1",
+                    "status": "draft"
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/MESSAGE1"
+                },
+                "relationships": {
+                  "campaign": {
+                    "data": {
+                      "type": "campaign",
+                      "id": "CAMPAIGN1"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/campaign-messages",
+              "next": "{base}/api/campaign-messages?filter=greater-or-equal%28updated%2C2026-01-01T00%3A00%3A00Z%29&sort=updated&page%5Bsize%5D=100&page%5Bcursor%5D=next%3A%3AFAKEcampaign_messages",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/campaign-messages",
+          "query": {
+            "filter": "greater-or-equal(updated,2026-01-01T00:00:00Z)",
+            "sort": "updated",
+            "page[size]": "100",
+            "page[cursor]": "next::FAKEcampaign_messages"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "campaign-message",
+                "id": "MESSAGE2",
+                "attributes": {
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample message 2",
+                    "status": "draft"
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/MESSAGE2"
+                },
+                "relationships": {
+                  "campaign": {
+                    "data": {
+                      "type": "campaign",
+                      "id": "CAMPAIGN2"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/campaign-messages",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/events",
+          "query": {
+            "filter": "greater-or-equal(timestamp,1767225600)",
+            "sort": "timestamp",
+            "page[size]": "1000"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "event",
+                "id": "EVENT1",
+                "attributes": {
+                  "timestamp": 1769936400,
+                  "datetime": "2026-02-01 09:00:00+00:00",
+                  "uuid": "00000000-0000-0000-0000-000000000001",
+                  "event_properties": {
+                    "Value": 10
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/EVENT1"
+                },
+                "relationships": {
+                  "profile": {
+                    "data": {
+                      "type": "profile",
+                      "id": "PROFILE-FAKE-1"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  },
+                  "metric": {
+                    "data": {
+                      "type": "metric",
+                      "id": "METRIC1"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/events",
+              "next": "{base}/api/events?filter=greater-or-equal%28timestamp%2C1767225600%29&sort=timestamp&page%5Bsize%5D=1000&page%5Bcursor%5D=next%3A%3AFAKEevents",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/events",
+          "query": {
+            "filter": "greater-or-equal(timestamp,1767225600)",
+            "sort": "timestamp",
+            "page[size]": "1000",
+            "page[cursor]": "next::FAKEevents"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "event",
+                "id": "EVENT2",
+                "attributes": {
+                  "timestamp": 1772355600,
+                  "datetime": "2026-03-01 09:00:00+00:00",
+                  "uuid": "00000000-0000-0000-0000-000000000002",
+                  "event_properties": {
+                    "Value": 20
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/EVENT2"
+                },
+                "relationships": {
+                  "profile": {
+                    "data": {
+                      "type": "profile",
+                      "id": "PROFILE-FAKE-2"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  },
+                  "metric": {
+                    "data": {
+                      "type": "metric",
+                      "id": "METRIC1"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/events",
+              "next": null,
+              "prev": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "profiles": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PROFILE-FAKE-1"
+            },
+            {
+              "id": "PROFILE-FAKE-2"
+            }
+          ]
+        },
+        "lists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "LIST1"
+            },
+            {
+              "id": "LIST2"
+            }
+          ]
+        },
+        "segments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "SEG1"
+            },
+            {
+              "id": "SEG2"
+            }
+          ]
+        },
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "CAMPAIGN1"
+            },
+            {
+              "id": "CAMPAIGN2"
+            }
+          ]
+        },
+        "campaign_messages": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "MESSAGE1"
+            },
+            {
+              "id": "MESSAGE2"
+            }
+          ]
+        },
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "EVENT1"
+            },
+            {
+              "id": "EVENT2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/profiles",
+          "query": {
+            "filter": "greater-than(updated,2026-03-01T08:50:00Z)",
+            "sort": "updated",
+            "page[size]": "100",
+            "additional-fields[profile]": "subscriptions"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "profile",
+                "id": "PROFILE-FAKE-2",
+                "attributes": {
+                  "email": "person2@example.com",
+                  "first_name": "Person 2",
+                  "last_name": "Example",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "location": {
+                    "city": "Sample City",
+                    "country": "Exampleland"
+                  },
+                  "properties": {
+                    "plan": "free"
+                  },
+                  "subscriptions": {
+                    "email": {
+                      "marketing": {
+                        "consent": "SUBSCRIBED"
+                      }
+                    }
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/PROFILE-FAKE-2"
+                },
+                "relationships": {
+                  "lists": {
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "profile",
+                "id": "PROFILE-FAKE-3",
+                "attributes": {
+                  "email": "person3@example.com",
+                  "first_name": "Person 3",
+                  "last_name": "Example",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-04-01T09:00:00+00:00",
+                  "location": {
+                    "city": "Sample City",
+                    "country": "Exampleland"
+                  },
+                  "properties": {
+                    "plan": "free"
+                  },
+                  "subscriptions": {
+                    "email": {
+                      "marketing": {
+                        "consent": "SUBSCRIBED"
+                      }
+                    }
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/PROFILE-FAKE-3"
+                },
+                "relationships": {
+                  "lists": {
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/profiles",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/lists",
+          "query": {
+            "filter": "greater-than(updated,2026-03-01T08:50:00Z)",
+            "sort": "updated",
+            "page[size]": "10"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "list",
+                "id": "LIST2",
+                "attributes": {
+                  "name": "Sample list 2",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "opt_in_process": "double_opt_in"
+                },
+                "links": {
+                  "self": "{base}/api/x/LIST2"
+                }
+              },
+              {
+                "type": "list",
+                "id": "LIST3",
+                "attributes": {
+                  "name": "Sample list 3",
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-04-01T09:00:00+00:00",
+                  "opt_in_process": "double_opt_in"
+                },
+                "links": {
+                  "self": "{base}/api/x/LIST3"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/lists",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/segments",
+          "query": {
+            "filter": "greater-than(updated,2026-03-01T08:50:00Z)",
+            "sort": "updated",
+            "page[size]": "10"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "segment",
+                "id": "SEG2",
+                "attributes": {
+                  "name": "Sample segment 2",
+                  "definition": {
+                    "condition_groups": []
+                  },
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "is_active": true,
+                  "is_processing": false,
+                  "is_starred": false
+                },
+                "links": {
+                  "self": "{base}/api/x/SEG2"
+                }
+              },
+              {
+                "type": "segment",
+                "id": "SEG3",
+                "attributes": {
+                  "name": "Sample segment 3",
+                  "definition": {
+                    "condition_groups": []
+                  },
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-04-01T09:00:00+00:00",
+                  "is_active": true,
+                  "is_processing": false,
+                  "is_starred": false
+                },
+                "links": {
+                  "self": "{base}/api/x/SEG3"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/segments",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/campaigns",
+          "query": {
+            "filter": "greater-or-equal(updated_at,2026-03-01T08:50:00Z)",
+            "sort": "updated_at",
+            "page[size]": "100"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "campaign",
+                "id": "CAMPAIGN2",
+                "attributes": {
+                  "created_at": "2026-01-02T10:00:00+00:00",
+                  "updated_at": "2026-03-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample campaign 2",
+                    "builder": "wizard",
+                    "archived": false
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/CAMPAIGN2"
+                }
+              },
+              {
+                "type": "campaign",
+                "id": "CAMPAIGN3",
+                "attributes": {
+                  "created_at": "2026-01-02T10:00:00+00:00",
+                  "updated_at": "2026-04-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample campaign 3",
+                    "builder": "wizard",
+                    "archived": false
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/CAMPAIGN3"
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/campaigns",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/campaign-messages",
+          "query": {
+            "filter": "greater-or-equal(updated,2026-03-01T08:50:00Z)",
+            "sort": "updated",
+            "page[size]": "100"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "campaign-message",
+                "id": "MESSAGE2",
+                "attributes": {
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-03-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample message 2",
+                    "status": "draft"
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/MESSAGE2"
+                },
+                "relationships": {
+                  "campaign": {
+                    "data": {
+                      "type": "campaign",
+                      "id": "CAMPAIGN2"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "campaign-message",
+                "id": "MESSAGE3",
+                "attributes": {
+                  "created": "2026-01-02T10:00:00+00:00",
+                  "updated": "2026-04-01T09:00:00+00:00",
+                  "definition": {
+                    "name": "Sample message 3",
+                    "status": "draft"
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/MESSAGE3"
+                },
+                "relationships": {
+                  "campaign": {
+                    "data": {
+                      "type": "campaign",
+                      "id": "CAMPAIGN3"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/campaign-messages",
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/events",
+          "query": {
+            "filter": "greater-or-equal(timestamp,1772269200)",
+            "sort": "timestamp",
+            "page[size]": "1000"
+          },
+          "headers": {
+            "Authorization": "Klaviyo-API-Key FAKE-private-key-for-tests",
+            "revision": "2026-10-15",
+            "Accept": "application/vnd.api+json"
+          },
+          "json": {
+            "data": [
+              {
+                "type": "event",
+                "id": "EVENT2",
+                "attributes": {
+                  "timestamp": 1772355600,
+                  "datetime": "2026-03-01 09:00:00+00:00",
+                  "uuid": "00000000-0000-0000-0000-000000000002",
+                  "event_properties": {
+                    "Value": 20
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/EVENT2"
+                },
+                "relationships": {
+                  "profile": {
+                    "data": {
+                      "type": "profile",
+                      "id": "PROFILE-FAKE-2"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  },
+                  "metric": {
+                    "data": {
+                      "type": "metric",
+                      "id": "METRIC1"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "event",
+                "id": "EVENT3",
+                "attributes": {
+                  "timestamp": 1775034000,
+                  "datetime": "2026-04-01 09:00:00+00:00",
+                  "uuid": "00000000-0000-0000-0000-000000000003",
+                  "event_properties": {
+                    "Value": 30
+                  }
+                },
+                "links": {
+                  "self": "{base}/api/x/EVENT3"
+                },
+                "relationships": {
+                  "profile": {
+                    "data": {
+                      "type": "profile",
+                      "id": "PROFILE-FAKE-3"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  },
+                  "metric": {
+                    "data": {
+                      "type": "metric",
+                      "id": "METRIC1"
+                    },
+                    "links": {
+                      "self": "{base}/api/x"
+                    }
+                  }
+                }
+              }
+            ],
+            "links": {
+              "self": "{base}/api/events",
+              "next": null,
+              "prev": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "profiles": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PROFILE-FAKE-1"
+            },
+            {
+              "id": "PROFILE-FAKE-2"
+            },
+            {
+              "id": "PROFILE-FAKE-3"
+            }
+          ]
+        },
+        "lists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "LIST1"
+            },
+            {
+              "id": "LIST2"
+            },
+            {
+              "id": "LIST3"
+            }
+          ]
+        },
+        "segments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "SEG1"
+            },
+            {
+              "id": "SEG2"
+            },
+            {
+              "id": "SEG3"
+            }
+          ]
+        },
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "CAMPAIGN1"
+            },
+            {
+              "id": "CAMPAIGN2"
+            },
+            {
+              "id": "CAMPAIGN3"
+            }
+          ]
+        },
+        "campaign_messages": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "MESSAGE1"
+            },
+            {
+              "id": "MESSAGE2"
+            },
+            {
+              "id": "MESSAGE3"
+            }
+          ]
+        },
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "EVENT1"
+            },
+            {
+              "id": "EVENT2"
+            },
+            {
+              "id": "EVENT3"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
