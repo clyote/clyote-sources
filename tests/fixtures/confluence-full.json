@@ -280,7 +280,8 @@
         {
           "path": "/wiki/api/v2/labels",
           "query": {
-            "limit": "250"
+            "limit": "250",
+            "sort": "id"
           },
           "headers": {
             "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",
@@ -302,7 +303,8 @@
         {
           "path": "/wiki/api/v2/labels",
           "query": {
-            "limit": "250"
+            "limit": "250",
+            "sort": "id"
           },
           "headers": {
             "Authorization": "Basic cmVhZGVyQGV4YW1wbGUuY29tOkZBS0UtYXBpLXRva2VuLWZvci10ZXN0cw==",

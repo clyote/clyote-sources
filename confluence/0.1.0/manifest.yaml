@@ -549,6 +549,7 @@ streams:
     method: GET
     params:
       limit: "250"
+      sort: id
     records_path:
       - results
     primary_key:
