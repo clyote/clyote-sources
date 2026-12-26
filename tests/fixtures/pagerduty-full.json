@@ -1,0 +1,362 @@
+{
+  "source": "pagerduty",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-key-for-tests"
+  },
+  "streams": {
+    "services": "full_refresh",
+    "users": "full_refresh",
+    "teams": "full_refresh",
+    "escalation_policies": "full_refresh",
+    "schedules": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/services",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "services": [
+              {
+                "id": "PSVC001",
+                "name": "Checkout",
+                "summary": "Checkout",
+                "html_url": "https://example.com/PSVC001",
+                "status": "active",
+                "description": null,
+                "teams": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true,
+            "total": null
+          }
+        },
+        {
+          "path": "/services",
+          "query": {
+            "limit": "100",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "services": [
+              {
+                "id": "PSVC002",
+                "name": "Search",
+                "summary": "Search",
+                "html_url": "https://example.com/PSVC002",
+                "status": "disabled",
+                "description": "Search",
+                "teams": []
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false,
+            "total": null
+          }
+        },
+        {
+          "path": "/users",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "users": [
+              {
+                "id": "PUSR001",
+                "name": "Sample Dev",
+                "summary": "Sample Dev",
+                "html_url": "https://example.com/PUSR001",
+                "email": "dev@example.com",
+                "role": "user",
+                "teams": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true,
+            "total": null
+          }
+        },
+        {
+          "path": "/users",
+          "query": {
+            "limit": "100",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "users": [
+              {
+                "id": "PUSR002",
+                "name": "Sample Ops",
+                "summary": "Sample Ops",
+                "html_url": "https://example.com/PUSR002",
+                "email": "ops@example.com",
+                "role": "admin",
+                "teams": []
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false,
+            "total": null
+          }
+        },
+        {
+          "path": "/teams",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "teams": [
+              {
+                "id": "PTEAM01",
+                "name": "Core",
+                "summary": "Core",
+                "html_url": "https://example.com/PTEAM01",
+                "description": null
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true,
+            "total": null
+          }
+        },
+        {
+          "path": "/teams",
+          "query": {
+            "limit": "100",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "teams": [
+              {
+                "id": "PTEAM02",
+                "name": "Infra",
+                "summary": "Infra",
+                "html_url": "https://example.com/PTEAM02",
+                "description": null
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false,
+            "total": null
+          }
+        },
+        {
+          "path": "/escalation_policies",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "escalation_policies": [
+              {
+                "id": "PEP0001",
+                "name": "Core",
+                "summary": "Core",
+                "html_url": "https://example.com/PEP0001",
+                "num_loops": 1,
+                "escalation_rules": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true,
+            "total": null
+          }
+        },
+        {
+          "path": "/escalation_policies",
+          "query": {
+            "limit": "100",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "escalation_policies": [
+              {
+                "id": "PEP0002",
+                "name": "Infra",
+                "summary": "Infra",
+                "html_url": "https://example.com/PEP0002",
+                "num_loops": 0,
+                "escalation_rules": []
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false,
+            "total": null
+          }
+        },
+        {
+          "path": "/schedules",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "schedules": [
+              {
+                "id": "PSCH001",
+                "name": "Days",
+                "summary": "Days",
+                "html_url": "https://example.com/PSCH001",
+                "time_zone": "UTC",
+                "users": []
+              }
+            ],
+            "offset": 0,
+            "limit": 100,
+            "more": true,
+            "total": null
+          }
+        },
+        {
+          "path": "/schedules",
+          "query": {
+            "limit": "100",
+            "offset": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-key-for-tests",
+            "Accept": "application/vnd.pagerduty+json;version=2"
+          },
+          "json": {
+            "schedules": [
+              {
+                "id": "PSCH002",
+                "name": "Nights",
+                "summary": "Nights",
+                "html_url": "https://example.com/PSCH002",
+                "time_zone": "UTC",
+                "users": []
+              }
+            ],
+            "offset": 100,
+            "limit": 100,
+            "more": false,
+            "total": null
+          }
+        }
+      ],
+      "rows": {
+        "services": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PSVC001",
+              "status": "active"
+            },
+            {
+              "id": "PSVC002"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PUSR001",
+              "email": "dev@example.com"
+            },
+            {
+              "id": "PUSR002"
+            }
+          ]
+        },
+        "teams": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PTEAM01"
+            },
+            {
+              "id": "PTEAM02"
+            }
+          ]
+        },
+        "escalation_policies": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PEP0001",
+              "num_loops": 1
+            },
+            {
+              "id": "PEP0002"
+            }
+          ]
+        },
+        "schedules": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PSCH001"
+            },
+            {
+              "id": "PSCH002"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

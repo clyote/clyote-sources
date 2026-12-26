@@ -1,0 +1,38 @@
+{
+  "source": "pagerduty",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-wrong-key"
+  },
+  "streams": {
+    "services": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "401",
+      "exchanges": [
+        {
+          "path": "/services",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "Authorization": "Token token=FAKE-wrong-key"
+          },
+          "json": {
+            "error": {
+              "message": "Unauthorized",
+              "code": 2006
+            }
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}
