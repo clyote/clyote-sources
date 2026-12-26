@@ -1,0 +1,324 @@
+{
+  "source": "perk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.perk.com/"
+  ],
+  "config": {
+    "start_date": "2026-01-01"
+  },
+  "secrets": {
+    "api_key": "FAKE-perk-key-for-tests"
+  },
+  "streams": {
+    "trips": "incremental",
+    "bookings": "incremental",
+    "invoice_lines": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/trips",
+          "query": {
+            "limit": "50",
+            "offset": "0",
+            "modified_gte": "2026-01-01"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "error": "too many requests"
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/trips",
+          "query": {
+            "limit": "50",
+            "offset": "0",
+            "modified_gte": "2026-01-01"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "offset": 0,
+            "limit": 50,
+            "total": 2,
+            "trips": [
+              {
+                "id": "2",
+                "trip_name": "Sample trip 2",
+                "start": "2026-04-01T00:00:00",
+                "end": "2026-04-03T00:00:00",
+                "status": "booked",
+                "modified": "2026-03-10T09:30:00.123456+00:00",
+                "booker_id": "60"
+              },
+              {
+                "id": "1",
+                "trip_name": "Sample trip 1",
+                "start": "2026-04-01T00:00:00",
+                "end": "2026-04-03T00:00:00",
+                "status": "booked",
+                "modified": "2026-02-01T08:00:00.000001+00:00",
+                "booker_id": "60"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/bookings",
+          "query": {
+            "limit": "50",
+            "offset": "0",
+            "modified_gte": "2026-01-01"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "offset": 0,
+            "limit": 50,
+            "total": 1,
+            "bookings": [
+              {
+                "id": "11",
+                "trip_id": "1",
+                "type": "hotel",
+                "status": "ticketed",
+                "modified": "2026-03-09T10:00:00.714987+00:00",
+                "references": [],
+                "legs": null
+              }
+            ]
+          }
+        },
+        {
+          "path": "/invoices/lines",
+          "query": {
+            "limit": "50",
+            "offset": "0",
+            "issuing_date_gte": "2026-01-01"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "offset": 0,
+            "limit": 50,
+            "total": 2,
+            "invoice_lines": [
+              {
+                "id": "line-fake-1",
+                "invoice_serial_number": "INV-FAKE-1",
+                "invoice_status": "unpaid",
+                "issuing_date": "2026-02-15",
+                "total_amount": "20.00000000",
+                "currency": "EUR"
+              },
+              {
+                "id": "line-fake-2",
+                "invoice_serial_number": "INV-FAKE-2",
+                "invoice_status": "unpaid",
+                "issuing_date": "2026-05-20",
+                "total_amount": "20.00000000",
+                "currency": "EUR"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "trips": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "1"
+            },
+            {
+              "id": "2",
+              "status": "booked"
+            }
+          ]
+        },
+        "bookings": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "11",
+              "status": "ticketed"
+            }
+          ]
+        },
+        "invoice_lines": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "line-fake-1",
+              "invoice_status": "unpaid"
+            },
+            {
+              "id": "line-fake-2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/trips",
+          "query": {
+            "limit": "50",
+            "offset": "0",
+            "modified_gte": "2026-03-09"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "offset": 0,
+            "limit": 50,
+            "total": 1,
+            "trips": [
+              {
+                "id": "2",
+                "trip_name": "Sample trip 2",
+                "start": "2026-04-01T00:00:00",
+                "end": "2026-04-03T00:00:00",
+                "status": "cancelled",
+                "modified": "2026-03-11T12:00:00.000002+00:00",
+                "booker_id": "60"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/bookings",
+          "query": {
+            "limit": "50",
+            "offset": "0",
+            "modified_gte": "2026-03-08"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "offset": 0,
+            "limit": 50,
+            "total": 2,
+            "bookings": [
+              {
+                "id": "11",
+                "trip_id": "1",
+                "type": "hotel",
+                "status": "ticketed",
+                "modified": "2026-03-09T10:00:00.714987+00:00",
+                "references": [],
+                "legs": null
+              },
+              {
+                "id": "12",
+                "trip_id": "1",
+                "type": "hotel",
+                "status": "ticketed",
+                "modified": "2026-03-12T10:00:00.000003+00:00",
+                "references": [],
+                "legs": null
+              }
+            ]
+          }
+        },
+        {
+          "path": "/invoices/lines",
+          "query": {
+            "limit": "50",
+            "offset": "0",
+            "issuing_date_gte": "2026-02-19"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "offset": 0,
+            "limit": 50,
+            "total": 1,
+            "invoice_lines": [
+              {
+                "id": "line-fake-2",
+                "invoice_serial_number": "INV-FAKE-2",
+                "invoice_status": "paid",
+                "issuing_date": "2026-05-20",
+                "total_amount": "20.00000000",
+                "currency": "EUR"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "trips": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "1"
+            },
+            {
+              "id": "2",
+              "status": "cancelled"
+            }
+          ]
+        },
+        "bookings": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "11"
+            },
+            {
+              "id": "12"
+            }
+          ]
+        },
+        "invoice_lines": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "line-fake-1"
+            },
+            {
+              "id": "line-fake-2",
+              "invoice_status": "paid"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "source": "stigg",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.stigg.io/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-stigg-server-key-for-tests"
+  },
+  "streams": {
+    "products": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401",
+      "exchanges": [
+        {
+          "path": "/api/v1/products",
+          "query": {
+            "limit": "100",
+            "status": "PUBLISHED,ARCHIVED"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "error": {
+              "code": "UNAUTHENTICATED",
+              "message": "Invalid or missing API key"
+            }
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

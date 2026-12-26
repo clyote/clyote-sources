@@ -1,0 +1,60 @@
+{
+  "source": "metricool",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.metricool.com/"
+  ],
+  "config": {
+    "user_id": 1000001,
+    "blog_id": 2000002,
+    "start_date": "{today-10}"
+  },
+  "secrets": {
+    "api_token": "FAKE-metricool-token-for-tests"
+  },
+  "streams": {
+    "instagram_posts": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "fails": "fewer records than page.total",
+      "exchanges": [
+        {
+          "path": "/api/v2/analytics/posts/instagram",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002",
+            "timezone": "UTC",
+            "from": "{today-10}T00:00:00",
+            "to": "{today}T23:59:59"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": {
+            "metadata": {},
+            "page": {
+              "truncated": false,
+              "total": 7
+            },
+            "data": [
+              {
+                "postId": "ig-fake-1",
+                "type": "FEED_IMAGE",
+                "publishedAt": {
+                  "dateTime": "{today-8}T09:00:00",
+                  "timezone": "UTC"
+                },
+                "content": "Sample post 1",
+                "url": "https://example.com/p/1",
+                "likes": 1,
+                "engagement": 1.5
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

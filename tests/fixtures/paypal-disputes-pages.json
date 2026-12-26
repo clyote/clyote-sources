@@ -1,0 +1,782 @@
+{
+  "source": "paypal",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "client_id": "FAKE-client-id",
+    "start_date": "{today-45}T00:00:00Z"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests"
+  },
+  "streams": {
+    "disputes": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "headers": {
+            "Authorization": "Basic RkFLRS1jbGllbnQtaWQ6RkFLRS1jbGllbnQtc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "form": {
+            "grant_type": "client_credentials"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 30000
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page": "1",
+            "page_size": "50",
+            "update_time_after": "{today-45}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "dispute_id": "PP-D-1000",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1001",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1002",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1003",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1004",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1005",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1006",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1007",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1008",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1009",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1010",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1011",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1012",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1013",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1014",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1015",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1016",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1017",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1018",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1019",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1020",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1021",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1022",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1023",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1024",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1025",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1026",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1027",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1028",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1029",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1030",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1031",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1032",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1033",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1034",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1035",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1036",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1037",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1038",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1039",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1040",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1041",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1042",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1043",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1044",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1045",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1046",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1047",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1048",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-1049",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page": "2",
+            "page_size": "50",
+            "update_time_after": "{today-45}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "dispute_id": "PP-D-1049",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-2000",
+                "create_time": "{today-5}T08:00:00.000Z",
+                "update_time": "{today-5}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-2001",
+                "create_time": "{today-5}T08:00:00.000Z",
+                "update_time": "{today-5}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-2002",
+                "create_time": "{today-5}T08:00:00.000Z",
+                "update_time": "{today-5}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              },
+              {
+                "dispute_id": "PP-D-2003",
+                "create_time": "{today-5}T08:00:00.000Z",
+                "update_time": "{today-5}T08:00:00.000Z",
+                "status": "UNDER_REVIEW"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "disputes": {
+          "key": [
+            "dispute_id"
+          ],
+          "rows": [
+            {
+              "dispute_id": "PP-D-1000"
+            },
+            {
+              "dispute_id": "PP-D-1001"
+            },
+            {
+              "dispute_id": "PP-D-1002"
+            },
+            {
+              "dispute_id": "PP-D-1003"
+            },
+            {
+              "dispute_id": "PP-D-1004"
+            },
+            {
+              "dispute_id": "PP-D-1005"
+            },
+            {
+              "dispute_id": "PP-D-1006"
+            },
+            {
+              "dispute_id": "PP-D-1007"
+            },
+            {
+              "dispute_id": "PP-D-1008"
+            },
+            {
+              "dispute_id": "PP-D-1009"
+            },
+            {
+              "dispute_id": "PP-D-1010"
+            },
+            {
+              "dispute_id": "PP-D-1011"
+            },
+            {
+              "dispute_id": "PP-D-1012"
+            },
+            {
+              "dispute_id": "PP-D-1013"
+            },
+            {
+              "dispute_id": "PP-D-1014"
+            },
+            {
+              "dispute_id": "PP-D-1015"
+            },
+            {
+              "dispute_id": "PP-D-1016"
+            },
+            {
+              "dispute_id": "PP-D-1017"
+            },
+            {
+              "dispute_id": "PP-D-1018"
+            },
+            {
+              "dispute_id": "PP-D-1019"
+            },
+            {
+              "dispute_id": "PP-D-1020"
+            },
+            {
+              "dispute_id": "PP-D-1021"
+            },
+            {
+              "dispute_id": "PP-D-1022"
+            },
+            {
+              "dispute_id": "PP-D-1023"
+            },
+            {
+              "dispute_id": "PP-D-1024"
+            },
+            {
+              "dispute_id": "PP-D-1025"
+            },
+            {
+              "dispute_id": "PP-D-1026"
+            },
+            {
+              "dispute_id": "PP-D-1027"
+            },
+            {
+              "dispute_id": "PP-D-1028"
+            },
+            {
+              "dispute_id": "PP-D-1029"
+            },
+            {
+              "dispute_id": "PP-D-1030"
+            },
+            {
+              "dispute_id": "PP-D-1031"
+            },
+            {
+              "dispute_id": "PP-D-1032"
+            },
+            {
+              "dispute_id": "PP-D-1033"
+            },
+            {
+              "dispute_id": "PP-D-1034"
+            },
+            {
+              "dispute_id": "PP-D-1035"
+            },
+            {
+              "dispute_id": "PP-D-1036"
+            },
+            {
+              "dispute_id": "PP-D-1037"
+            },
+            {
+              "dispute_id": "PP-D-1038"
+            },
+            {
+              "dispute_id": "PP-D-1039"
+            },
+            {
+              "dispute_id": "PP-D-1040"
+            },
+            {
+              "dispute_id": "PP-D-1041"
+            },
+            {
+              "dispute_id": "PP-D-1042"
+            },
+            {
+              "dispute_id": "PP-D-1043"
+            },
+            {
+              "dispute_id": "PP-D-1044"
+            },
+            {
+              "dispute_id": "PP-D-1045"
+            },
+            {
+              "dispute_id": "PP-D-1046"
+            },
+            {
+              "dispute_id": "PP-D-1047"
+            },
+            {
+              "dispute_id": "PP-D-1048"
+            },
+            {
+              "dispute_id": "PP-D-1049"
+            },
+            {
+              "dispute_id": "PP-D-2000"
+            },
+            {
+              "dispute_id": "PP-D-2001"
+            },
+            {
+              "dispute_id": "PP-D-2002"
+            },
+            {
+              "dispute_id": "PP-D-2003"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "headers": {
+            "Authorization": "Basic RkFLRS1jbGllbnQtaWQ6RkFLRS1jbGllbnQtc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "form": {
+            "grant_type": "client_credentials"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 30000
+          }
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page": "1",
+            "page_size": "50",
+            "update_time_after": "{today-4}T08:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "dispute_id": "PP-D-1000",
+                "create_time": "{today-1}T08:00:00.000Z",
+                "update_time": "{today-1}T08:00:00.000Z",
+                "status": "RESOLVED"
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "disputes": {
+          "key": [
+            "dispute_id"
+          ],
+          "rows": [
+            {
+              "dispute_id": "PP-D-1000",
+              "status": "RESOLVED"
+            },
+            {
+              "dispute_id": "PP-D-1001"
+            },
+            {
+              "dispute_id": "PP-D-1002"
+            },
+            {
+              "dispute_id": "PP-D-1003"
+            },
+            {
+              "dispute_id": "PP-D-1004"
+            },
+            {
+              "dispute_id": "PP-D-1005"
+            },
+            {
+              "dispute_id": "PP-D-1006"
+            },
+            {
+              "dispute_id": "PP-D-1007"
+            },
+            {
+              "dispute_id": "PP-D-1008"
+            },
+            {
+              "dispute_id": "PP-D-1009"
+            },
+            {
+              "dispute_id": "PP-D-1010"
+            },
+            {
+              "dispute_id": "PP-D-1011"
+            },
+            {
+              "dispute_id": "PP-D-1012"
+            },
+            {
+              "dispute_id": "PP-D-1013"
+            },
+            {
+              "dispute_id": "PP-D-1014"
+            },
+            {
+              "dispute_id": "PP-D-1015"
+            },
+            {
+              "dispute_id": "PP-D-1016"
+            },
+            {
+              "dispute_id": "PP-D-1017"
+            },
+            {
+              "dispute_id": "PP-D-1018"
+            },
+            {
+              "dispute_id": "PP-D-1019"
+            },
+            {
+              "dispute_id": "PP-D-1020"
+            },
+            {
+              "dispute_id": "PP-D-1021"
+            },
+            {
+              "dispute_id": "PP-D-1022"
+            },
+            {
+              "dispute_id": "PP-D-1023"
+            },
+            {
+              "dispute_id": "PP-D-1024"
+            },
+            {
+              "dispute_id": "PP-D-1025"
+            },
+            {
+              "dispute_id": "PP-D-1026"
+            },
+            {
+              "dispute_id": "PP-D-1027"
+            },
+            {
+              "dispute_id": "PP-D-1028"
+            },
+            {
+              "dispute_id": "PP-D-1029"
+            },
+            {
+              "dispute_id": "PP-D-1030"
+            },
+            {
+              "dispute_id": "PP-D-1031"
+            },
+            {
+              "dispute_id": "PP-D-1032"
+            },
+            {
+              "dispute_id": "PP-D-1033"
+            },
+            {
+              "dispute_id": "PP-D-1034"
+            },
+            {
+              "dispute_id": "PP-D-1035"
+            },
+            {
+              "dispute_id": "PP-D-1036"
+            },
+            {
+              "dispute_id": "PP-D-1037"
+            },
+            {
+              "dispute_id": "PP-D-1038"
+            },
+            {
+              "dispute_id": "PP-D-1039"
+            },
+            {
+              "dispute_id": "PP-D-1040"
+            },
+            {
+              "dispute_id": "PP-D-1041"
+            },
+            {
+              "dispute_id": "PP-D-1042"
+            },
+            {
+              "dispute_id": "PP-D-1043"
+            },
+            {
+              "dispute_id": "PP-D-1044"
+            },
+            {
+              "dispute_id": "PP-D-1045"
+            },
+            {
+              "dispute_id": "PP-D-1046"
+            },
+            {
+              "dispute_id": "PP-D-1047"
+            },
+            {
+              "dispute_id": "PP-D-1048"
+            },
+            {
+              "dispute_id": "PP-D-1049"
+            },
+            {
+              "dispute_id": "PP-D-2000"
+            },
+            {
+              "dispute_id": "PP-D-2001"
+            },
+            {
+              "dispute_id": "PP-D-2002"
+            },
+            {
+              "dispute_id": "PP-D-2003"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

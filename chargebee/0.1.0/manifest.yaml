@@ -1,0 +1,1249 @@
+api_version: clyote/v1
+kind: manifest
+id: chargebee
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Chargebee Billing: customers, subscriptions, invoices, credit notes, transactions, items, item
+  prices and events, through the list endpoints of API v2. Read only. The items and item prices
+  are those of Product Catalog 2.0; a site still on Product Catalog 1.0 has other resources
+  (plans and addons), which are not read.
+
+  Sign-in is an API key of the site, sent as the user name of HTTP Basic with an empty password.
+  Use a read-only key: `Read-only: All`, or `Read-only: Restricted` with both access to
+  transactional data (customers, subscriptions, invoices, credit notes, transactions, events)
+  and to the product catalog (items, item prices). `site` is the name in
+  `https://<site>.chargebee.com`. A test site and a live site have different keys.
+
+  All eight streams can be read incrementally. `clyote create pipeline` writes them as
+  `full_refresh`: under the `- name:` of a stream in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  The first seven filter on `updated_at[after]` and `events` on `occurred_at[after]`. A run starts
+  five minutes before the newest time it has seen, the overlap Chargebee suggests, so records
+  come again and `append_deduped` keeps one row each. Lists are eventually consistent: a change
+  that takes more than five minutes to appear in a list can be missed until the record changes
+  again.
+
+  Left at its default, `start_date` sends no time filter: a first load and a full refresh bring
+  every record, and an incremental run filters from its saved time. Set it to read only what
+  was updated after it; it then bounds a full refresh too. Chargebee sets `updated_at` only on
+  records changed after 2016-09-28, so a record untouched since then is very likely not
+  returned by a list filtered on it. A first load and a full refresh read customers,
+  subscriptions, invoices and transactions in the order of creation, so they bring such records
+  too. Do not set `start_date` between 1970 and 2002: the filter takes a ten-digit number of
+  seconds.
+
+  An incremental load that has no saved time and reads no record with `updated_at` at all
+  fails when it commits: keep such a stream on `full_refresh`.
+
+  Changes that do not move `updated_at` are not seen by an incremental load. Chargebee says so of
+  the invoice fields `next_retry_at`, `dunning_status` and `has_advance_charges`. A full refresh
+  reads them again.
+
+  Deleted customers, subscriptions, invoices, credit notes and transactions are asked for
+  (`include_deleted`) and come with `deleted` true; whether deleting moves `updated_at`, so that
+  an incremental load sees it, is not documented. Items and item prices are listed by their
+  `status`; deleted items are listed, deleted item prices are not documented.
+
+  Paging passes `next_offset` back as `offset`. A read from a saved time or from a set
+  `start_date` is sorted by `updated_at`, and so is every read of items and item prices; credit
+  notes are sorted by `date` and events by `occurred_at`. The first load and the full refresh of
+  the other four streams are in the default order, by creation. The documentation does not say
+  whether `next_offset` is a position or a key: if it is a position, a record that changes while
+  a list sorted by `updated_at` is being read can hide another from that run.
+
+  The default limit of a live site on the Starter plan, and of every test site, is 150 calls a
+  minute, which is the pace kept here; higher plans allow more. A page holds 100 records, and a
+  run makes at most 100 requests by default: raise `limits.max_requests` of the Pipeline for a
+  large site. An incremental load of `items`, `item_prices` or `events` alone into DuckDB,
+  PostgreSQL, MySQL or SQL Server can stop between two pages near that limit and go on in the
+  next run. The others cannot: a first load of more than about 10,000 records of one of them
+  needs a higher `limits.max_requests`.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config.
+
+  Amounts are integers in the smallest unit of the currency (cents for USD). Times are seconds
+  since 1970-01-01 UTC. The lines of an invoice and of a credit note are inside the record; a
+  site with Enterprise-scale Invoicing (private beta) holds only their first page. The linked
+  card of a customer or subscription list is not kept. How long events can be listed is not
+  documented. The `content` of an event is the resources at the time of the event, personal data
+  included.
+
+  Not covered: the other resources (coupons, orders, quotes, payment sources, usage and more),
+  custom field filters and Product Catalog 1.0.
+
+  Written from the public documentation and the published OpenAPI document, without access to an
+  account. Never run against the live service. Tell us what you find. The pages read:
+  https://apidocs.chargebee.com/docs/api/auth
+  https://apidocs.chargebee.com/docs/api/getting-started
+  https://apidocs.chargebee.com/docs/api/list-ops
+  https://apidocs.chargebee.com/docs/api/read-consistency
+  https://apidocs.chargebee.com/docs/api/error-handling
+  https://apidocs.chargebee.com/docs/api/customers/list-customers
+  https://apidocs.chargebee.com/docs/api/subscriptions/list-subscriptions
+  https://apidocs.chargebee.com/docs/api/invoices/list-invoices
+  https://apidocs.chargebee.com/docs/api/credit_notes/list-credit-notes
+  https://apidocs.chargebee.com/docs/api/transactions/list-transactions
+  https://apidocs.chargebee.com/docs/api/items/list-items
+  https://apidocs.chargebee.com/docs/api/item_prices/list-item-prices
+  https://apidocs.chargebee.com/docs/api/events/list-events
+  https://raw.githubusercontent.com/chargebee/openapi/main/spec/chargebee_api_v2_pc_v2_spec.json
+  https://www.chargebee.com/docs/billing/2.0/site-configuration/api_keys
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - site
+    - api_key
+  properties:
+    site:
+      description: >-
+        The name of the site, as in `https://<site>.chargebee.com`.
+      type: string
+      pattern: '^[A-Za-z0-9][A-Za-z0-9-]*$'
+    api_key:
+      description: An API key of the site, best a read-only one.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read records updated (events: occurred) after this UTC time, in a full refresh too. Left
+        at the default, no time filter is sent and every record is read.
+      type: string
+      pattern: '^(1970-01-01T00:00:00Z|20(0[2-9]|[1-9][0-9])-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$'
+      default: "1970-01-01T00:00:00Z"
+base_url: "https://{{ config.site }}.chargebee.com/api/v2/"
+auth:
+  type: basic
+  username: "{{ config.api_key }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 600
+    - exponential:
+        factor: 2
+        jitter_seconds: 1
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Chargebee refused the API key or its rights."
+api_budget:
+  max_requests: 150
+  window_seconds: 60
+check:
+  stream_names:
+    - customers
+streams:
+  - name: customers
+    path: customers
+    method: GET
+    params:
+      limit: "100"
+      include_deleted: "true"
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - customer
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        first_name:
+          type:
+            - string
+            - "null"
+        last_name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        company:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        vat_number:
+          type:
+            - string
+            - "null"
+        auto_collection:
+          type:
+            - string
+            - "null"
+        net_term_days:
+          type:
+            - integer
+            - "null"
+        taxability:
+          type:
+            - string
+            - "null"
+        locale:
+          type:
+            - string
+            - "null"
+        preferred_currency_code:
+          type:
+            - string
+            - "null"
+        channel:
+          type:
+            - string
+            - "null"
+        business_entity_id:
+          type:
+            - string
+            - "null"
+        primary_payment_source_id:
+          type:
+            - string
+            - "null"
+        promotional_credits:
+          type:
+            - integer
+            - "null"
+        refundable_credits:
+          type:
+            - integer
+            - "null"
+        excess_payments:
+          type:
+            - integer
+            - "null"
+        unbilled_charges:
+          type:
+            - integer
+            - "null"
+        billing_address:
+          type:
+            - object
+            - "null"
+        meta_data:
+          type:
+            - object
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        resource_version:
+          type:
+            - integer
+            - "null"
+  - name: subscriptions
+    path: subscriptions
+    method: GET
+    params:
+      limit: "100"
+      include_deleted: "true"
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - subscription
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        currency_code:
+          type:
+            - string
+            - "null"
+        billing_period:
+          type:
+            - integer
+            - "null"
+        billing_period_unit:
+          type:
+            - string
+            - "null"
+        start_date:
+          type:
+            - integer
+            - "null"
+        started_at:
+          type:
+            - integer
+            - "null"
+        activated_at:
+          type:
+            - integer
+            - "null"
+        trial_start:
+          type:
+            - integer
+            - "null"
+        trial_end:
+          type:
+            - integer
+            - "null"
+        current_term_start:
+          type:
+            - integer
+            - "null"
+        current_term_end:
+          type:
+            - integer
+            - "null"
+        next_billing_at:
+          type:
+            - integer
+            - "null"
+        pause_date:
+          type:
+            - integer
+            - "null"
+        resume_date:
+          type:
+            - integer
+            - "null"
+        cancelled_at:
+          type:
+            - integer
+            - "null"
+        cancel_reason:
+          type:
+            - string
+            - "null"
+        cancel_reason_code:
+          type:
+            - string
+            - "null"
+        remaining_billing_cycles:
+          type:
+            - integer
+            - "null"
+        mrr:
+          type:
+            - integer
+            - "null"
+        due_invoices_count:
+          type:
+            - integer
+            - "null"
+        due_since:
+          type:
+            - integer
+            - "null"
+        total_dues:
+          type:
+            - integer
+            - "null"
+        business_entity_id:
+          type:
+            - string
+            - "null"
+        channel:
+          type:
+            - string
+            - "null"
+        subscription_items:
+          type:
+            - array
+            - "null"
+        coupons:
+          type:
+            - array
+            - "null"
+        discounts:
+          type:
+            - array
+            - "null"
+        meta_data:
+          type:
+            - object
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        resource_version:
+          type:
+            - integer
+            - "null"
+  - name: invoices
+    path: invoices
+    method: GET
+    params:
+      limit: "100"
+      include_deleted: "true"
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - invoice
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - string
+            - "null"
+        subscription_id:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        recurring:
+          type:
+            - boolean
+            - "null"
+        date:
+          type:
+            - integer
+            - "null"
+        due_date:
+          type:
+            - integer
+            - "null"
+        paid_at:
+          type:
+            - integer
+            - "null"
+        voided_at:
+          type:
+            - integer
+            - "null"
+        currency_code:
+          type:
+            - string
+            - "null"
+        price_type:
+          type:
+            - string
+            - "null"
+        exchange_rate:
+          type:
+            - number
+            - "null"
+        sub_total:
+          type:
+            - integer
+            - "null"
+        tax:
+          type:
+            - integer
+            - "null"
+        total:
+          type:
+            - integer
+            - "null"
+        amount_due:
+          type:
+            - integer
+            - "null"
+        amount_paid:
+          type:
+            - integer
+            - "null"
+        amount_adjusted:
+          type:
+            - integer
+            - "null"
+        credits_applied:
+          type:
+            - integer
+            - "null"
+        write_off_amount:
+          type:
+            - integer
+            - "null"
+        dunning_status:
+          type:
+            - string
+            - "null"
+        po_number:
+          type:
+            - string
+            - "null"
+        first_invoice:
+          type:
+            - boolean
+            - "null"
+        business_entity_id:
+          type:
+            - string
+            - "null"
+        channel:
+          type:
+            - string
+            - "null"
+        line_items:
+          type:
+            - array
+            - "null"
+        taxes:
+          type:
+            - array
+            - "null"
+        discounts:
+          type:
+            - array
+            - "null"
+        linked_payments:
+          type:
+            - array
+            - "null"
+        applied_credits:
+          type:
+            - array
+            - "null"
+        issued_credit_notes:
+          type:
+            - array
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        generated_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        resource_version:
+          type:
+            - integer
+            - "null"
+  - name: credit_notes
+    path: credit_notes
+    method: GET
+    params:
+      limit: "100"
+      include_deleted: "true"
+      "sort_by[asc]": date
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - credit_note
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - string
+            - "null"
+        subscription_id:
+          type:
+            - string
+            - "null"
+        reference_invoice_id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        reason_code:
+          type:
+            - string
+            - "null"
+        create_reason_code:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - integer
+            - "null"
+        refunded_at:
+          type:
+            - integer
+            - "null"
+        voided_at:
+          type:
+            - integer
+            - "null"
+        currency_code:
+          type:
+            - string
+            - "null"
+        price_type:
+          type:
+            - string
+            - "null"
+        sub_total:
+          type:
+            - integer
+            - "null"
+        total:
+          type:
+            - integer
+            - "null"
+        amount_allocated:
+          type:
+            - integer
+            - "null"
+        amount_refunded:
+          type:
+            - integer
+            - "null"
+        amount_available:
+          type:
+            - integer
+            - "null"
+        business_entity_id:
+          type:
+            - string
+            - "null"
+        channel:
+          type:
+            - string
+            - "null"
+        line_items:
+          type:
+            - array
+            - "null"
+        taxes:
+          type:
+            - array
+            - "null"
+        discounts:
+          type:
+            - array
+            - "null"
+        allocations:
+          type:
+            - array
+            - "null"
+        linked_refunds:
+          type:
+            - array
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        generated_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        resource_version:
+          type:
+            - integer
+            - "null"
+  - name: transactions
+    path: transactions
+    method: GET
+    params:
+      limit: "100"
+      include_deleted: "true"
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - transaction
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - string
+            - "null"
+        subscription_id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - integer
+            - "null"
+        settled_at:
+          type:
+            - integer
+            - "null"
+        voided_at:
+          type:
+            - integer
+            - "null"
+        amount:
+          type:
+            - integer
+            - "null"
+        amount_unused:
+          type:
+            - integer
+            - "null"
+        currency_code:
+          type:
+            - string
+            - "null"
+        exchange_rate:
+          type:
+            - number
+            - "null"
+        payment_method:
+          type:
+            - string
+            - "null"
+        gateway:
+          type:
+            - string
+            - "null"
+        gateway_account_id:
+          type:
+            - string
+            - "null"
+        payment_source_id:
+          type:
+            - string
+            - "null"
+        id_at_gateway:
+          type:
+            - string
+            - "null"
+        reference_number:
+          type:
+            - string
+            - "null"
+        error_code:
+          type:
+            - string
+            - "null"
+        error_text:
+          type:
+            - string
+            - "null"
+        business_entity_id:
+          type:
+            - string
+            - "null"
+        linked_invoices:
+          type:
+            - array
+            - "null"
+        linked_credit_notes:
+          type:
+            - array
+            - "null"
+        linked_refunds:
+          type:
+            - array
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        resource_version:
+          type:
+            - integer
+            - "null"
+  - name: items
+    path: items
+    method: GET
+    params:
+      limit: "100"
+      "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - item
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      oldest_first: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        external_name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        item_family_id:
+          type:
+            - string
+            - "null"
+        metered:
+          type:
+            - boolean
+            - "null"
+        unit:
+          type:
+            - string
+            - "null"
+        item_applicability:
+          type:
+            - string
+            - "null"
+        enabled_for_checkout:
+          type:
+            - boolean
+            - "null"
+        enabled_in_portal:
+          type:
+            - boolean
+            - "null"
+        archived_at:
+          type:
+            - integer
+            - "null"
+        business_entity_id:
+          type:
+            - string
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        resource_version:
+          type:
+            - integer
+            - "null"
+  - name: item_prices
+    path: item_prices
+    method: GET
+    params:
+      limit: "100"
+      "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - item_price
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      oldest_first: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        external_name:
+          type:
+            - string
+            - "null"
+        item_id:
+          type:
+            - string
+            - "null"
+        item_family_id:
+          type:
+            - string
+            - "null"
+        item_type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        pricing_model:
+          type:
+            - string
+            - "null"
+        price:
+          type:
+            - integer
+            - "null"
+        price_in_decimal:
+          type:
+            - string
+            - "null"
+        currency_code:
+          type:
+            - string
+            - "null"
+        period:
+          type:
+            - integer
+            - "null"
+        period_unit:
+          type:
+            - string
+            - "null"
+        trial_period:
+          type:
+            - integer
+            - "null"
+        trial_period_unit:
+          type:
+            - string
+            - "null"
+        billing_cycles:
+          type:
+            - integer
+            - "null"
+        free_quantity:
+          type:
+            - integer
+            - "null"
+        is_taxable:
+          type:
+            - boolean
+            - "null"
+        tiers:
+          type:
+            - array
+            - "null"
+        business_entity_id:
+          type:
+            - string
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+        deleted:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - integer
+            - "null"
+        archived_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        resource_version:
+          type:
+            - integer
+            - "null"
+  - name: events
+    path: events
+    method: GET
+    params:
+      limit: "100"
+      "sort_by[asc]": occurred_at
+      "occurred_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
+    records_path:
+      - list
+    transformations:
+      flatten_object:
+        path:
+          - event
+        replace_record: true
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - next_offset
+      param: offset
+    incremental:
+      cursor_field: occurred_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT5M
+      oldest_first: true
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        occurred_at:
+          type:
+            - integer
+            - "null"
+        event_type:
+          type:
+            - string
+            - "null"
+        source:
+          type:
+            - string
+            - "null"
+        user:
+          type:
+            - string
+            - "null"
+        api_version:
+          type:
+            - string
+            - "null"
+        content:
+          type:
+            - object
+            - "null"
+questions:
+  - "How much monthly recurring revenue do active subscriptions hold, by currency?"
+  - "How many subscriptions were started and cancelled in each month, and why?"
+  - "Which invoices are not paid and past their due date, and how much is due on each?"
+  - "How much was invoiced and how much was collected in each month and currency?"
+  - "What share of payment transactions failed, by error code and gateway?"
+  - "How much was credited by credit notes in each month, by reason?"
+  - "Which item prices are on the most subscriptions?"
+  - "Which customers have the highest total of paid invoices?"

@@ -1,0 +1,36 @@
+{
+  "source": "calendly",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.calendly.com/"
+  ],
+  "config": {
+    "events_from": "{today-400}"
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "organization_memberships": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/users/me",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token-for-tests"
+          },
+          "json": {
+            "title": "Unauthenticated",
+            "message": "The access token is invalid"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

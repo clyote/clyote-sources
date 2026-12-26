@@ -1,0 +1,50 @@
+{
+  "source": "sendgrid",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "api_host": "api.sendgrid.com",
+    "stats_from": "{today-400}",
+    "suppressions_from": "2026-11-01",
+    "page_size": 2
+  },
+  "secrets": {
+    "api_key": "FAKE-wrong-key-for-tests"
+  },
+  "streams": {
+    "bounces": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/v3/suppression/bounces",
+          "query": {
+            "limit": "2",
+            "offset": "0",
+            "start_time": "1793491200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-key-for-tests",
+            "Accept": "application/json"
+          },
+          "json": {
+            "errors": [
+              {
+                "message": "The provided authorization grant is invalid"
+              }
+            ]
+          },
+          "status": 401,
+          "ignore_query": [
+            "end_time"
+          ]
+        }
+      ]
+    }
+  ]
+}

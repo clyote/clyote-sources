@@ -1,0 +1,287 @@
+{
+  "source": "twilio",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.twilio.com/"
+  ],
+  "config": {
+    "account_sid": "AC00000000000000000000000000000000",
+    "key_sid": "SK00000000000000000000000000000000",
+    "start_date": "2026-11-01"
+  },
+  "secrets": {
+    "key_secret": "FAKE-api-key-secret-for-tests"
+  },
+  "streams": {
+    "messages": "full_refresh",
+    "calls": "full_refresh",
+    "recordings": "full_refresh",
+    "incoming_phone_numbers": "full_refresh",
+    "usage_records_daily": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/2010-04-01/Accounts/AC00000000000000000000000000000000/Messages.json",
+          "query": {
+            "PageSize": "1000",
+            "DateSent>": "2026-11-01"
+          },
+          "headers": {
+            "Authorization": "Basic U0swMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDpGQUtFLWFwaS1rZXktc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "json": {
+            "page": 0,
+            "page_size": 1000,
+            "messages": [
+              {
+                "sid": "SM00000000000000000000000000000001",
+                "account_sid": "AC00000000000000000000000000000000",
+                "from": "+15005550001",
+                "to": "+15005550002",
+                "body": "Sample message 1",
+                "direction": "outbound-api",
+                "status": "delivered",
+                "num_segments": "1",
+                "num_media": "0",
+                "price": "-0.00750",
+                "price_unit": "USD",
+                "error_code": null,
+                "error_message": null,
+                "date_created": "Tue, 10 Nov 2026 09:00:00 +0000",
+                "date_updated": "Tue, 10 Nov 2026 09:00:00 +0000",
+                "date_sent": "Tue, 10 Nov 2026 09:00:00 +0000"
+              }
+            ],
+            "next_page_uri": null
+          }
+        },
+        {
+          "path": "/2010-04-01/Accounts/AC00000000000000000000000000000000/Calls.json",
+          "query": {
+            "PageSize": "1000",
+            "StartTime>": "2026-11-01"
+          },
+          "headers": {
+            "Authorization": "Basic U0swMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDpGQUtFLWFwaS1rZXktc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "json": {
+            "page": 0,
+            "page_size": 1000,
+            "calls": [
+              {
+                "sid": "CA00000000000000000000000000000001",
+                "account_sid": "AC00000000000000000000000000000000",
+                "from": "+15005550001",
+                "to": "+15005550002",
+                "direction": "inbound",
+                "status": "completed",
+                "start_time": "Tue, 10 Nov 2026 09:00:00 +0000",
+                "end_time": "Tue, 10 Nov 2026 09:00:00 +0000",
+                "duration": "42",
+                "price": "-0.01300",
+                "price_unit": "USD",
+                "date_created": "Tue, 10 Nov 2026 09:00:00 +0000",
+                "date_updated": "Tue, 10 Nov 2026 09:00:00 +0000"
+              }
+            ],
+            "next_page_uri": null
+          }
+        },
+        {
+          "path": "/2010-04-01/Accounts/AC00000000000000000000000000000000/Recordings.json",
+          "query": {
+            "PageSize": "1000",
+            "DateCreated>": "2026-11-01"
+          },
+          "headers": {
+            "Authorization": "Basic U0swMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDpGQUtFLWFwaS1rZXktc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "json": {
+            "page": 0,
+            "page_size": 1000,
+            "recordings": [
+              {
+                "sid": "RE00000000000000000000000000000001",
+                "account_sid": "AC00000000000000000000000000000000",
+                "call_sid": "CA00000000000000000000000000000001",
+                "status": "completed",
+                "channels": 1,
+                "duration": "40",
+                "price": "-0.00250",
+                "price_unit": "USD",
+                "start_time": "Tue, 03 Nov 2026 09:00:00 +0000",
+                "date_created": "Tue, 3 Nov 2026 09:00:00 +0000",
+                "date_updated": "Tue, 03 Nov 2026 09:00:00 +0000",
+                "media_url": "https://example.com/recording",
+                "error_code": null
+              }
+            ],
+            "next_page_uri": null
+          }
+        },
+        {
+          "path": "/2010-04-01/Accounts/AC00000000000000000000000000000000/IncomingPhoneNumbers.json",
+          "query": {
+            "PageSize": "1000"
+          },
+          "headers": {
+            "Authorization": "Basic U0swMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDpGQUtFLWFwaS1rZXktc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "json": {
+            "page": 0,
+            "page_size": 1000,
+            "incoming_phone_numbers": [
+              {
+                "sid": "PN00000000000000000000000000000001",
+                "account_sid": "AC00000000000000000000000000000000",
+                "phone_number": "+15005550001",
+                "friendly_name": "Sample line 1",
+                "status": "in-use",
+                "beta": false,
+                "capabilities": {
+                  "voice": true,
+                  "sms": true,
+                  "mms": false
+                },
+                "date_created": "Mon, 05 Jan 2026 09:00:00 +0000",
+                "date_updated": "Mon, 05 Jan 2026 09:00:00 +0000"
+              }
+            ],
+            "next_page_uri": "/2010-04-01/Accounts/AC00000000000000000000000000000000/IncomingPhoneNumbers.json?PageSize=1000&Page=1&PageToken=PAFAKE1"
+          }
+        },
+        {
+          "path": "/2010-04-01/Accounts/AC00000000000000000000000000000000/IncomingPhoneNumbers.json",
+          "query": {
+            "PageSize": "1000",
+            "Page": "1",
+            "PageToken": "PAFAKE1"
+          },
+          "headers": {
+            "Authorization": "Basic U0swMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDpGQUtFLWFwaS1rZXktc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "json": {
+            "page": 0,
+            "page_size": 1000,
+            "incoming_phone_numbers": [
+              {
+                "sid": "PN00000000000000000000000000000002",
+                "account_sid": "AC00000000000000000000000000000000",
+                "phone_number": "+15005550002",
+                "friendly_name": "Sample line 2",
+                "status": "in-use",
+                "beta": false,
+                "capabilities": {
+                  "voice": true,
+                  "sms": true,
+                  "mms": false
+                },
+                "date_created": "Mon, 05 Jan 2026 09:00:00 +0000",
+                "date_updated": "Mon, 05 Jan 2026 09:00:00 +0000"
+              }
+            ],
+            "next_page_uri": null
+          }
+        },
+        {
+          "path": "/2010-04-01/Accounts/AC00000000000000000000000000000000/Usage/Records/Daily.json",
+          "query": {
+            "PageSize": "1000",
+            "IncludeSubaccounts": "false",
+            "StartDate": "2026-11-01"
+          },
+          "headers": {
+            "Authorization": "Basic U0swMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDpGQUtFLWFwaS1rZXktc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "json": {
+            "page": 0,
+            "page_size": 1000,
+            "usage_records": [
+              {
+                "account_sid": "AC00000000000000000000000000000000",
+                "category": "sms",
+                "start_date": "2026-11-10",
+                "end_date": "2026-11-10",
+                "count": "2",
+                "count_unit": "messages",
+                "usage": "2",
+                "usage_unit": "messages",
+                "price": "0.015",
+                "price_unit": "usd",
+                "as_of": "2026-11-10T23:59:59+00:00"
+              }
+            ],
+            "next_page_uri": null
+          },
+          "ignore_query": [
+            "EndDate"
+          ]
+        }
+      ],
+      "rows": {
+        "messages": {
+          "key": [
+            "sid"
+          ],
+          "rows": [
+            {
+              "sid": "SM00000000000000000000000000000001",
+              "sent_at": "2026-11-10T09:00:00Z"
+            }
+          ]
+        },
+        "calls": {
+          "key": [
+            "sid"
+          ],
+          "rows": [
+            {
+              "sid": "CA00000000000000000000000000000001",
+              "started_at": "2026-11-10T09:00:00Z"
+            }
+          ]
+        },
+        "recordings": {
+          "key": [
+            "sid"
+          ],
+          "rows": [
+            {
+              "sid": "RE00000000000000000000000000000001",
+              "created_at": "2026-11-03T09:00:00Z"
+            }
+          ]
+        },
+        "incoming_phone_numbers": {
+          "key": [
+            "sid"
+          ],
+          "rows": [
+            {
+              "sid": "PN00000000000000000000000000000001"
+            },
+            {
+              "sid": "PN00000000000000000000000000000002"
+            }
+          ]
+        },
+        "usage_records_daily": {
+          "key": [
+            "category",
+            "start_date"
+          ],
+          "rows": [
+            {
+              "category": "sms",
+              "start_date": "2026-11-10",
+              "price": 0.015
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

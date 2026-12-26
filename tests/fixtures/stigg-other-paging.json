@@ -1,0 +1,47 @@
+{
+  "source": "stigg",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.stigg.io/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-stigg-server-key-for-tests"
+  },
+  "streams": {
+    "customers": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "no pagination object",
+      "exchanges": [
+        {
+          "path": "/api/v1/customers",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "customer-fake-1",
+                "name": "Sample Customer 1",
+                "email": "billing1@example.com",
+                "createdAt": "2026-03-01T10:00:00.000Z",
+                "updatedAt": "2026-03-01T10:00:00.000Z",
+                "archivedAt": null,
+                "metadata": {},
+                "integrations": []
+              }
+            ],
+            "has_more": true,
+            "next_cursor": "customer-fake-1"
+          }
+        }
+      ]
+    }
+  ]
+}

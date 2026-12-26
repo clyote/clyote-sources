@@ -1,0 +1,345 @@
+{
+  "source": "chargebee",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}.chargebee.com/"
+  ],
+  "config": {
+    "site": "example-test"
+  },
+  "secrets": {
+    "api_key": "FAKE-read-only-key-for-tests"
+  },
+  "streams": {
+    "customers": "full_refresh",
+    "subscriptions": "full_refresh",
+    "invoices": "full_refresh",
+    "credit_notes": "full_refresh",
+    "transactions": "full_refresh",
+    "items": "full_refresh",
+    "item_prices": "full_refresh",
+    "events": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/customers",
+          "query": {
+            "limit": "100",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "customer": {
+                  "id": "cust_FAKE_OLD",
+                  "object": "customer",
+                  "email": "buyer0@example.com",
+                  "first_name": "Sample",
+                  "last_name": "Buyer 1",
+                  "deleted": false,
+                  "created_at": 1400000000
+                }
+              },
+              {
+                "customer": {
+                  "id": "cust_FAKE1",
+                  "object": "customer",
+                  "email": "buyer1@example.com",
+                  "first_name": "Sample",
+                  "last_name": "Buyer 1",
+                  "deleted": false,
+                  "created_at": 1779995000,
+                  "updated_at": 1780000000,
+                  "resource_version": 1780000000000
+                },
+                "card": {
+                  "object": "card",
+                  "customer_id": "cust_FAKE1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/subscriptions",
+          "query": {
+            "limit": "100",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "subscription": {
+                  "id": "sub_FAKE1",
+                  "customer_id": "cust_FAKE1",
+                  "status": "active",
+                  "mrr": 1000,
+                  "subscription_items": [
+                    {
+                      "item_price_id": "basic-USD"
+                    }
+                  ],
+                  "deleted": false,
+                  "updated_at": 1780000000
+                },
+                "customer": {
+                  "id": "cust_FAKE1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/invoices",
+          "query": {
+            "limit": "100",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "invoice": {
+                  "id": "inv_FAKE1",
+                  "object": "invoice",
+                  "customer_id": "cust_FAKE1",
+                  "status": "paid",
+                  "total": 2500,
+                  "amount_due": 0,
+                  "amount_paid": 2500,
+                  "currency_code": "USD",
+                  "date": 1779996000,
+                  "recurring": true,
+                  "exchange_rate": 1.0,
+                  "line_items": [],
+                  "deleted": false,
+                  "updated_at": 1780000000,
+                  "resource_version": 1780000000000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/credit_notes",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "date",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "credit_note": {
+                  "id": "cn_FAKE1",
+                  "customer_id": "cust_FAKE1",
+                  "status": "refunded",
+                  "total": 500,
+                  "deleted": false,
+                  "updated_at": 1780000000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/transactions",
+          "query": {
+            "limit": "100",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "transaction": {
+                  "id": "txn_FAKE1",
+                  "type": "payment",
+                  "status": "success",
+                  "amount": 2500,
+                  "exchange_rate": 1.0,
+                  "deleted": false,
+                  "updated_at": 1780000000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/items",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "item": {
+                  "id": "basic",
+                  "name": "Basic",
+                  "type": "plan",
+                  "status": "active",
+                  "updated_at": 1780000000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/item_prices",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "item_price": {
+                  "id": "basic-USD",
+                  "item_id": "basic",
+                  "price": 1000,
+                  "currency_code": "USD",
+                  "updated_at": 1780000000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/events",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "occurred_at"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "event": {
+                  "id": "ev_FAKE1",
+                  "occurred_at": 1780000000,
+                  "event_type": "customer_created",
+                  "source": "api",
+                  "content": {
+                    "customer": {
+                      "id": "cust_FAKE1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cust_FAKE1"
+            },
+            {
+              "id": "cust_FAKE_OLD"
+            }
+          ]
+        },
+        "subscriptions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "sub_FAKE1"
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "inv_FAKE1"
+            }
+          ]
+        },
+        "credit_notes": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cn_FAKE1"
+            }
+          ]
+        },
+        "transactions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "txn_FAKE1"
+            }
+          ]
+        },
+        "items": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "basic"
+            }
+          ]
+        },
+        "item_prices": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "basic-USD"
+            }
+          ]
+        },
+        "events": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "ev_FAKE1"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "source": "mantle",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.heymantle.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_token": "FAKE-mantle-token-for-tests"
+  },
+  "streams": {
+    "customers": "incremental",
+    "contacts": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v1/customers",
+          "query": {
+            "take": "100",
+            "minUpdatedAt": "1970-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "error": "rate_limit_exceeded",
+            "message": "Rate limit exceeded",
+            "limits": [
+              {
+                "type": "per_client_per_org",
+                "limit": 1000,
+                "retryAfter": 1
+              }
+            ]
+          },
+          "status": 429
+        },
+        {
+          "path": "/v1/customers",
+          "query": {
+            "take": "100",
+            "minUpdatedAt": "1970-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "cus-fake-1",
+                "name": "Sample Shop One",
+                "email": "owner1@example.com",
+                "domain": "shop1.example.com",
+                "tags": [
+                  "sample"
+                ],
+                "appInstallations": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-03-01T10:30:00.000Z"
+              }
+            ],
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "cursor": "FAKE-c1"
+          }
+        },
+        {
+          "path": "/v1/customers",
+          "query": {
+            "take": "100",
+            "minUpdatedAt": "1970-01-01T00:00:00Z",
+            "cursor": "FAKE-c1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "cus-fake-2",
+                "name": "Sample Shop Two",
+                "email": "owner2@example.com",
+                "domain": "shop2.example.com",
+                "tags": [
+                  "sample"
+                ],
+                "appInstallations": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-02-01T10:00:00.000Z"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "cursor": "FAKE-c2"
+          }
+        },
+        {
+          "path": "/v1/contacts",
+          "query": {
+            "take": "100",
+            "page": "0",
+            "minUpdatedAt": "1970-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "contacts": [
+              {
+                "id": "con-fake-1",
+                "name": "Person 1",
+                "email": "person1@example.com",
+                "customers": [],
+                "tags": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cus-fake-1",
+              "name": "Sample Shop One"
+            },
+            {
+              "id": "cus-fake-2",
+              "name": "Sample Shop Two"
+            }
+          ]
+        },
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "con-fake-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/v1/customers",
+          "query": {
+            "take": "100",
+            "minUpdatedAt": "2026-03-01T10:20:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "cus-fake-1",
+                "name": "Sample Shop One",
+                "email": "owner1@example.com",
+                "domain": "shop1.example.com",
+                "tags": [
+                  "sample"
+                ],
+                "appInstallations": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-03-01T10:30:00.000Z"
+              },
+              {
+                "id": "cus-fake-3",
+                "name": "Sample Shop Three",
+                "email": "owner3@example.com",
+                "domain": "shop3.example.com",
+                "tags": [
+                  "sample"
+                ],
+                "appInstallations": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-03-02T11:00:00.000Z"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        },
+        {
+          "path": "/v1/contacts",
+          "query": {
+            "take": "100",
+            "page": "0",
+            "minUpdatedAt": "2026-02-10T08:50:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "contacts": [
+              {
+                "id": "con-fake-2",
+                "name": "Person 2",
+                "email": "person2@example.com",
+                "customers": [],
+                "tags": [],
+                "createdAt": "2026-01-05T08:00:00.000Z",
+                "updatedAt": "2026-03-05T09:00:00.000Z"
+              }
+            ],
+            "hasNextPage": false,
+            "hasPreviousPage": false
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cus-fake-1"
+            },
+            {
+              "id": "cus-fake-2"
+            },
+            {
+              "id": "cus-fake-3",
+              "name": "Sample Shop Three"
+            }
+          ]
+        },
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "con-fake-1"
+            },
+            {
+              "id": "con-fake-2"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source": "monday",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.monday.com/"
+  ],
+  "secrets": {
+    "api_token": "FAKE-wrong-token-for-tests"
+  },
+  "config": {},
+  "streams": {
+    "users": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "monday.com refused the token",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-wrong-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int, $page: Int) {\n  users(limit: $limit, page: $page, status: [ACTIVE, INACTIVE, PENDING]) {\n    id name email title kind status is_deleted is_email_confirmed created_at became_active_at\n    last_activity phone mobile_phone location country_code time_zone_identifier url\n  }\n}",
+            "variables": {
+              "limit": 200,
+              "page": 1
+            }
+          },
+          "status": 401,
+          "json": {
+            "errors": [
+              "Not Authenticated"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

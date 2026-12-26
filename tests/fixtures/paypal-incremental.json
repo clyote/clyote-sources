@@ -1,0 +1,370 @@
+{
+  "source": "paypal",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "client_id": "FAKE-client-id",
+    "start_date": "{today-45}T00:00:00Z"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests"
+  },
+  "streams": {
+    "transactions": "incremental",
+    "disputes": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "headers": {
+            "Authorization": "Basic RkFLRS1jbGllbnQtaWQ6RkFLRS1jbGllbnQtc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "form": {
+            "grant_type": "client_credentials"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 30000
+          }
+        },
+        {
+          "path": "/v1/reporting/transactions",
+          "query": {
+            "fields": "transaction_info,payer_info,cart_info",
+            "page": "1",
+            "page_size": "500",
+            "start_date": "{today-45}T00:00:00Z",
+            "end_date": "{today-16}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "transaction_details": [
+              {
+                "transaction_info": {
+                  "transaction_id": "TXN00000000000001",
+                  "transaction_event_code": "T0006",
+                  "transaction_initiation_date": "{today-40}T10:00:00+0000",
+                  "transaction_updated_date": "{today-40}T10:00:00+0000",
+                  "transaction_status": "S",
+                  "transaction_amount": {
+                    "currency_code": "USD",
+                    "value": "25.00"
+                  },
+                  "fee_amount": {
+                    "currency_code": "USD",
+                    "value": "-1.03"
+                  }
+                },
+                "payer_info": {
+                  "account_id": "FAKEPAYER0001",
+                  "email_address": "buyer@example.com"
+                },
+                "cart_info": {}
+              }
+            ],
+            "page": 1,
+            "total_pages": 2,
+            "total_items": 1
+          },
+          "ignore_query": []
+        },
+        {
+          "path": "/v1/reporting/transactions",
+          "query": {
+            "fields": "transaction_info,payer_info,cart_info",
+            "page": "2",
+            "page_size": "500",
+            "start_date": "{today-45}T00:00:00Z",
+            "end_date": "{today-16}T23:59:59Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "transaction_details": [
+              {
+                "transaction_info": {
+                  "transaction_id": "TXN00000000000002",
+                  "transaction_event_code": "T0006",
+                  "transaction_initiation_date": "{today-30}T10:00:00+0000",
+                  "transaction_updated_date": "{today-30}T10:00:00+0000",
+                  "transaction_status": "S",
+                  "transaction_amount": {
+                    "currency_code": "USD",
+                    "value": "25.00"
+                  },
+                  "fee_amount": {
+                    "currency_code": "USD",
+                    "value": "-1.03"
+                  }
+                },
+                "payer_info": {
+                  "account_id": "FAKEPAYER0001",
+                  "email_address": "buyer@example.com"
+                },
+                "cart_info": {}
+              }
+            ],
+            "page": 2,
+            "total_pages": 2,
+            "total_items": 1
+          },
+          "ignore_query": []
+        },
+        {
+          "path": "/v1/reporting/transactions",
+          "query": {
+            "fields": "transaction_info,payer_info,cart_info",
+            "page": "1",
+            "page_size": "500",
+            "start_date": "{today-15}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "transaction_details": [
+              {
+                "transaction_info": {
+                  "transaction_id": "TXN00000000000003",
+                  "transaction_event_code": "T0006",
+                  "transaction_initiation_date": "{today-2}T10:00:00+0000",
+                  "transaction_updated_date": "{today-2}T10:00:00+0000",
+                  "transaction_status": "S",
+                  "transaction_amount": {
+                    "currency_code": "USD",
+                    "value": "25.00"
+                  },
+                  "fee_amount": {
+                    "currency_code": "USD",
+                    "value": "-1.03"
+                  }
+                },
+                "payer_info": {
+                  "account_id": "FAKEPAYER0001",
+                  "email_address": "buyer@example.com"
+                },
+                "cart_info": {}
+              }
+            ],
+            "page": 1,
+            "total_pages": 1,
+            "total_items": 1
+          },
+          "ignore_query": [
+            "end_date"
+          ]
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page": "1",
+            "page_size": "50",
+            "update_time_after": "{today-45}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "dispute_id": "PP-D-0001",
+                "create_time": "{today-3}T08:00:00.000Z",
+                "update_time": "{today-3}T08:00:00.000Z",
+                "reason": "MERCHANDISE_OR_SERVICE_NOT_RECEIVED",
+                "status": "UNDER_REVIEW",
+                "dispute_amount": {
+                  "currency_code": "USD",
+                  "value": "25.00"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "transactions": {
+          "key": [
+            "transaction_id"
+          ],
+          "rows": [
+            {
+              "transaction_id": "TXN00000000000001",
+              "transaction_event_code": "T0006",
+              "transaction_initiation_date": "{today-40}T10:00:00Z"
+            },
+            {
+              "transaction_id": "TXN00000000000002"
+            },
+            {
+              "transaction_id": "TXN00000000000003"
+            }
+          ]
+        },
+        "disputes": {
+          "key": [
+            "dispute_id"
+          ],
+          "rows": [
+            {
+              "dispute_id": "PP-D-0001",
+              "status": "UNDER_REVIEW"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v1/oauth2/token",
+          "headers": {
+            "Authorization": "Basic RkFLRS1jbGllbnQtaWQ6RkFLRS1jbGllbnQtc2VjcmV0LWZvci10ZXN0cw=="
+          },
+          "form": {
+            "grant_type": "client_credentials"
+          },
+          "json": {
+            "access_token": "FAKE-access-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 30000
+          }
+        },
+        {
+          "path": "/v1/reporting/transactions",
+          "query": {
+            "fields": "transaction_info,payer_info,cart_info",
+            "page": "1",
+            "page_size": "500",
+            "start_date": "{today-9}T10:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "transaction_details": [
+              {
+                "transaction_info": {
+                  "transaction_id": "TXN00000000000003",
+                  "transaction_event_code": "T0006",
+                  "transaction_initiation_date": "{today-2}T10:00:00+0000",
+                  "transaction_updated_date": "{today-2}T10:00:00+0000",
+                  "transaction_status": "S",
+                  "transaction_amount": {
+                    "currency_code": "USD",
+                    "value": "25.00"
+                  },
+                  "fee_amount": {
+                    "currency_code": "USD",
+                    "value": "-1.03"
+                  }
+                },
+                "payer_info": {
+                  "account_id": "FAKEPAYER0001",
+                  "email_address": "buyer@example.com"
+                },
+                "cart_info": {}
+              },
+              {
+                "transaction_info": {
+                  "transaction_id": "TXN00000000000004",
+                  "transaction_event_code": "T0006",
+                  "transaction_initiation_date": "{today-1}T10:00:00+0000",
+                  "transaction_updated_date": "{today-1}T10:00:00+0000",
+                  "transaction_status": "S",
+                  "transaction_amount": {
+                    "currency_code": "USD",
+                    "value": "25.00"
+                  },
+                  "fee_amount": {
+                    "currency_code": "USD",
+                    "value": "-1.03"
+                  }
+                },
+                "payer_info": {
+                  "account_id": "FAKEPAYER0001",
+                  "email_address": "buyer@example.com"
+                },
+                "cart_info": {}
+              }
+            ],
+            "page": 1,
+            "total_pages": 1,
+            "total_items": 2
+          },
+          "ignore_query": [
+            "end_date"
+          ]
+        },
+        {
+          "path": "/v1/customer/disputes",
+          "query": {
+            "page": "1",
+            "page_size": "50",
+            "update_time_after": "{today-4}T08:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "items": [
+              {
+                "dispute_id": "PP-D-0001",
+                "create_time": "{today-1}T09:00:00.000Z",
+                "update_time": "{today-1}T09:00:00.000Z",
+                "reason": "MERCHANDISE_OR_SERVICE_NOT_RECEIVED",
+                "status": "RESOLVED",
+                "dispute_amount": {
+                  "currency_code": "USD",
+                  "value": "25.00"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "transactions": {
+          "key": [
+            "transaction_id"
+          ],
+          "rows": [
+            {
+              "transaction_id": "TXN00000000000001"
+            },
+            {
+              "transaction_id": "TXN00000000000002"
+            },
+            {
+              "transaction_id": "TXN00000000000003"
+            },
+            {
+              "transaction_id": "TXN00000000000004"
+            }
+          ]
+        },
+        "disputes": {
+          "key": [
+            "dispute_id"
+          ],
+          "rows": [
+            {
+              "dispute_id": "PP-D-0001",
+              "status": "RESOLVED"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -35,6 +35,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
@@ -321,6 +322,8 @@ def check_rows(binary, bundle, environment, stream, expected):
 
 
 def run_fixture(binary, path, keep):
+    """The lines that say what each run did, and the problems."""
+    lines = []
     fixture = json.loads(with_dates(path.read_text(encoding="utf-8")))
     stand = Stand()
     handler = type("StandHandler", (Handler,), {"stand": stand})
@@ -344,7 +347,7 @@ def run_fixture(binary, path, keep):
         write_bundle(bundle, fixture, stand.base)
         validated = clyote(binary, bundle, environment, "validate", "pipeline", PIPELINE)
         if validated.returncode != 0:
-            return [f"validate: exit {validated.returncode}: {validated.stderr.strip()}"]
+            return lines, [f"validate: exit {validated.returncode}: {validated.stderr.strip()}"]
         for number, run in enumerate(fixture["runs"], 1):
             stand.pending = list(run["exchanges"])
             stand.problems = []
@@ -363,13 +366,13 @@ def run_fixture(binary, path, keep):
                 break
             total = sum(len(expected["rows"]) for expected in run.get("rows", {}).values())
             end = "failed as expected, " if "fails" in run else ""
-            print(f"  run {number}: {stand.sent} request(s) as expected, {end}{total} row(s) as expected")
+            lines.append(f"  run {number}: {stand.sent} request(s) as expected, {end}{total} row(s) as expected")
     finally:
         server.shutdown()
         server.server_close()
         if not keep:
             shutil.rmtree(temporary, ignore_errors=True)
-    return problems
+    return lines, problems
 
 
 def main():
@@ -377,6 +380,7 @@ def main():
     parser.add_argument("--clyote", default="clyote", help="the Clyote binary to run")
     parser.add_argument("--only", help="run the fixtures whose name starts with this")
     parser.add_argument("--keep", help="keep the trial bundles below this folder")
+    parser.add_argument("--jobs", type=int, default=4, help="how many fixtures run at once")
     options = parser.parse_args()
     binary = options.clyote if os.sep not in options.clyote else str(Path(options.clyote).resolve())
     paths = sorted(FIXTURES.glob("*.json"))
@@ -388,20 +392,29 @@ def main():
     if options.keep:
         Path(options.keep).mkdir(parents=True, exist_ok=True)
     present = binary_version(binary)
-    failed = skipped = 0
+    reasons = {}
     for path in paths:
-        print(path.stem)
         fixture = json.loads(path.read_text(encoding="utf-8"))
         manifest = ROOT / fixture["source"] / fixture["version"] / "manifest.yaml"
-        reason = too_old(manifest.read_text(encoding="utf-8"), present)
-        if reason:
-            print(f"  skipped: {reason}")
-            skipped += 1
-            continue
-        problems = run_fixture(binary, path, options.keep)
-        for problem in problems:
-            print(f"  {problem}", file=sys.stderr)
-        failed += bool(problems)
+        reasons[path] = too_old(manifest.read_text(encoding="utf-8"), present)
+    # Each fixture has its own server, folder and home, and some wait a minute as a service asks.
+    failed = skipped = 0
+    with ThreadPoolExecutor(max_workers=max(1, options.jobs)) as pool:
+        results = {
+            path: pool.submit(run_fixture, binary, path, options.keep)
+            for path in paths
+            if not reasons[path]
+        }
+        for path in paths:
+            if reasons[path]:
+                print(f"{path.stem}\n  skipped: {reasons[path]}", flush=True)
+                skipped += 1
+                continue
+            lines, problems = results[path].result()
+            print("\n".join([path.stem, *lines]), flush=True)
+            for problem in problems:
+                print(f"  {problem}", file=sys.stderr, flush=True)
+            failed += bool(problems)
     ran = len(paths) - skipped
     print(f"{ran - failed} of {ran} fixtures passed" + (f", {skipped} skipped" if skipped else ""))
     return 1 if failed else 0

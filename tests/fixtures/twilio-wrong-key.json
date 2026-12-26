@@ -1,0 +1,41 @@
+{
+  "source": "twilio",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.twilio.com/"
+  ],
+  "config": {
+    "account_sid": "AC00000000000000000000000000000000",
+    "key_sid": "SK00000000000000000000000000000000",
+    "start_date": "2026-11-01"
+  },
+  "secrets": {
+    "key_secret": "FAKE-wrong-key-secret-for-tests"
+  },
+  "streams": {
+    "incoming_phone_numbers": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/2010-04-01/Accounts/AC00000000000000000000000000000000/IncomingPhoneNumbers.json",
+          "query": {
+            "PageSize": "1000"
+          },
+          "headers": {
+            "Authorization": "Basic U0swMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDpGQUtFLXdyb25nLWtleS1zZWNyZXQtZm9yLXRlc3Rz"
+          },
+          "json": {
+            "code": 20003,
+            "message": "Authenticate",
+            "status": 401
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

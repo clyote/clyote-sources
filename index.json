@@ -95,6 +95,54 @@
         }
       ]
     },
+    "calendly": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "calendly/0.1.0/manifest.yaml",
+              "sha256": "81ef03949bfab4c773657097d84f66b3483baae3f43f3d18ad67e591d8cbbdb4"
+            }
+          ]
+        }
+      ]
+    },
+    "chargebee": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "chargebee/0.1.0/manifest.yaml",
+              "sha256": "13bc845ea88dc13732b7e6b8ed17f936b58e195fbb48c2b6258917812d341d40"
+            }
+          ]
+        }
+      ]
+    },
+    "clickup": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "clickup/0.1.0/manifest.yaml",
+              "sha256": "a69c89efa8edf32cb4de29c70232a1e54ac2edd316afe766fa127307212ea9ae"
+            }
+          ]
+        }
+      ]
+    },
     "freshdesk": {
       "stability": "experimental",
       "versions": [
@@ -228,6 +276,22 @@
         }
       ]
     },
+    "infor-nexus": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "infor-nexus/0.1.0/manifest.yaml",
+              "sha256": "8d059125dc3494e0f90c309eb02437b2c80080fb8dd2f77521d6a39c0b487054"
+            }
+          ]
+        }
+      ]
+    },
     "intercom": {
       "stability": "experimental",
       "versions": [
@@ -276,6 +340,22 @@
         }
       ]
     },
+    "linear": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "linear/0.1.0/manifest.yaml",
+              "sha256": "54e074318ddf9863c4aa335e94eb7a1827de1ef79c60162c87fb56fd15d69103"
+            }
+          ]
+        }
+      ]
+    },
     "mailchimp": {
       "stability": "experimental",
       "versions": [
@@ -292,6 +372,22 @@
         }
       ]
     },
+    "mantle": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "mantle/0.1.0/manifest.yaml",
+              "sha256": "91927576ef1cf6a7e9b2b81fdf5b88e06f8a38b77014b26aa1999cf2c1b65ad1"
+            }
+          ]
+        }
+      ]
+    },
     "meta-ads": {
       "stability": "experimental",
       "versions": [
@@ -303,6 +399,38 @@
             {
               "path": "meta-ads/0.1.0/manifest.yaml",
               "sha256": "a455f446a39bc92a30c30a987db6588ae5edc694600b723156056a8f614f6f7c"
+            }
+          ]
+        }
+      ]
+    },
+    "metricool": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "metricool/0.1.0/manifest.yaml",
+              "sha256": "01dce8b792c43c7663e07e493cd8707c3c105344d50cdc4978bab04c5913c807"
+            }
+          ]
+        }
+      ]
+    },
+    "monday": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "monday/0.1.0/manifest.yaml",
+              "sha256": "b6ba7558bee4b457d18f41cb8676000eeaf89cc4fbbd2e1c34e990f32b554d70"
             }
           ]
         }
@@ -335,6 +463,38 @@
             {
               "path": "pagerduty/0.1.0/manifest.yaml",
               "sha256": "19b90d95487e6a92ee2b55a91a090f7c01461b9e2f7482dfb3f55ec15161fed9"
+            }
+          ]
+        }
+      ]
+    },
+    "paypal": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "paypal/0.1.0/manifest.yaml",
+              "sha256": "2e19a2098b1b6c3ac306483e7b95a2b4e2085899a95297333bff2450a84bc2a7"
+            }
+          ]
+        }
+      ]
+    },
+    "perk": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "perk/0.1.0/manifest.yaml",
+              "sha256": "2d1292a3a5a34405590a4af710906ff35fbed2a7bcd1b55b07700b4050815343"
             }
           ]
         }
@@ -382,6 +542,22 @@
             {
               "path": "salesforce/0.1.0/manifest.yaml",
               "sha256": "c0333d01c6e353eaaa2fbcdb8c84b1dfba38b43b4f8f4eadd42982897bdaa4a7"
+            }
+          ]
+        }
+      ]
+    },
+    "sendgrid": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "sendgrid/0.1.0/manifest.yaml",
+              "sha256": "23f342f407bddb66a587edc95ee9958bd0995110bcb5b880a9cf062ab78bfa8e"
             }
           ]
         }
@@ -435,6 +611,38 @@
         }
       ]
     },
+    "square": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "square/0.1.0/manifest.yaml",
+              "sha256": "0ba868b4b6153998fadf9205d61f2ba6ecadd56081a11b037f0059562c796fb8"
+            }
+          ]
+        }
+      ]
+    },
+    "stigg": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "stigg/0.1.0/manifest.yaml",
+              "sha256": "cf7e1588788a67407fb0096ab4e402260c5ffcc7913f1508c82925b841066fcd"
+            }
+          ]
+        }
+      ]
+    },
     "stripe": {
       "stability": "experimental",
       "versions": [
@@ -462,6 +670,22 @@
             {
               "path": "ticktick/0.1.0/manifest.yaml",
               "sha256": "9d4f8b8a488cd813da540ea4a4a43887e33692bfa1f9a0993700831352a3b9a3"
+            }
+          ]
+        }
+      ]
+    },
+    "twilio": {
+      "stability": "experimental",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-26",
+          "files": [
+            {
+              "path": "twilio/0.1.0/manifest.yaml",
+              "sha256": "ed363af783f24e711b572457edf2d8cd1c50c9c6b9c9de291024cfd3a48d3594"
             }
           ]
         }

@@ -1,0 +1,136 @@
+{
+  "source": "clickup",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.clickup.com/"
+  ],
+  "secrets": {
+    "api_token": "pk_FAKE-clickup-token-for-tests"
+  },
+  "config": {
+    "workspace_id": "900100",
+    "time_entry_user_ids": [
+      "12"
+    ]
+  },
+  "streams": {
+    "time_entries": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "GET",
+          "path": "/api/v2/team",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "json": {
+            "teams": [
+              {
+                "id": "900100",
+                "name": "Example workspace",
+                "color": "#000000",
+                "avatar": null,
+                "members": [
+                  {
+                    "user": {
+                      "id": 11,
+                      "username": "Example User 11",
+                      "email": "user11@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  },
+                  {
+                    "user": {
+                      "id": 12,
+                      "username": "Example User 12",
+                      "email": "user12@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "900200",
+                "name": "Another example workspace",
+                "color": "#000000",
+                "avatar": null,
+                "members": [
+                  {
+                    "user": {
+                      "id": 13,
+                      "username": "Example User 13",
+                      "email": "user13@example.com",
+                      "color": null,
+                      "profilePicture": null,
+                      "initials": "EU"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/v2/team/900100/time_entries",
+          "headers": {
+            "Authorization": "pk_FAKE-clickup-token-for-tests",
+            "Content-Type": "application/json"
+          },
+          "query": {
+            "assignee": "12",
+            "include_location_names": "true",
+            "start_date": "946684800000"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "entry3",
+                "task": {
+                  "id": "task1",
+                  "name": "First invented task"
+                },
+                "wid": "900100",
+                "user": {
+                  "id": 12
+                },
+                "billable": false,
+                "start": "1773136800000",
+                "end": "1773136800000",
+                "duration": "60000",
+                "description": "",
+                "tags": [],
+                "source": "clickup",
+                "at": "1773136800000",
+                "task_url": "https://example.com/t/task1"
+              }
+            ]
+          },
+          "ignore_query": [
+            "end_date"
+          ]
+        }
+      ],
+      "rows": {
+        "time_entries": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "entry3"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

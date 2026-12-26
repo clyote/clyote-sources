@@ -1,0 +1,760 @@
+{
+  "source": "calendly",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.calendly.com/"
+  ],
+  "config": {
+    "events_from": "{today-400}"
+  },
+  "secrets": {
+    "access_token": "FAKE-personal-access-token-for-tests"
+  },
+  "streams": {
+    "organization_memberships": "full_refresh",
+    "event_types": "full_refresh",
+    "scheduled_events": "full_refresh",
+    "event_invitees": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/users/me",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "resource": {
+              "uri": "https://api.calendly.com/users/USERFAKE01",
+              "name": "Sample Owner",
+              "email": "owner@example.com",
+              "current_organization": "https://api.calendly.com/organizations/ORGFAKE0001"
+            }
+          }
+        },
+        {
+          "path": "/organization_memberships",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {},
+          "status": 429,
+          "response_headers": {
+            "X-RateLimit-Limit": "50",
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": "1"
+          }
+        },
+        {
+          "path": "/organization_memberships",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/organization_memberships/MEMFAKE1",
+                "role": "owner",
+                "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+                "user": {
+                  "uri": "https://api.calendly.com/users/USERFAKE01",
+                  "name": "Sample Host 1",
+                  "email": "host1@example.com",
+                  "timezone": "UTC"
+                },
+                "created_at": "2025-01-02T03:04:05.000000Z",
+                "updated_at": "2025-01-02T03:04:05.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": "m2",
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/organization_memberships",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100",
+            "page_token": "m2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/organization_memberships/MEMFAKE2",
+                "role": "user",
+                "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+                "user": {
+                  "uri": "https://api.calendly.com/users/USERFAKE02",
+                  "name": "Sample Host 2",
+                  "email": "host2@example.com",
+                  "timezone": "UTC"
+                },
+                "created_at": "2025-01-02T03:04:05.000000Z",
+                "updated_at": "2025-01-02T03:04:05.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": null,
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/event_types",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/event_types/ETFAKE1",
+                "name": "Intro call 1",
+                "slug": "intro-1",
+                "active": true,
+                "kind": "solo",
+                "type": "StandardEventType",
+                "pooling_type": null,
+                "booking_method": "instant",
+                "duration": 30,
+                "duration_options": null,
+                "secret": false,
+                "admin_managed": false,
+                "is_paid": false,
+                "scheduling_url": "https://example.com/sample/intro-1",
+                "profile": {
+                  "type": "User",
+                  "name": "Sample Host 1",
+                  "owner": "https://api.calendly.com/users/USERFAKE01"
+                },
+                "locations": null,
+                "custom_questions": [],
+                "description_plain": null,
+                "internal_note": null,
+                "color": "#000000",
+                "position": 1,
+                "created_at": "2025-01-02T03:04:05.000000Z",
+                "updated_at": "2025-01-02T03:04:05.000000Z",
+                "deleted_at": null
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": "e2",
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/event_types",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100",
+            "page_token": "e2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/event_types/ETFAKE2",
+                "name": "Intro call 2",
+                "slug": "intro-2",
+                "active": true,
+                "kind": "solo",
+                "type": "StandardEventType",
+                "pooling_type": null,
+                "booking_method": "instant",
+                "duration": 30,
+                "duration_options": null,
+                "secret": false,
+                "admin_managed": false,
+                "is_paid": false,
+                "scheduling_url": "https://example.com/sample/intro-2",
+                "profile": {
+                  "type": "User",
+                  "name": "Sample Host 1",
+                  "owner": "https://api.calendly.com/users/USERFAKE01"
+                },
+                "locations": null,
+                "custom_questions": [],
+                "description_plain": null,
+                "internal_note": null,
+                "color": "#000000",
+                "position": 2,
+                "created_at": "2025-01-02T03:04:05.000000Z",
+                "updated_at": "2025-01-02T03:04:05.000000Z",
+                "deleted_at": null
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": null,
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100",
+            "sort": "start_time:asc",
+            "min_start_time": "{today-400}T00:00:00.000000Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE1",
+                "name": "Intro call",
+                "status": "active",
+                "start_time": "{today-20}T09:00:00.000000Z",
+                "end_time": "{today-20}T09:30:00.000000Z",
+                "event_type": "https://api.calendly.com/event_types/ETFAKE1",
+                "location": {
+                  "type": "custom",
+                  "location": "Room 1"
+                },
+                "invitees_counter": {
+                  "total": 1,
+                  "active": 1,
+                  "limit": 1
+                },
+                "event_memberships": [
+                  {
+                    "user": "https://api.calendly.com/users/USERFAKE01",
+                    "user_email": "host1@example.com"
+                  }
+                ],
+                "event_guests": [],
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              },
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE2",
+                "name": "Intro call",
+                "status": "canceled",
+                "start_time": "{today-10}T09:00:00.000000Z",
+                "end_time": "{today-10}T09:30:00.000000Z",
+                "event_type": "https://api.calendly.com/event_types/ETFAKE1",
+                "location": {
+                  "type": "custom",
+                  "location": "Room 1"
+                },
+                "invitees_counter": {
+                  "total": 1,
+                  "active": 1,
+                  "limit": 1
+                },
+                "event_memberships": [
+                  {
+                    "user": "https://api.calendly.com/users/USERFAKE01",
+                    "user_email": "host1@example.com"
+                  }
+                ],
+                "event_guests": [],
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 2,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": "tok2",
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100",
+            "sort": "start_time:asc",
+            "min_start_time": "{today-400}T00:00:00.000000Z",
+            "page_token": "tok2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE3",
+                "name": "Intro call",
+                "status": "active",
+                "start_time": "{today+5}T09:00:00.000000Z",
+                "end_time": "{today+5}T09:30:00.000000Z",
+                "event_type": "https://api.calendly.com/event_types/ETFAKE1",
+                "location": {
+                  "type": "custom",
+                  "location": "Room 1"
+                },
+                "invitees_counter": {
+                  "total": 1,
+                  "active": 1,
+                  "limit": 1
+                },
+                "event_memberships": [
+                  {
+                    "user": "https://api.calendly.com/users/USERFAKE01",
+                    "user_email": "host1@example.com"
+                  }
+                ],
+                "event_guests": [],
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": null,
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100",
+            "sort": "start_time:asc",
+            "min_start_time": "{today-400}T00:00:00.000000Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE1",
+                "name": "Intro call",
+                "status": "active",
+                "start_time": "{today-20}T09:00:00.000000Z",
+                "end_time": "{today-20}T09:30:00.000000Z",
+                "event_type": "https://api.calendly.com/event_types/ETFAKE1",
+                "location": {
+                  "type": "custom",
+                  "location": "Room 1"
+                },
+                "invitees_counter": {
+                  "total": 1,
+                  "active": 1,
+                  "limit": 1
+                },
+                "event_memberships": [
+                  {
+                    "user": "https://api.calendly.com/users/USERFAKE01",
+                    "user_email": "host1@example.com"
+                  }
+                ],
+                "event_guests": [],
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              },
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE2",
+                "name": "Intro call",
+                "status": "canceled",
+                "start_time": "{today-10}T09:00:00.000000Z",
+                "end_time": "{today-10}T09:30:00.000000Z",
+                "event_type": "https://api.calendly.com/event_types/ETFAKE1",
+                "location": {
+                  "type": "custom",
+                  "location": "Room 1"
+                },
+                "invitees_counter": {
+                  "total": 1,
+                  "active": 1,
+                  "limit": 1
+                },
+                "event_memberships": [
+                  {
+                    "user": "https://api.calendly.com/users/USERFAKE01",
+                    "user_email": "host1@example.com"
+                  }
+                ],
+                "event_guests": [],
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 2,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": "tok2",
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events",
+          "query": {
+            "organization": "https://api.calendly.com/organizations/ORGFAKE0001",
+            "count": "100",
+            "sort": "start_time:asc",
+            "min_start_time": "{today-400}T00:00:00.000000Z",
+            "page_token": "tok2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE3",
+                "name": "Intro call",
+                "status": "active",
+                "start_time": "{today+5}T09:00:00.000000Z",
+                "end_time": "{today+5}T09:30:00.000000Z",
+                "event_type": "https://api.calendly.com/event_types/ETFAKE1",
+                "location": {
+                  "type": "custom",
+                  "location": "Room 1"
+                },
+                "invitees_counter": {
+                  "total": 1,
+                  "active": 1,
+                  "limit": 1
+                },
+                "event_memberships": [
+                  {
+                    "user": "https://api.calendly.com/users/USERFAKE01",
+                    "user_email": "host1@example.com"
+                  }
+                ],
+                "event_guests": [],
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": null,
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events/EVFAKE1/invitees",
+          "query": {
+            "count": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE1/invitees/INVFAKE1",
+                "event": "https://api.calendly.com/scheduled_events/EVFAKE1",
+                "email": "invitee1@example.com",
+                "name": "Sample Invitee 1",
+                "first_name": null,
+                "last_name": null,
+                "status": "active",
+                "timezone": "UTC",
+                "questions_and_answers": [
+                  {
+                    "question": "Topic?",
+                    "answer": "Demo",
+                    "position": 0
+                  }
+                ],
+                "tracking": {
+                  "utm_source": "newsletter"
+                },
+                "text_reminder_number": null,
+                "rescheduled": false,
+                "old_invitee": null,
+                "new_invitee": null,
+                "cancel_url": "https://example.com/cancel",
+                "reschedule_url": "https://example.com/reschedule",
+                "routing_form_submission": null,
+                "payment": null,
+                "no_show": null,
+                "reconfirmation": null,
+                "scheduling_method": null,
+                "invitee_scheduled_by": null,
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": "i2",
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events/EVFAKE1/invitees",
+          "query": {
+            "count": "100",
+            "page_token": "i2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE1/invitees/INVFAKE2",
+                "event": "https://api.calendly.com/scheduled_events/EVFAKE1",
+                "email": "invitee2@example.com",
+                "name": "Sample Invitee 2",
+                "first_name": null,
+                "last_name": null,
+                "status": "canceled",
+                "timezone": "UTC",
+                "questions_and_answers": [
+                  {
+                    "question": "Topic?",
+                    "answer": "Demo",
+                    "position": 0
+                  }
+                ],
+                "tracking": {
+                  "utm_source": "newsletter"
+                },
+                "text_reminder_number": null,
+                "rescheduled": false,
+                "old_invitee": null,
+                "new_invitee": null,
+                "cancel_url": "https://example.com/cancel",
+                "reschedule_url": "https://example.com/reschedule",
+                "routing_form_submission": null,
+                "payment": null,
+                "no_show": null,
+                "reconfirmation": null,
+                "scheduling_method": null,
+                "invitee_scheduled_by": null,
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": null,
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events/EVFAKE2/invitees",
+          "query": {
+            "count": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE2/invitees/INVFAKE3",
+                "event": "https://api.calendly.com/scheduled_events/EVFAKE2",
+                "email": "invitee3@example.com",
+                "name": "Sample Invitee 3",
+                "first_name": null,
+                "last_name": null,
+                "status": "canceled",
+                "timezone": "UTC",
+                "questions_and_answers": [
+                  {
+                    "question": "Topic?",
+                    "answer": "Demo",
+                    "position": 0
+                  }
+                ],
+                "tracking": {
+                  "utm_source": "newsletter"
+                },
+                "text_reminder_number": null,
+                "rescheduled": false,
+                "old_invitee": null,
+                "new_invitee": null,
+                "cancel_url": "https://example.com/cancel",
+                "reschedule_url": "https://example.com/reschedule",
+                "routing_form_submission": null,
+                "payment": null,
+                "no_show": null,
+                "reconfirmation": null,
+                "scheduling_method": null,
+                "invitee_scheduled_by": null,
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": null,
+              "previous_page_token": null
+            }
+          }
+        },
+        {
+          "path": "/scheduled_events/EVFAKE3/invitees",
+          "query": {
+            "count": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-access-token-for-tests"
+          },
+          "json": {
+            "collection": [
+              {
+                "uri": "https://api.calendly.com/scheduled_events/EVFAKE3/invitees/INVFAKE4",
+                "event": "https://api.calendly.com/scheduled_events/EVFAKE3",
+                "email": "invitee4@example.com",
+                "name": "Sample Invitee 4",
+                "first_name": null,
+                "last_name": null,
+                "status": "active",
+                "timezone": "UTC",
+                "questions_and_answers": [
+                  {
+                    "question": "Topic?",
+                    "answer": "Demo",
+                    "position": 0
+                  }
+                ],
+                "tracking": {
+                  "utm_source": "newsletter"
+                },
+                "text_reminder_number": null,
+                "rescheduled": false,
+                "old_invitee": null,
+                "new_invitee": null,
+                "cancel_url": "https://example.com/cancel",
+                "reschedule_url": "https://example.com/reschedule",
+                "routing_form_submission": null,
+                "payment": null,
+                "no_show": null,
+                "reconfirmation": null,
+                "scheduling_method": null,
+                "invitee_scheduled_by": null,
+                "created_at": "{today-40}T10:00:00.000000Z",
+                "updated_at": "{today-40}T10:00:00.000000Z"
+              }
+            ],
+            "pagination": {
+              "count": 1,
+              "next_page": null,
+              "previous_page": null,
+              "next_page_token": null,
+              "previous_page_token": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "organization_memberships": {
+          "key": [
+            "uri"
+          ],
+          "rows": [
+            {
+              "uri": "https://api.calendly.com/organization_memberships/MEMFAKE1"
+            },
+            {
+              "uri": "https://api.calendly.com/organization_memberships/MEMFAKE2"
+            }
+          ]
+        },
+        "event_types": {
+          "key": [
+            "uri"
+          ],
+          "rows": [
+            {
+              "uri": "https://api.calendly.com/event_types/ETFAKE1"
+            },
+            {
+              "uri": "https://api.calendly.com/event_types/ETFAKE2"
+            }
+          ]
+        },
+        "scheduled_events": {
+          "key": [
+            "uri"
+          ],
+          "rows": [
+            {
+              "uri": "https://api.calendly.com/scheduled_events/EVFAKE1"
+            },
+            {
+              "uri": "https://api.calendly.com/scheduled_events/EVFAKE2"
+            },
+            {
+              "uri": "https://api.calendly.com/scheduled_events/EVFAKE3"
+            }
+          ]
+        },
+        "event_invitees": {
+          "key": [
+            "uri"
+          ],
+          "rows": [
+            {
+              "uri": "https://api.calendly.com/scheduled_events/EVFAKE1/invitees/INVFAKE1"
+            },
+            {
+              "uri": "https://api.calendly.com/scheduled_events/EVFAKE1/invitees/INVFAKE2"
+            },
+            {
+              "uri": "https://api.calendly.com/scheduled_events/EVFAKE2/invitees/INVFAKE3"
+            },
+            {
+              "uri": "https://api.calendly.com/scheduled_events/EVFAKE3/invitees/INVFAKE4"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

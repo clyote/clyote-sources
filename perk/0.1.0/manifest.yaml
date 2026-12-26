@@ -1,0 +1,610 @@
+api_version: clyote/v1
+kind: manifest
+id: perk
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Perk (formerly TravelPerk), business travel: trips, bookings, users, invoice lines, invoice
+  profiles, companies and cost centers, from https://api.perk.com. Read only.
+
+  Sign-in is an API key made under Settings > Developer tools > API tools, sent as
+  "Authorization: ApiKey <key>". The documentation says such a key has account administrator
+  rights and describes no way to narrow it, so keep it as a secret. Partner integrations use
+  OAuth with the scopes expenses:read, trips:read, bookings:read, users:read, costcenters:read
+  and companies:read; this manifest does not use OAuth. It only sends GET requests.
+
+  `trips` and `bookings` can be read incrementally on `modified`, and `invoice_lines` on
+  `issuing_date`. `clyote create pipeline` writes them as `full_refresh`: write
+  `sync_mode: incremental` and `write_mode: append_deduped` for each. The filter of trips and
+  bookings is a day (`modified_gte`), so a run asks again from the day before the newest
+  `modified` it has seen. invoice_lines asks again for 90 days, so that unpaid lines turn paid.
+  A line issued before that keeps the status it had: a full refresh with `overwrite` reads all
+  of them again. `start_date` bounds a full refresh of these three streams too, and an earlier
+  date does not move the saved place of a Pipeline back. An invoice may have no issuing date, and
+  every run filters invoice_lines by it, so lines of an invoice that has no issuing date yet are
+  not read until it has one, by a full refresh either.
+
+  The other streams have no filter on the time of a change, so they are read in full on every
+  run: `users`, `invoice_profiles`, `companies` (disabled ones included) and `cost_centers`
+  (archived ones included, marked by `archive_status`).
+
+  Cancelled trips stay, with status cancelled. The documentation does not say what else happens
+  to removed records; in an incremental load a record that is no longer listed keeps its last
+  row, and a full refresh with `overwrite` drops it. An `overwrite` in which a selected stream
+  has no record at all is refused by default, so leave such a stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  A run stops at 100 requests or 100,000 records by default. A page holds 50 records, so a
+  large account raises `limits.max_requests` and `limits.max_records` in the Pipeline. Trips
+  and bookings come newest change first, and the order of invoice lines is not documented, so
+  no place inside these lists is safe to resume from: a run that reaches a limit inside one
+  fails and saves nothing, not even the streams it had finished. The next run starts from the
+  same place, and `--max-runs` does not help. Raise the limits for the first load.
+
+  Pages use offset and limit. A record changed during a run can repeat another one, and is read
+  again by the next run. A run fails, instead of stopping early, when a page is empty although
+  `total` says there is more, or when the API applies a page size below 50. The API gives
+  invoices from 2019-01-01 only. The page on rate limits could not be read: a 429 is retried
+  (after Retry-After when sent), and the 120 requests a minute Clyote allows itself are a
+  choice of this manifest.
+
+  Not covered: the invoices themselves (the documentation shows one invoice as the example of
+  the list and does not name the field that holds the list; invoice_lines carries the number,
+  status, dates, profile and currency of each), MICE bookings (not supported by the bookings
+  endpoint), expenses of the spend product, approvals and the SCIM user directory. The records
+  hold personal data of travellers (names, e-mail, phones, emergency contacts, trip places);
+  use `protect` in the Pipeline if the destination must not hold it.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://developers.perk.com/docs/api-usage-guidelines
+  https://developers.perk.com/docs/quickstart
+  https://developers.perk.com/docs/scopes
+  https://developers.perk.com/docs/rest-api
+  https://developers.perk.com/docs/invoices-api
+  https://developers.perk.com/reference/pagination-1
+  https://developers.perk.com/reference/list-all-trips
+  https://developers.perk.com/reference/retrieve-a-trip-by-id
+  https://developers.perk.com/reference/list-all-bookings
+  https://developers.perk.com/reference/list-all-users-1
+  https://developers.perk.com/reference/list-invoice
+  https://developers.perk.com/reference/list-invoice-lines-1
+  https://developers.perk.com/reference/list-invoice-profiles
+  https://developers.perk.com/reference/companies-1
+  https://developers.perk.com/reference/list-cost-centers
+  https://developers.perk.com/reference/get-cost-center
+  https://developers.perk.com/reference/the-invoice-object
+  https://developers.perk.com/reference/the-invoiceline-object
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    api_key:
+      type: string
+      secret: true
+      description: The API key from Settings > Developer tools > API tools.
+    start_date:
+      type: string
+      format: date
+      default: "1970-01-01"
+      description: Read trips and bookings changed, and invoice lines issued, from this day on.
+  required:
+    - api_key
+base_url: https://api.perk.com/
+auth:
+  type: api_key
+  header: Authorization
+  token: "ApiKey {{ config.api_key }}"
+headers:
+  Api-Version: "1"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 900
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 2
+        jitter_seconds: 0.5
+  rules:
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      error_message: Perk refused the API key, or the account may not read this.
+    # An empty page before `total` would mean that offset is not a count of records.
+    - action: fail
+      predicate: >-
+        {{ response.total is defined and response.offset is defined and
+        response.offset < response.total and not (response.trips or response.bookings or
+        response.users or response.invoice_lines or response.profiles or response.companies or
+        response.cost_centers) }}
+      error_message: Perk answered an empty page before the end of the list (total).
+    # A smaller page size than asked would be read as the last page.
+    - action: fail
+      predicate: "{{ response.limit is defined and response.limit and response.limit < 50 }}"
+      error_message: Perk applied a page size below 50, so the list cannot be read to its end.
+api_budget:
+  max_requests: 120
+  window_seconds: 60
+check:
+  stream_names:
+    - users
+streams:
+  - name: trips
+    path: trips
+    method: GET
+    params:
+      modified_gte: "{{ stream_interval.start_time[:10] }}"
+    records_path:
+      - trips
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 50
+      offset_param: offset
+      limit_param: limit
+    incremental:
+      cursor_field: modified
+      format: "%Y-%m-%dT%H:%M:%S.%f%z"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}T00:00:00Z"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        trip_name:
+          type:
+            - string
+            - "null"
+        start:
+          type:
+            - string
+            - "null"
+        end:
+          type:
+            - string
+            - "null"
+        start_datetime_utc:
+          type:
+            - string
+            - "null"
+        start_datetime_local:
+          type:
+            - string
+            - "null"
+        end_datetime_utc:
+          type:
+            - string
+            - "null"
+        end_datetime_local:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        modified:
+          type:
+            - string
+            - "null"
+          format: date-time
+        start_location:
+          type:
+            - object
+            - "null"
+        end_location:
+          type:
+            - object
+            - "null"
+        booker_id:
+          type:
+            - string
+            - "null"
+  - name: bookings
+    path: bookings
+    method: GET
+    params:
+      modified_gte: "{{ stream_interval.start_time[:10] }}"
+    records_path:
+      - bookings
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 50
+      offset_param: offset
+      limit_param: limit
+    incremental:
+      cursor_field: modified
+      format: "%Y-%m-%dT%H:%M:%S.%f%z"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}T00:00:00Z"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        trip_id:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        start:
+          type:
+            - string
+            - "null"
+        end:
+          type:
+            - string
+            - "null"
+        modified:
+          type:
+            - string
+            - "null"
+          format: date-time
+        references:
+          type:
+            - array
+            - "null"
+        location:
+          type:
+            - object
+            - "null"
+        drop_off_location:
+          type:
+            - object
+            - "null"
+        legs:
+          type:
+            - array
+            - "null"
+  - name: users
+    path: users
+    method: GET
+    records_path:
+      - users
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 50
+      offset_param: offset
+      limit_param: limit
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        user_name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - object
+            - "null"
+        preferred_language:
+          type:
+            - string
+            - "null"
+        locale:
+          type:
+            - string
+            - "null"
+        active:
+          type:
+            - boolean
+            - "null"
+        job_title:
+          type:
+            - string
+            - "null"
+        phone_numbers:
+          type:
+            - array
+            - "null"
+        emergency_contact:
+          type:
+            - object
+            - "null"
+  - name: invoice_lines
+    path: invoices/lines
+    method: GET
+    records_path:
+      - invoice_lines
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 50
+      offset_param: offset
+      limit_param: limit
+    incremental:
+      cursor_field: issuing_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P90D
+      start_param: issuing_date_gte
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        invoice_serial_number:
+          type:
+            - string
+            - "null"
+        invoice_status:
+          type:
+            - string
+            - "null"
+        invoice_mode:
+          type:
+            - string
+            - "null"
+        issuing_date:
+          type:
+            - string
+            - "null"
+          format: date
+        due_date:
+          type:
+            - string
+            - "null"
+          format: date
+        expense_date:
+          type:
+            - string
+            - "null"
+          format: date
+        description:
+          type:
+            - string
+            - "null"
+        quantity:
+          type:
+            - number
+            - "null"
+        unit_price:
+          type:
+            - string
+            - "null"
+        non_taxable_unit_price:
+          type:
+            - string
+            - "null"
+        tax_percentage:
+          type:
+            - string
+            - "null"
+        tax_amount:
+          type:
+            - string
+            - "null"
+        tax_regime:
+          type:
+            - string
+            - "null"
+        total_amount:
+          type:
+            - string
+            - "null"
+        currency:
+          type:
+            - string
+            - "null"
+        profile_id:
+          type:
+            - string
+            - "null"
+        profile_name:
+          type:
+            - string
+            - "null"
+        metadata:
+          type:
+            - object
+            - "null"
+  - name: invoice_profiles
+    path: profiles
+    method: GET
+    records_path:
+      - profiles
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 50
+      offset_param: offset
+      limit_param: limit
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        company_id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        payment_method_type:
+          type:
+            - string
+            - "null"
+        billing_period:
+          type:
+            - string
+            - "null"
+        currency:
+          type:
+            - string
+            - "null"
+        billing_information:
+          type:
+            - object
+            - "null"
+  - name: companies
+    path: companies
+    method: GET
+    params:
+      include_disabled: "true"
+    records_path:
+      - companies
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 50
+      offset_param: offset
+      limit_param: limit
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        address:
+          type:
+            - object
+            - "null"
+        tax_id:
+          type:
+            - string
+            - "null"
+        enabled:
+          type:
+            - boolean
+            - "null"
+        is_default:
+          type:
+            - boolean
+            - "null"
+  - name: cost_centers
+    path: cost_centers
+    method: GET
+    records_path:
+      - cost_centers
+    primary_key:
+      - id
+    pagination:
+      type: offset
+      page_size: 50
+      offset_param: offset
+      limit_param: limit
+    partitions:
+      values:
+        - unarchived
+        - archived
+      param: status
+      inject_into: request_parameter
+    transformations:
+      add_fields:
+        archive_status:
+          value: "{{ stream_partition.status }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        count_users:
+          type:
+            - integer
+            - "null"
+        usage:
+          type:
+            - array
+            - "null"
+        approval_limit:
+          type:
+            - number
+            - "null"
+        auto_approval_limit:
+          type:
+            - number
+            - "null"
+        parent_id:
+          type:
+            - integer
+            - "null"
+        custom_information:
+          type:
+            - array
+            - "null"
+        archive_status:
+          type:
+            - string
+            - "null"
+questions:
+  - How much did the company spend on travel per month, by currency?
+  - Which cost centers spent the most on flights and hotels this quarter?
+  - Which invoices are still unpaid and past their due date?
+  - How many trips were booked and how many were cancelled each month?
+  - Which destinations do travellers book most often?
+  - Which bookings were outside the travel policy?
+  - Which users travelled the most in the last year?

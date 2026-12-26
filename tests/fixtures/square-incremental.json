@@ -1,0 +1,854 @@
+{
+  "source": "square",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "start_date": "{today-60}T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-access-token-for-tests"
+  },
+  "streams": {
+    "payments": "incremental",
+    "refunds": "incremental",
+    "orders": "incremental",
+    "customers": "incremental",
+    "catalog_objects": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v2/locations",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "locations": [
+              {
+                "id": "LFAKE1",
+                "name": "Example Shop North",
+                "status": "ACTIVE",
+                "currency": "USD"
+              },
+              {
+                "id": "LFAKE2",
+                "name": "Example Shop South",
+                "status": "INACTIVE",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/payments",
+          "query": {
+            "begin_time": "{today-60}T00:00:00Z",
+            "sort_field": "UPDATED_AT",
+            "sort_order": "ASC",
+            "limit": "100",
+            "location_id": "LFAKE1",
+            "updated_at_begin_time": "{today-60}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "payments": [
+              {
+                "id": "PAYFAKE1",
+                "location_id": "LFAKE1",
+                "status": "COMPLETED",
+                "source_type": "CARD",
+                "amount_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-30}T10:00:00.000Z"
+              }
+            ],
+            "cursor": "PAGE2"
+          }
+        },
+        {
+          "path": "/v2/payments",
+          "query": {
+            "begin_time": "{today-60}T00:00:00Z",
+            "sort_field": "UPDATED_AT",
+            "sort_order": "ASC",
+            "limit": "100",
+            "location_id": "LFAKE1",
+            "updated_at_begin_time": "{today-60}T00:00:00Z",
+            "cursor": "PAGE2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "payments": [
+              {
+                "id": "PAYFAKE2",
+                "location_id": "LFAKE1",
+                "status": "COMPLETED",
+                "source_type": "CARD",
+                "amount_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-10}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/payments",
+          "query": {
+            "begin_time": "{today-60}T00:00:00Z",
+            "sort_field": "UPDATED_AT",
+            "sort_order": "ASC",
+            "limit": "100",
+            "location_id": "LFAKE2",
+            "updated_at_begin_time": "{today-60}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {}
+        },
+        {
+          "path": "/v2/refunds",
+          "query": {
+            "begin_time": "{today-60}T00:00:00Z",
+            "sort_field": "UPDATED_AT",
+            "sort_order": "ASC",
+            "limit": "100",
+            "updated_at_begin_time": "{today-60}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "refunds": [
+              {
+                "id": "REFFAKE1",
+                "status": "PENDING",
+                "payment_id": "PAYFAKE1",
+                "location_id": "LFAKE1",
+                "amount_money": {
+                  "amount": 500,
+                  "currency": "USD"
+                },
+                "created_at": "{today-20}T10:00:00.000Z",
+                "updated_at": "{today-9}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/orders/search",
+          "body_json": {
+            "location_ids": [
+              "LFAKE1"
+            ],
+            "limit": 500,
+            "query": {
+              "filter": {
+                "date_time_filter": {
+                  "updated_at": {
+                    "start_at": "{today-60}T00:00:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
+                  }
+                }
+              },
+              "sort": {
+                "sort_field": "UPDATED_AT",
+                "sort_order": "ASC"
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "orders": [
+              {
+                "id": "ORDFAKE1",
+                "location_id": "LFAKE1",
+                "state": "OPEN",
+                "version": 1,
+                "total_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-30}T10:00:00.000Z"
+              }
+            ],
+            "cursor": "OPAGE2"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/orders/search",
+          "body_json": {
+            "location_ids": [
+              "LFAKE1"
+            ],
+            "limit": 500,
+            "query": {
+              "filter": {
+                "date_time_filter": {
+                  "updated_at": {
+                    "start_at": "{today-60}T00:00:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
+                  }
+                }
+              },
+              "sort": {
+                "sort_field": "UPDATED_AT",
+                "sort_order": "ASC"
+              }
+            },
+            "cursor": "OPAGE2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "orders": [
+              {
+                "id": "ORDFAKE2",
+                "location_id": "LFAKE1",
+                "state": "OPEN",
+                "version": 1,
+                "total_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-8}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/orders/search",
+          "body_json": {
+            "location_ids": [
+              "LFAKE2"
+            ],
+            "limit": 500,
+            "query": {
+              "filter": {
+                "date_time_filter": {
+                  "updated_at": {
+                    "start_at": "{today-60}T00:00:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
+                  }
+                }
+              },
+              "sort": {
+                "sort_field": "UPDATED_AT",
+                "sort_order": "ASC"
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "orders": [
+              {
+                "id": "ORDFAKE3",
+                "location_id": "LFAKE2",
+                "state": "OPEN",
+                "version": 1,
+                "total_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-12}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/customers/search",
+          "body_json": {
+            "limit": 100,
+            "query": {
+              "filter": {
+                "updated_at": {
+                  "start_at": "2009-01-01T00:00:00Z",
+                  "end_at": "{today+1}T00:00:00Z"
+                }
+              },
+              "sort": {
+                "field": "CREATED_AT",
+                "order": "ASC"
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "CUSFAKE1",
+                "given_name": "Sample",
+                "family_name": "Buyer 1",
+                "note": "first",
+                "email_address": "buyer1@example.com",
+                "version": 1,
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-30}T10:00:00.000Z"
+              }
+            ],
+            "cursor": "CPAGE2"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/customers/search",
+          "body_json": {
+            "limit": 100,
+            "query": {
+              "filter": {
+                "updated_at": {
+                  "start_at": "2009-01-01T00:00:00Z",
+                  "end_at": "{today+1}T00:00:00Z"
+                }
+              },
+              "sort": {
+                "field": "CREATED_AT",
+                "order": "ASC"
+              }
+            },
+            "cursor": "CPAGE2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "CUSFAKE2",
+                "given_name": "Sample",
+                "family_name": "Buyer 2",
+                "note": "first",
+                "email_address": "buyer2@example.com",
+                "version": 1,
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-7}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/catalog/search",
+          "body_json": {
+            "object_types": [
+              "ITEM",
+              "ITEM_VARIATION",
+              "CATEGORY",
+              "DISCOUNT",
+              "TAX",
+              "MODIFIER_LIST",
+              "IMAGE"
+            ],
+            "include_deleted_objects": true,
+            "limit": 1000,
+            "begin_time": "2009-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "objects": [
+              {
+                "type": "ITEM",
+                "id": "ITMFAKE1",
+                "version": 1,
+                "is_deleted": false,
+                "updated_at": "{today-30}T10:00:00.000Z",
+                "item_data": {
+                  "name": "Sample item 1"
+                }
+              }
+            ],
+            "cursor": "KPAGE2"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/catalog/search",
+          "body_json": {
+            "object_types": [
+              "ITEM",
+              "ITEM_VARIATION",
+              "CATEGORY",
+              "DISCOUNT",
+              "TAX",
+              "MODIFIER_LIST",
+              "IMAGE"
+            ],
+            "include_deleted_objects": true,
+            "limit": 1000,
+            "begin_time": "2009-01-01T00:00:00Z",
+            "cursor": "KPAGE2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "objects": [
+              {
+                "type": "ITEM",
+                "id": "ITMFAKE2",
+                "version": 1,
+                "is_deleted": false,
+                "updated_at": "{today-6}T10:00:00.000Z",
+                "item_data": {
+                  "name": "Sample item 2"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "payments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PAYFAKE1"
+            },
+            {
+              "id": "PAYFAKE2"
+            }
+          ]
+        },
+        "refunds": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "REFFAKE1"
+            }
+          ]
+        },
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "ORDFAKE1"
+            },
+            {
+              "id": "ORDFAKE2"
+            },
+            {
+              "id": "ORDFAKE3"
+            }
+          ]
+        },
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "CUSFAKE1"
+            },
+            {
+              "id": "CUSFAKE2"
+            }
+          ]
+        },
+        "catalog_objects": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "ITMFAKE1"
+            },
+            {
+              "id": "ITMFAKE2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/v2/locations",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "locations": [
+              {
+                "id": "LFAKE1",
+                "name": "Example Shop North",
+                "status": "ACTIVE",
+                "currency": "USD"
+              },
+              {
+                "id": "LFAKE2",
+                "name": "Example Shop South",
+                "status": "INACTIVE",
+                "currency": "USD"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/payments",
+          "query": {
+            "begin_time": "{today-60}T00:00:00Z",
+            "sort_field": "UPDATED_AT",
+            "sort_order": "ASC",
+            "limit": "100",
+            "location_id": "LFAKE1",
+            "updated_at_begin_time": "{today-10}T09:55:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "payments": [
+              {
+                "id": "PAYFAKE2",
+                "location_id": "LFAKE1",
+                "status": "CANCELED",
+                "source_type": "CARD",
+                "amount_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-5}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/payments",
+          "query": {
+            "begin_time": "{today-60}T00:00:00Z",
+            "sort_field": "UPDATED_AT",
+            "sort_order": "ASC",
+            "limit": "100",
+            "location_id": "LFAKE2",
+            "updated_at_begin_time": "{today-60}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "payments": [
+              {
+                "id": "PAYFAKE3",
+                "location_id": "LFAKE2",
+                "status": "COMPLETED",
+                "source_type": "CARD",
+                "amount_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-4}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v2/refunds",
+          "query": {
+            "begin_time": "{today-60}T00:00:00Z",
+            "sort_field": "UPDATED_AT",
+            "sort_order": "ASC",
+            "limit": "100",
+            "updated_at_begin_time": "{today-9}T09:55:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "refunds": [
+              {
+                "id": "REFFAKE1",
+                "status": "COMPLETED",
+                "payment_id": "PAYFAKE1",
+                "location_id": "LFAKE1",
+                "amount_money": {
+                  "amount": 500,
+                  "currency": "USD"
+                },
+                "created_at": "{today-20}T10:00:00.000Z",
+                "updated_at": "{today-3}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/orders/search",
+          "body_json": {
+            "location_ids": [
+              "LFAKE1"
+            ],
+            "limit": 500,
+            "query": {
+              "filter": {
+                "date_time_filter": {
+                  "updated_at": {
+                    "start_at": "{today-8}T09:55:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
+                  }
+                }
+              },
+              "sort": {
+                "sort_field": "UPDATED_AT",
+                "sort_order": "ASC"
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "orders": [
+              {
+                "id": "ORDFAKE2",
+                "location_id": "LFAKE1",
+                "state": "COMPLETED",
+                "version": 1,
+                "total_money": {
+                  "amount": 1000,
+                  "currency": "USD"
+                },
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-2}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/orders/search",
+          "body_json": {
+            "location_ids": [
+              "LFAKE2"
+            ],
+            "limit": 500,
+            "query": {
+              "filter": {
+                "date_time_filter": {
+                  "updated_at": {
+                    "start_at": "{today-12}T09:55:00Z",
+                    "end_at": "{today+1}T00:00:00Z"
+                  }
+                }
+              },
+              "sort": {
+                "sort_field": "UPDATED_AT",
+                "sort_order": "ASC"
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {}
+        },
+        {
+          "method": "POST",
+          "path": "/v2/customers/search",
+          "body_json": {
+            "limit": 100,
+            "query": {
+              "filter": {
+                "updated_at": {
+                  "start_at": "{today-7}T09:55:00Z",
+                  "end_at": "{today+1}T00:00:00Z"
+                }
+              },
+              "sort": {
+                "field": "CREATED_AT",
+                "order": "ASC"
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "customers": [
+              {
+                "id": "CUSFAKE1",
+                "given_name": "Sample",
+                "family_name": "Buyer 1",
+                "note": "changed",
+                "email_address": "buyer1@example.com",
+                "version": 1,
+                "created_at": "{today-50}T10:00:00.000Z",
+                "updated_at": "{today-2}T10:00:00.000Z"
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2/catalog/search",
+          "body_json": {
+            "object_types": [
+              "ITEM",
+              "ITEM_VARIATION",
+              "CATEGORY",
+              "DISCOUNT",
+              "TAX",
+              "MODIFIER_LIST",
+              "IMAGE"
+            ],
+            "include_deleted_objects": true,
+            "limit": 1000,
+            "begin_time": "{today-6}T09:55:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests",
+            "Square-Version": "2026-11-18"
+          },
+          "json": {
+            "objects": [
+              {
+                "type": "ITEM",
+                "id": "ITMFAKE1",
+                "version": 1,
+                "is_deleted": true,
+                "updated_at": "{today-1}T10:00:00.000Z",
+                "item_data": {
+                  "name": "Sample item 1"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "payments": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "PAYFAKE1"
+            },
+            {
+              "id": "PAYFAKE2",
+              "status": "CANCELED"
+            },
+            {
+              "id": "PAYFAKE3"
+            }
+          ]
+        },
+        "refunds": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "REFFAKE1",
+              "status": "COMPLETED"
+            }
+          ]
+        },
+        "orders": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "ORDFAKE1"
+            },
+            {
+              "id": "ORDFAKE2",
+              "state": "COMPLETED"
+            },
+            {
+              "id": "ORDFAKE3"
+            }
+          ]
+        },
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "CUSFAKE1",
+              "note": "changed"
+            },
+            {
+              "id": "CUSFAKE2"
+            }
+          ]
+        },
+        "catalog_objects": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "ITMFAKE1",
+              "is_deleted": true
+            },
+            {
+              "id": "ITMFAKE2",
+              "is_deleted": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

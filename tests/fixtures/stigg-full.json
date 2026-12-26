@@ -1,0 +1,376 @@
+{
+  "source": "stigg",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.stigg.io/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-stigg-server-key-for-tests"
+  },
+  "streams": {
+    "customers": "full_refresh",
+    "subscriptions": "full_refresh",
+    "plans": "full_refresh",
+    "addons": "full_refresh",
+    "features": "full_refresh",
+    "products": "full_refresh",
+    "coupons": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v1/customers",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "error": {
+              "code": "RATE_LIMITED"
+            }
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/api/v1/customers",
+          "query": {
+            "limit": "100"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "customer-fake-1",
+                "name": "Sample Customer 1",
+                "email": "billing1@example.com",
+                "createdAt": "2026-03-01T10:00:00.000Z",
+                "updatedAt": "2026-03-01T10:00:00.000Z",
+                "archivedAt": null,
+                "metadata": {},
+                "integrations": []
+              }
+            ],
+            "pagination": {
+              "next": "00000000-0000-4000-8000-000000000001",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/customers",
+          "query": {
+            "limit": "100",
+            "after": "00000000-0000-4000-8000-000000000001"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "customer-fake-2",
+                "name": "Sample Customer 2",
+                "email": "billing2@example.com",
+                "createdAt": "2026-03-01T10:00:00.000Z",
+                "updatedAt": "2026-03-01T10:00:00.000Z",
+                "archivedAt": null,
+                "metadata": {},
+                "integrations": []
+              }
+            ],
+            "pagination": {
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/subscriptions",
+          "query": {
+            "limit": "100",
+            "status": "PAYMENT_PENDING,ACTIVE,EXPIRED,IN_TRIAL,CANCELED,NOT_STARTED"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "subscription-fake-1",
+                "customerId": "customer-fake-1",
+                "planId": "plan-fake",
+                "status": "ACTIVE",
+                "createdAt": "2026-03-01T10:00:00.000Z",
+                "startDate": "2026-03-01T10:00:00.000Z",
+                "addons": [],
+                "prices": []
+              }
+            ],
+            "pagination": {
+              "next": "00000000-0000-4000-8000-000000000002",
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/subscriptions",
+          "query": {
+            "limit": "100",
+            "status": "PAYMENT_PENDING,ACTIVE,EXPIRED,IN_TRIAL,CANCELED,NOT_STARTED",
+            "after": "00000000-0000-4000-8000-000000000002"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "subscription-fake-2",
+                "customerId": "customer-fake-1",
+                "planId": "plan-fake",
+                "status": "CANCELED",
+                "createdAt": "2026-03-01T10:00:00.000Z",
+                "startDate": "2026-03-01T10:00:00.000Z",
+                "addons": [],
+                "prices": []
+              }
+            ],
+            "pagination": {
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/plans",
+          "query": {
+            "limit": "100",
+            "status": "DRAFT,PUBLISHED,ARCHIVED"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "plan-fake",
+                "versionNumber": 1,
+                "status": "PUBLISHED",
+                "displayName": "Sample Plan"
+              },
+              {
+                "id": "plan-fake",
+                "versionNumber": 2,
+                "status": "DRAFT",
+                "displayName": "Sample Plan"
+              }
+            ],
+            "pagination": {
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/addons",
+          "query": {
+            "limit": "100",
+            "status": "DRAFT,PUBLISHED,ARCHIVED"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "addon-fake",
+                "versionNumber": 1,
+                "status": "PUBLISHED",
+                "maxQuantity": 5
+              }
+            ],
+            "pagination": {
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/features",
+          "query": {
+            "limit": "100",
+            "status": "NEW,SUSPENDED,ACTIVE"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "feature-fake",
+                "featureType": "NUMBER",
+                "meterType": "INCREMENTAL",
+                "featureStatus": "ACTIVE"
+              }
+            ],
+            "pagination": {
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/products",
+          "query": {
+            "limit": "100",
+            "status": "PUBLISHED,ARCHIVED"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "product-fake",
+                "displayName": "Sample Product",
+                "status": "PUBLISHED",
+                "multipleSubscriptions": false
+              }
+            ],
+            "pagination": {
+              "next": null,
+              "prev": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/coupons",
+          "query": {
+            "limit": "100",
+            "status": "ACTIVE,ARCHIVED"
+          },
+          "headers": {
+            "X-API-KEY": "FAKE-stigg-server-key-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "id": "coupon-fake",
+                "name": "Sample",
+                "percentOff": 10,
+                "status": "ACTIVE"
+              }
+            ],
+            "pagination": {
+              "next": null,
+              "prev": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "customer-fake-1",
+              "email": "billing1@example.com"
+            },
+            {
+              "id": "customer-fake-2"
+            }
+          ]
+        },
+        "subscriptions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "subscription-fake-1",
+              "status": "ACTIVE"
+            },
+            {
+              "id": "subscription-fake-2",
+              "status": "CANCELED"
+            }
+          ]
+        },
+        "plans": {
+          "key": [
+            "id",
+            "versionNumber"
+          ],
+          "rows": [
+            {
+              "id": "plan-fake",
+              "versionNumber": 1,
+              "status": "PUBLISHED"
+            },
+            {
+              "id": "plan-fake",
+              "versionNumber": 2,
+              "status": "DRAFT"
+            }
+          ]
+        },
+        "addons": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "addon-fake",
+              "maxQuantity": 5
+            }
+          ]
+        },
+        "features": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "feature-fake",
+              "featureType": "NUMBER"
+            }
+          ]
+        },
+        "products": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "product-fake",
+              "multipleSubscriptions": false
+            }
+          ]
+        },
+        "coupons": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "coupon-fake",
+              "percentOff": 10
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

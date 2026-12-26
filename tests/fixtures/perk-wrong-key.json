@@ -1,0 +1,37 @@
+{
+  "source": "perk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.perk.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-perk-key-for-tests"
+  },
+  "streams": {
+    "users": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401",
+      "exchanges": [
+        {
+          "path": "/users",
+          "query": {
+            "limit": "50",
+            "offset": "0"
+          },
+          "headers": {
+            "Authorization": "ApiKey FAKE-perk-key-for-tests",
+            "Api-Version": "1"
+          },
+          "json": {
+            "error": "unauthorized"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "source": "chargebee",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}.chargebee.com/"
+  ],
+  "config": {
+    "site": "example-test",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-wrong-key-for-tests"
+  },
+  "streams": {
+    "customers": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/api/v2/customers",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at",
+            "updated_at[after]": "1767225600",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS13cm9uZy1rZXktZm9yLXRlc3RzOg=="
+          },
+          "json": {
+            "message": "Sorry, authentication failed. Invalid API Key.",
+            "api_error_code": "api_authentication_failed",
+            "http_status_code": 401
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}

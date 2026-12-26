@@ -1,0 +1,726 @@
+api_version: clyote/v1
+kind: manifest
+id: mantle
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Mantle (heymantle.com), billing and customer data for Shopify app developers: customers,
+  contacts, subscriptions, transactions, apps and plans, through the Core API. Read only.
+
+  Sign-in is an API token made at https://app.heymantle.com/settings/api_tokens, sent as a bearer
+  token. Give it these read scopes only, for the streams you load: `read:customers` (customers and
+  contacts), `read:subscriptions`, `read:transactions`, `read:apps` (apps, and `clyote check`),
+  `read:plans` (plans, which reads the apps first).
+
+  `customers` and `contacts` can be read incrementally, on `updatedAt`, with the
+  `minUpdatedAt` filter. `clyote create pipeline` writes them as `full_refresh`: write
+  `sync_mode: incremental` and `write_mode: append_deduped` for each. A run asks again for ten
+  minutes before the newest `updatedAt` it has seen. The documentation does not say whether a
+  change of a nested value, such as the revenue of an installation or a subscription of a
+  customer, moves `updatedAt`: a full refresh is the way to be sure of those. `start_date` bounds
+  a full refresh of these two streams too.
+
+  The other streams have no filter on the time of a change, so they are read in full on every
+  run. `transactions` can be long on a large account. The documented fields of a subscription do
+  not name its customer or its app; the installations in a customer record hold the
+  subscription of each app.
+
+  A deleted record is not listed, so an incremental load keeps its last row; a full refresh with
+  `overwrite` drops it. An `overwrite` in which a selected stream has no record at all is refused
+  by default, so leave such a stream out, or set `reject_empty_overwrite: false` in the
+  destination's config.
+
+  Contacts are read by page number, as their list has no `cursor` parameter. It has no sort
+  parameter either, so a contact added, changed or removed during a run can move between pages
+  and be repeated or missed; a full refresh reads again what was missed. The other pages follow
+  the `cursor` of each answer (`nextCursor` for plans). The documentation of the subscriptions
+  list has a `cursor` parameter but does not show a cursor in its answer. So a run fails, instead
+  of stopping early, when such an answer says there is a next page and gives no cursor. The
+  documentation gives no maximum page size except 100 for customers and plans; 100 is asked
+  everywhere, and a run fails when a page of contacts holds fewer and says there are more.
+
+  The API allows 1000 requests a minute for each client and organisation, and bursts up to 5000
+  in five minutes. Clyote sends at most 15 a second and waits the `retryAfter` seconds of a 429.
+
+  Not covered: charges, companies, users, usage events, app events, reviews, deals, tickets,
+  flows, affiliates, metrics and every write.
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://coreapi.heymantle.dev/llms.txt
+  https://coreapi.heymantle.dev/reference/authentication-1.md
+  https://coreapi.heymantle.dev/reference/access-scopes.md
+  https://coreapi.heymantle.dev/reference/rate-limiting.md
+  https://coreapi.heymantle.dev/reference/introduction.md
+  https://coreapi.heymantle.dev/reference/getcustomers.md
+  https://coreapi.heymantle.dev/reference/getcontacts.md
+  https://coreapi.heymantle.dev/reference/get_subscriptions.md
+  https://coreapi.heymantle.dev/reference/gettransactions.md
+  https://coreapi.heymantle.dev/reference/getapps.md
+  https://coreapi.heymantle.dev/reference/getappsidplans.md
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_token
+  properties:
+    api_token:
+      description: A Mantle Core API token with read scopes.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read customers and contacts updated at or after this UTC time. It bounds a full refresh
+        of them too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1970-01-01T00:00:00Z"
+base_url: https://api.heymantle.com/v1/
+auth:
+  type: bearer
+  token: "{{ config.api_token }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 600
+  backoff:
+    - from_response:
+        wait_seconds: >-
+          {{ response.limits[0].retryAfter if response.limits is defined and response.limits
+          else none }}
+        max_wait_seconds: 600
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    # A page that says there is more and gives no way to ask for it would cut the stream short.
+    - action: fail
+      predicate: >-
+        {{ response.hasNextPage is defined and response.hasNextPage
+        and response.contacts is not defined
+        and not (response.cursor or response.nextCursor) }}
+      error_message: The answer says there is a next page and gives no cursor.
+    # Contacts go by page number, where a short page would end the stream.
+    - action: fail
+      predicate: >-
+        {{ response.contacts is defined and response.hasNextPage and
+        (response.contacts | length) < 100 }}
+      error_message: Mantle answered fewer than 100 contacts and says there are more.
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+api_budget:
+  max_requests: 15
+  window_seconds: 1
+check:
+  stream_names:
+    - apps
+streams:
+  - name: customers
+    path: customers
+    method: GET
+    params:
+      take: "100"
+    records_path:
+      - customers
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+      stop_condition: "{{ not response.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: minUpdatedAt
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        billingAddress:
+          type:
+            - object
+            - "null"
+        domain:
+          type:
+            - string
+            - "null"
+        shopifyDomain:
+          type:
+            - string
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        firstInteractionAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        customFields:
+          type:
+            - object
+            - "null"
+        appInstallations:
+          type:
+            - array
+            - "null"
+        companyId:
+          type:
+            - string
+            - "null"
+        industry:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        contacts:
+          type:
+            - array
+            - "null"
+        accountOwners:
+          type:
+            - array
+            - "null"
+        deals:
+          type:
+            - array
+            - "null"
+  - name: contacts
+    path: contacts
+    method: GET
+    records_path:
+      - contacts
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 0
+      page_size: 100
+      limit_param: take
+      stop_condition: "{{ not response.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+        - "%Y-%m-%dT%H:%M:%S%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      start_param: minUpdatedAt
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        jobTitle:
+          type:
+            - string
+            - "null"
+        label:
+          type:
+            - string
+            - "null"
+        customers:
+          type:
+            - array
+            - "null"
+        notes:
+          type:
+            - string
+            - "null"
+        socialProfiles:
+          type:
+            - array
+            - "null"
+        secondaryEmails:
+          type:
+            - array
+            - "null"
+        tags:
+          type:
+            - array
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: subscriptions
+    path: subscriptions
+    method: GET
+    params:
+      take: "100"
+    records_path:
+      - subscriptions
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+      stop_condition: "{{ not response.hasNextPage }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        plan:
+          type:
+            - object
+            - "null"
+        lineItems:
+          type:
+            - array
+            - "null"
+        active:
+          type:
+            - boolean
+            - "null"
+        cancelOn:
+          type:
+            - string
+            - "null"
+          format: date-time
+        billingCycleAnchor:
+          type:
+            - string
+            - "null"
+          format: date-time
+        currentPeriodStart:
+          type:
+            - string
+            - "null"
+          format: date-time
+        currentPeriodEnd:
+          type:
+            - string
+            - "null"
+          format: date-time
+        trialStartsAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        trialExpiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        activatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        canceledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        frozenAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        features:
+          type:
+            - array
+            - "null"
+        featuresOrder:
+          type:
+            - array
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        confirmationUrl:
+          type:
+            - string
+            - "null"
+        shopifySubscription:
+          type:
+            - object
+            - "null"
+        usageCappedAmount:
+          type:
+            - number
+            - "null"
+        usageBalanceUsed:
+          type:
+            - number
+            - "null"
+        appliedDiscount:
+          type:
+            - object
+            - "null"
+        subtotal:
+          type:
+            - number
+            - "null"
+        total:
+          type:
+            - number
+            - "null"
+        presentmentSubtotal:
+          type:
+            - number
+            - "null"
+        presentmentTotal:
+          type:
+            - number
+            - "null"
+  - name: transactions
+    path: transactions
+    method: GET
+    params:
+      take: "100"
+    records_path:
+      - transactions
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - cursor
+      param: cursor
+      stop_condition: "{{ not response.hasNextPage }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        date:
+          type:
+            - string
+            - "null"
+          format: date-time
+        type:
+          type:
+            - string
+            - "null"
+        processingFee:
+          type:
+            - number
+            - "null"
+        processingFeeCurrencyCode:
+          type:
+            - string
+            - "null"
+        netAmount:
+          type:
+            - number
+            - "null"
+        netAmountCurrencyCode:
+          type:
+            - string
+            - "null"
+        grossAmount:
+          type:
+            - number
+            - "null"
+        grossAmountCurrencyCode:
+          type:
+            - string
+            - "null"
+        billingProvider:
+          type:
+            - string
+            - "null"
+        billingProviderId:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        subscriptionId:
+          type:
+            - string
+            - "null"
+        appId:
+          type:
+            - string
+            - "null"
+        customerId:
+          type:
+            - string
+            - "null"
+        appInstallationId:
+          type:
+            - string
+            - "null"
+  - name: apps
+    path: apps
+    method: GET
+    records_path:
+      - apps
+    primary_key:
+      - id
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        displayName:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        iconUrl:
+          type:
+            - string
+            - "null"
+        slug:
+          type:
+            - string
+            - "null"
+        development:
+          type:
+            - boolean
+            - "null"
+        apiClientId:
+          type:
+            - string
+            - "null"
+        platform:
+          type:
+            - string
+            - "null"
+  - name: plans
+    path: "apps/{{ stream_partition.app_id }}/plans"
+    method: GET
+    params:
+      take: "100"
+    records_path:
+      - plans
+    primary_key:
+      - id
+    partitions:
+      resolve:
+        parent_stream: apps
+        parent_key: id
+        param: app_id
+        inject_into: path
+    pagination:
+      type: cursor
+      cursor_path:
+        - nextCursor
+      param: cursor
+      stop_condition: "{{ not response.hasNextPage }}"
+    transformations:
+      add_fields:
+        appId:
+          value: "{{ stream_partition.app_id }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        appId:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        amount:
+          type:
+            - number
+            - "null"
+        currencyCode:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        public:
+          type:
+            - boolean
+            - "null"
+        visible:
+          type:
+            - boolean
+            - "null"
+        interval:
+          type:
+            - string
+            - "null"
+        trialDays:
+          type:
+            - number
+            - "null"
+        monthlyRevenue:
+          type:
+            - number
+            - "null"
+        lifetimeValue:
+          type:
+            - number
+            - "null"
+        averageLifetimeValue:
+          type:
+            - number
+            - "null"
+        subscriberCount:
+          type:
+            - number
+            - "null"
+        activeTrialCount:
+          type:
+            - number
+            - "null"
+        flexBilling:
+          type:
+            - boolean
+            - "null"
+        flexBillingTerms:
+          type:
+            - string
+            - "null"
+        deprecatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        features:
+          type:
+            - object
+            - "null"
+        customerId:
+          type:
+            - string
+            - "null"
+        customerTags:
+          type:
+            - array
+            - "null"
+        customerExcludeTags:
+          type:
+            - array
+            - "null"
+        customFields:
+          type:
+            - object
+            - "null"
+        shopifyPlans:
+          type:
+            - array
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+questions:
+  - "How much netAmount did each app bring in each month, by currency?"
+  - "Which customers have the highest total netAmount in transactions?"
+  - "How many subscriptions are active, frozen and canceled, by plan?"
+  - "Which trials expire in the next 14 days?"
+  - "How many customers first interacted with an app in each month?"
+  - "Which plans have the most subscribers, and what is their amount and interval?"

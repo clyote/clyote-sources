@@ -1,0 +1,72 @@
+{
+  "source": "metricool",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.metricool.com/"
+  ],
+  "config": {
+    "user_id": 1000001,
+    "blog_id": 2000002,
+    "start_date": "{today-10}"
+  },
+  "secrets": {
+    "api_token": "FAKE-metricool-token-for-tests"
+  },
+  "streams": {
+    "brands": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/admin/simpleProfiles",
+          "query": {
+            "userId": "1000001",
+            "blogId": "2000002"
+          },
+          "headers": {
+            "X-Mc-Auth": "FAKE-metricool-token-for-tests"
+          },
+          "json": [
+            {
+              "id": 2000002,
+              "userId": 1000001,
+              "label": "Sample Brand",
+              "instagram": "samplebrand",
+              "timezone": "Europe/Madrid",
+              "hash": "FAKE-hash",
+              "whiteLabelLink": "https://example.com/share/FAKE",
+              "deleted": false
+            },
+            {
+              "id": 2000003,
+              "userId": 1000001,
+              "label": "Second Sample Brand",
+              "deleted": false
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "brands": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 2000002,
+              "label": "Sample Brand",
+              "hash": null,
+              "whiteLabelLink": null
+            },
+            {
+              "id": 2000003,
+              "label": "Second Sample Brand"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

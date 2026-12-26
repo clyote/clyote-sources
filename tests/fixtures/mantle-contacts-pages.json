@@ -1,0 +1,874 @@
+{
+  "source": "mantle",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.heymantle.com/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_token": "FAKE-mantle-token-for-tests"
+  },
+  "streams": {
+    "contacts": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/v1/contacts",
+          "query": {
+            "take": "100",
+            "page": "0",
+            "minUpdatedAt": "1970-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "contacts": [
+              {
+                "id": "con-fake-1",
+                "name": "Person 1",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-2",
+                "name": "Person 2",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-3",
+                "name": "Person 3",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-4",
+                "name": "Person 4",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-5",
+                "name": "Person 5",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-6",
+                "name": "Person 6",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-7",
+                "name": "Person 7",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-8",
+                "name": "Person 8",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-9",
+                "name": "Person 9",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-10",
+                "name": "Person 10",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-11",
+                "name": "Person 11",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-12",
+                "name": "Person 12",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-13",
+                "name": "Person 13",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-14",
+                "name": "Person 14",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-15",
+                "name": "Person 15",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-16",
+                "name": "Person 16",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-17",
+                "name": "Person 17",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-18",
+                "name": "Person 18",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-19",
+                "name": "Person 19",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-20",
+                "name": "Person 20",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-21",
+                "name": "Person 21",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-22",
+                "name": "Person 22",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-23",
+                "name": "Person 23",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-24",
+                "name": "Person 24",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-25",
+                "name": "Person 25",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-26",
+                "name": "Person 26",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-27",
+                "name": "Person 27",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-28",
+                "name": "Person 28",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-29",
+                "name": "Person 29",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-30",
+                "name": "Person 30",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-31",
+                "name": "Person 31",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-32",
+                "name": "Person 32",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-33",
+                "name": "Person 33",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-34",
+                "name": "Person 34",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-35",
+                "name": "Person 35",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-36",
+                "name": "Person 36",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-37",
+                "name": "Person 37",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-38",
+                "name": "Person 38",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-39",
+                "name": "Person 39",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-40",
+                "name": "Person 40",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-41",
+                "name": "Person 41",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-42",
+                "name": "Person 42",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-43",
+                "name": "Person 43",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-44",
+                "name": "Person 44",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-45",
+                "name": "Person 45",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-46",
+                "name": "Person 46",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-47",
+                "name": "Person 47",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-48",
+                "name": "Person 48",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-49",
+                "name": "Person 49",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-50",
+                "name": "Person 50",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-51",
+                "name": "Person 51",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-52",
+                "name": "Person 52",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-53",
+                "name": "Person 53",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-54",
+                "name": "Person 54",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-55",
+                "name": "Person 55",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-56",
+                "name": "Person 56",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-57",
+                "name": "Person 57",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-58",
+                "name": "Person 58",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-59",
+                "name": "Person 59",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-60",
+                "name": "Person 60",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-61",
+                "name": "Person 61",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-62",
+                "name": "Person 62",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-63",
+                "name": "Person 63",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-64",
+                "name": "Person 64",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-65",
+                "name": "Person 65",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-66",
+                "name": "Person 66",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-67",
+                "name": "Person 67",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-68",
+                "name": "Person 68",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-69",
+                "name": "Person 69",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-70",
+                "name": "Person 70",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-71",
+                "name": "Person 71",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-72",
+                "name": "Person 72",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-73",
+                "name": "Person 73",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-74",
+                "name": "Person 74",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-75",
+                "name": "Person 75",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-76",
+                "name": "Person 76",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-77",
+                "name": "Person 77",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-78",
+                "name": "Person 78",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-79",
+                "name": "Person 79",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-80",
+                "name": "Person 80",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-81",
+                "name": "Person 81",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-82",
+                "name": "Person 82",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-83",
+                "name": "Person 83",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-84",
+                "name": "Person 84",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-85",
+                "name": "Person 85",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-86",
+                "name": "Person 86",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-87",
+                "name": "Person 87",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-88",
+                "name": "Person 88",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-89",
+                "name": "Person 89",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-90",
+                "name": "Person 90",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-91",
+                "name": "Person 91",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-92",
+                "name": "Person 92",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-93",
+                "name": "Person 93",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-94",
+                "name": "Person 94",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-95",
+                "name": "Person 95",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-96",
+                "name": "Person 96",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-97",
+                "name": "Person 97",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-98",
+                "name": "Person 98",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-99",
+                "name": "Person 99",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              },
+              {
+                "id": "con-fake-100",
+                "name": "Person 100",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              }
+            ],
+            "total": 101,
+            "hasNextPage": true,
+            "hasPreviousPage": false
+          }
+        },
+        {
+          "path": "/v1/contacts",
+          "query": {
+            "take": "100",
+            "page": "1",
+            "minUpdatedAt": "1970-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-mantle-token-for-tests"
+          },
+          "json": {
+            "contacts": [
+              {
+                "id": "con-fake-101",
+                "name": "Person 101",
+                "updatedAt": "2026-02-10T09:00:00.000Z"
+              }
+            ],
+            "total": 101,
+            "hasNextPage": false,
+            "hasPreviousPage": true
+          }
+        }
+      ],
+      "rows": {
+        "contacts": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "con-fake-1"
+            },
+            {
+              "id": "con-fake-2"
+            },
+            {
+              "id": "con-fake-3"
+            },
+            {
+              "id": "con-fake-4"
+            },
+            {
+              "id": "con-fake-5"
+            },
+            {
+              "id": "con-fake-6"
+            },
+            {
+              "id": "con-fake-7"
+            },
+            {
+              "id": "con-fake-8"
+            },
+            {
+              "id": "con-fake-9"
+            },
+            {
+              "id": "con-fake-10"
+            },
+            {
+              "id": "con-fake-11"
+            },
+            {
+              "id": "con-fake-12"
+            },
+            {
+              "id": "con-fake-13"
+            },
+            {
+              "id": "con-fake-14"
+            },
+            {
+              "id": "con-fake-15"
+            },
+            {
+              "id": "con-fake-16"
+            },
+            {
+              "id": "con-fake-17"
+            },
+            {
+              "id": "con-fake-18"
+            },
+            {
+              "id": "con-fake-19"
+            },
+            {
+              "id": "con-fake-20"
+            },
+            {
+              "id": "con-fake-21"
+            },
+            {
+              "id": "con-fake-22"
+            },
+            {
+              "id": "con-fake-23"
+            },
+            {
+              "id": "con-fake-24"
+            },
+            {
+              "id": "con-fake-25"
+            },
+            {
+              "id": "con-fake-26"
+            },
+            {
+              "id": "con-fake-27"
+            },
+            {
+              "id": "con-fake-28"
+            },
+            {
+              "id": "con-fake-29"
+            },
+            {
+              "id": "con-fake-30"
+            },
+            {
+              "id": "con-fake-31"
+            },
+            {
+              "id": "con-fake-32"
+            },
+            {
+              "id": "con-fake-33"
+            },
+            {
+              "id": "con-fake-34"
+            },
+            {
+              "id": "con-fake-35"
+            },
+            {
+              "id": "con-fake-36"
+            },
+            {
+              "id": "con-fake-37"
+            },
+            {
+              "id": "con-fake-38"
+            },
+            {
+              "id": "con-fake-39"
+            },
+            {
+              "id": "con-fake-40"
+            },
+            {
+              "id": "con-fake-41"
+            },
+            {
+              "id": "con-fake-42"
+            },
+            {
+              "id": "con-fake-43"
+            },
+            {
+              "id": "con-fake-44"
+            },
+            {
+              "id": "con-fake-45"
+            },
+            {
+              "id": "con-fake-46"
+            },
+            {
+              "id": "con-fake-47"
+            },
+            {
+              "id": "con-fake-48"
+            },
+            {
+              "id": "con-fake-49"
+            },
+            {
+              "id": "con-fake-50"
+            },
+            {
+              "id": "con-fake-51"
+            },
+            {
+              "id": "con-fake-52"
+            },
+            {
+              "id": "con-fake-53"
+            },
+            {
+              "id": "con-fake-54"
+            },
+            {
+              "id": "con-fake-55"
+            },
+            {
+              "id": "con-fake-56"
+            },
+            {
+              "id": "con-fake-57"
+            },
+            {
+              "id": "con-fake-58"
+            },
+            {
+              "id": "con-fake-59"
+            },
+            {
+              "id": "con-fake-60"
+            },
+            {
+              "id": "con-fake-61"
+            },
+            {
+              "id": "con-fake-62"
+            },
+            {
+              "id": "con-fake-63"
+            },
+            {
+              "id": "con-fake-64"
+            },
+            {
+              "id": "con-fake-65"
+            },
+            {
+              "id": "con-fake-66"
+            },
+            {
+              "id": "con-fake-67"
+            },
+            {
+              "id": "con-fake-68"
+            },
+            {
+              "id": "con-fake-69"
+            },
+            {
+              "id": "con-fake-70"
+            },
+            {
+              "id": "con-fake-71"
+            },
+            {
+              "id": "con-fake-72"
+            },
+            {
+              "id": "con-fake-73"
+            },
+            {
+              "id": "con-fake-74"
+            },
+            {
+              "id": "con-fake-75"
+            },
+            {
+              "id": "con-fake-76"
+            },
+            {
+              "id": "con-fake-77"
+            },
+            {
+              "id": "con-fake-78"
+            },
+            {
+              "id": "con-fake-79"
+            },
+            {
+              "id": "con-fake-80"
+            },
+            {
+              "id": "con-fake-81"
+            },
+            {
+              "id": "con-fake-82"
+            },
+            {
+              "id": "con-fake-83"
+            },
+            {
+              "id": "con-fake-84"
+            },
+            {
+              "id": "con-fake-85"
+            },
+            {
+              "id": "con-fake-86"
+            },
+            {
+              "id": "con-fake-87"
+            },
+            {
+              "id": "con-fake-88"
+            },
+            {
+              "id": "con-fake-89"
+            },
+            {
+              "id": "con-fake-90"
+            },
+            {
+              "id": "con-fake-91"
+            },
+            {
+              "id": "con-fake-92"
+            },
+            {
+              "id": "con-fake-93"
+            },
+            {
+              "id": "con-fake-94"
+            },
+            {
+              "id": "con-fake-95"
+            },
+            {
+              "id": "con-fake-96"
+            },
+            {
+              "id": "con-fake-97"
+            },
+            {
+              "id": "con-fake-98"
+            },
+            {
+              "id": "con-fake-99"
+            },
+            {
+              "id": "con-fake-100"
+            },
+            {
+              "id": "con-fake-101"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
