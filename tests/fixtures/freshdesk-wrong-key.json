@@ -1,0 +1,43 @@
+{
+  "source": "freshdesk",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.subdomain }}.freshdesk.com/"
+  ],
+  "config": {
+    "subdomain": "example"
+  },
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests"
+  },
+  "streams": {
+    "tickets": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/tickets",
+          "query": {
+            "page": "1",
+            "per_page": "100",
+            "include": "description,stats",
+            "order_by": "updated_at",
+            "order_type": "asc",
+            "updated_since": "2000-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1hcGkta2V5LWZvci10ZXN0czpY"
+          },
+          "json": {
+            "code": "invalid_credentials",
+            "message": "You have to be logged in to perform this action."
+          },
+          "status": 401
+        }
+      ],
+      "fails": "Freshdesk refused the API key."
+    }
+  ]
+}
