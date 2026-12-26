@@ -29,17 +29,32 @@ description: |
   days between. The documentation does not say how far back the report goes; it gives 15 months
   for participants. `past_meeting_participants` asks for the participants of the
   meetings that window returns, so each run reads them for new meetings and for the last three
-  days again: use `append_deduped`. A meeting that Zoom no longer finds is skipped. Zoom leaves
-  out meetings with one participant unless the account shows them on the Dashboard and Reports,
+  days again: use `append_deduped`. A meeting that Zoom no longer finds is skipped. Participants
+  of meetings older than 15 months (one of Zoom's error texts says a year) are not available:
+  those meetings are skipped with no error. Zoom leaves out meetings with one participant unless the account shows them on the Dashboard and Reports,
   leaves the e-mail of people outside the account empty, and may show a duration of 0 while it
   still processes a large meeting. A meeting whose participants change more than three days after
   its start keeps what was read. A person who joins and leaves more than once has a row for each
   time.
 
+  `clyote create pipeline` writes `past_meetings` and `past_meeting_participants` as
+  `full_refresh`: under the `- name:` of each in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
   Deleted users, groups and meetings are no longer listed: a full refresh with `overwrite` drops
-  them. Groups, the report and participants need a Pro plan or higher. Zoom limits requests by
+  them. An `overwrite` in which a selected stream has no record at all is refused by default,
+  which is what happens to `webinars` or `groups` in an account that has none: leave such a
+  stream out, or set `reject_empty_overwrite: false` in the destination's config. Groups, the
+  report and participants need a Pro plan or higher. Zoom limits requests by
   the plan and by the kind of call, for all apps of the account together, and the report has a
   daily limit on some plans; a 429 is retried and a daily limit stops the run.
+
+  A run takes a request for each active user (`meetings`, `webinars`), for each group and for
+  each past meeting. A Pipeline without `limits` stops at 100 requests, 100 pages, 100,000
+  records and 1,000 users, groups or meetings: raise `limits.max_requests`, `limits.max_pages`
+  and `limits.max_partitions`, and `limits.max_records` past 100,000 records.
 
   Not covered: meeting and webinar settings, registrants, recordings, polls, webinar
   participants, chat, phone, rooms and dashboards.
@@ -647,7 +662,12 @@ streams:
             - object
             - "null"
   - name: past_meeting_participants
-    path: "past_meetings/{{ stream_partition.meeting_uuid.replace('/', '%252F') }}/participants"
+    path: >-
+      past_meetings/{{
+      stream_partition.meeting_uuid.replace('/', '%252F').replace('+', '%252B').replace('=', '%253D')
+      if '/' in stream_partition.meeting_uuid
+      else stream_partition.meeting_uuid.replace('+', '%2B').replace('=', '%3D')
+      }}/participants
     method: GET
     params:
       page_size: "300"

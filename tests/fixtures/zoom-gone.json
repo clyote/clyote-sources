@@ -102,7 +102,7 @@
           }
         },
         {
-          "path": "/v2/past_meetings/cccExampleUuid3==/participants",
+          "path": "/v2/past_meetings/cccExampleUuid3%3D%3D/participants",
           "query": {
             "page_size": "300"
           },
