@@ -4,44 +4,61 @@ id: metricool
 version: 0.1.0
 min_clyote: 0.1.0
 description: |
-  Reads one Metricool brand: the list of brands of the account and the published content with its
-  metrics on Instagram (posts and reels), Facebook, LinkedIn and TikTok.
+  Metricool, social media metrics of one brand: the brands of the account and the published
+  content with its numbers on Instagram (posts and reels), Facebook, LinkedIn and TikTok.
+  Read only.
 
-  Sign in: the API access token of the account (Account Settings > API), sent in the X-Mc-Auth
-  header, plus user_id and blog_id (the brand), both shown in the address bar of the web app. The
-  documentation says the API is on the Advanced and Custom plans only. It describes no scopes or
-  read-only tokens: the token can also create and delete scheduled posts, so keep it as a secret.
-  This manifest only sends GET requests. Making a new token stops the old one at once.
+  Sign-in is the API access token of the account (Account Settings > API), sent in the
+  X-Mc-Auth header, plus `user_id` and `blog_id` (the brand), both shown in the address bar of
+  the web app. The documentation says the API is on the Advanced and Custom plans only. It
+  describes no scopes or read-only tokens: the token can also create and delete scheduled
+  posts, so keep it as a secret. This manifest only sends GET requests. Making a new token
+  stops the old one at once.
 
-  Full and incremental: brands is read in full. The content streams are incremental on the day of
-  publication (published_date, the first ten characters of the record's date), from start_date,
-  asked in windows of 30 whole days with from, to and timezone=UTC. Metrics keep changing after
-  publication, so each run reads again the 30 days before the cursor; content older than that
-  keeps the numbers it had when last read. To refresh older numbers, clear the state and read
-  again. Use append_deduped or merge.
+  The five content streams can be read incrementally on the day of publication
+  (`published_date`, the first ten characters of the date of the record).
+  `clyote create pipeline` writes them as `full_refresh`: write `sync_mode: incremental` and
+  `write_mode: append_deduped` for each. They are asked from `start_date`, in windows of 30
+  days, oldest first. Numbers keep changing after publication, so a run reads again the 30 days
+  before the saved day; older content keeps the numbers it had. A full refresh with
+  `overwrite` reads all of it again from `start_date`. An earlier `start_date` does not move
+  the saved place of a Pipeline back: it takes a full refresh, or a new Pipeline.
 
-  Deleted records: the documentation does not say what happens to deleted content. A record that
-  stops being listed stays in your destination as it was.
+  `brands` is read in full on every run. It drops the fields hash, whiteLabelLink,
+  analyticModeWhitelabelLink and allWhiteLabelLinks, which look like access links.
 
-  Limits that can lose or repeat rows: the answers carry a page object (next, prev, truncated,
-  windowStart) that the documentation does not explain, and these endpoints take no page
-  parameter. If next or truncated is set, the run stops with an error instead of keeping part of a
-  window. The documentation does not say whether from and to are inclusive (a window runs from
-  00:00:00 to 23:59:59, so a fraction of the last second could be missed until the lookback reads
-  it again), nor in which time zone the record dates come back, nor how far back each network
-  gives data. No request rate limit is published; the budget of one request per second is
-  Clyote's own choice.
+  The documentation does not say what happens to deleted content. In an incremental load a
+  record that is no longer listed keeps its last row, and a full refresh with `overwrite` drops
+  it. An `overwrite` in which a selected stream has no record at all is refused by default, so
+  leave out a network the brand does not use, or set `reject_empty_overwrite: false` in the
+  destination's config.
+
+  A run stops at 100 requests or 100,000 records by default, and each stream takes about 12
+  requests for a year of content. An incremental run near a limit stops after a whole window
+  and says there is more to read; the next run, or `--max-runs`, goes on from there. A full
+  refresh that reaches a limit fails. A long history raises `limits.max_requests` in the
+  Pipeline.
+
+  The answers carry a page object (next, prev, truncated, windowStart) that the documentation
+  does not explain, and these endpoints take no page parameter. If next or truncated is set,
+  the run fails instead of keeping part of a window. The documentation does not say whether
+  `from` and `to` are inclusive (a window runs from 00:00:00 to 23:59:59), in which time zone
+  the dates of the records come back, how far back each network gives data, or how many
+  requests are allowed; the one request a second Clyote allows itself is a choice of this
+  manifest.
 
   Not covered: stories, the planner (scheduled posts), time series and aggregates, ads, inbox,
-  reports, competitors, and X, Threads, Bluesky, Pinterest, YouTube, Twitch and Google Business.
-  The brands stream drops the fields hash, whiteLabelLink, analyticModeWhitelabelLink and
-  allWhiteLabelLinks, which look like access links.
+  reports, competitors, and X, Threads, Bluesky, Pinterest, YouTube, Twitch and Google
+  Business.
 
-  Written from the public documentation, without an account. Pages read:
-  https://app.metricool.com/resources/apidocs/index.html (and the swagger.json it links),
-  https://help.metricool.com/basic-guide-for-api-integration-r97af,
-  https://help.metricool.com/common-questions-and-errors-when-using-the-api-8x9nq,
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://app.metricool.com/resources/apidocs/index.html (and the swagger.json it links)
+  https://help.metricool.com/basic-guide-for-api-integration-r97af
+  https://help.metricool.com/common-questions-and-errors-when-using-the-api-8x9nq
   https://static.metricool.com/API+DOC/API+English.pdf
+
+  The names of the service belong to their owner and imply no endorsement.
 config_schema:
   type: object
   additionalProperties: false
