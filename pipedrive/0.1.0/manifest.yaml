@@ -27,19 +27,27 @@ description: |
   full read with `overwrite` from time to time finds what was missed. `pipelines`, `stages` and
   `users` are read in full.
 
-  Deleted records: `deals` are asked with every status, `deleted` included, which covers the
-  deals deleted in the last 30 days: they come with `status` `deleted`, so filter them out where
-  you add up values. The documentation does not say that deleting a deal moves its
-  `update_time`, or that the other streams list deleted records; a record they no longer list
-  keeps its row in an incremental load, and a full refresh with `overwrite` drops it. Archived
-  deals are not read: a deal archived after it was loaded keeps its last row in an incremental
-  load.
+  The API allows a null `update_time` on `deals`, `persons`, `organizations` and `activities`,
+  without saying when. An incremental run after the first sends `updated_since`, which lists only
+  records with an `update_time` at or after it, so one made since the last run with none is never
+  read by it. A full read with `start_date` left at its default sends no time filter and finds it.
+
+  Deleted records: `deals` are asked with every status, `deleted` included, which covers the deals
+  deleted in the last 30 days: they come with `status` `deleted`, so filter them out where you add
+  up values. For persons and organizations (and, in a sentence worded for a person, for activities)
+  the migration guide says that the `update_time` of a deleted one is the time of its deletion, and
+  that it is fully deleted 30 days after its last activity; whether their lists return deleted ones
+  is not documented, so filter `is_deleted` where you count them. The documentation does not say
+  that deleting a deal moves its `update_time`, or that the other lists return deleted records. A
+  record that a list no longer returns keeps its row in an incremental load, and a full refresh with
+  `overwrite` drops it. Archived deals are not read: a deal archived after it was loaded keeps its
+  last row in an incremental load.
 
   Custom fields are one object, `custom_fields`, keyed by the hash of each field, and the options
   of a field are their ids. Times of API v2 are RFC 3339 in UTC; the times of `users` are texts.
 
   Pipedrive gives each company a daily budget of tokens, shared by all its users, and a list
-  request costs 10 to 20 of them; when it is used up every request is refused until it resets at
+  request costs 5 to 20 of them; when it is used up every request is refused until it resets at
   midnight of the server's time zone, and the run fails. It also limits a token in any 2 seconds,
   by plan, from 20 requests; the run stays under 16. Going on against these limits can get
   access refused with a 403.
@@ -475,6 +483,8 @@ streams:
     method: GET
     params:
       limit: "500"
+      # The attendees of an activity come only when asked for.
+      include_fields: attendees
       sort_by: update_time
       sort_direction: asc
       updated_since: >-

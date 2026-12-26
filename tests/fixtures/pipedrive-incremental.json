@@ -246,7 +246,8 @@
           "query": {
             "limit": "500",
             "sort_by": "update_time",
-            "sort_direction": "asc"
+            "sort_direction": "asc",
+            "include_fields": "attendees"
           },
           "headers": {
             "x-api-token": "FAKE-api-token-for-tests"
@@ -280,7 +281,8 @@
             "limit": "500",
             "sort_by": "update_time",
             "sort_direction": "asc",
-            "cursor": "FAKE-activities"
+            "cursor": "FAKE-activities",
+            "include_fields": "attendees"
           },
           "headers": {
             "x-api-token": "FAKE-api-token-for-tests"
@@ -555,7 +557,8 @@
             "limit": "500",
             "sort_by": "update_time",
             "sort_direction": "asc",
-            "updated_since": "2026-03-01T08:50:00Z"
+            "updated_since": "2026-03-01T08:50:00Z",
+            "include_fields": "attendees"
           },
           "headers": {
             "x-api-token": "FAKE-api-token-for-tests"
