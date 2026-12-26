@@ -5,7 +5,8 @@ version: 0.1.0
 min_clyote: 0.1.0
 description: |
   Adobe Commerce and Magento Open Source: orders, customers, products, invoices, credit memos,
-  categories and inventory source items of one store, through its REST API V1. Read only.
+  categories and inventory source items of one installation, through its REST API V1. Read
+  only.
 
   For an installation you or your host run (Adobe Commerce on your own or cloud infrastructure,
   and Magento Open Source). Adobe Commerce as a Cloud Service signs in through Adobe's identity
@@ -26,6 +27,13 @@ description: |
   web server needs it. `store_code` is the store view in the path: names, prices and other
   values of products and categories are the ones of that view. The documentation says `all` may
   be used for the catalog, not for sales.
+
+  The store code does not choose which rows come. Orders, invoices, credit memos, customers and
+  products of every store of the installation are listed, whatever `store_code` says: the
+  documentation promises no filtering by it, and the source of version 2.4.8 applies none to
+  these lists. `store_id` says which store view an order, an invoice or a credit memo is from:
+  filter by it. Sums over `orders` can hold several stores and currencies, and a second
+  Pipeline with another `store_code` loads the same orders again.
 
   `orders`, `customers`, `products`, `invoices` and `credit_memos` can be read incrementally.
   `clyote create pipeline` writes them as `full_refresh`: under the name of the stream in the
@@ -72,6 +80,9 @@ description: |
   https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/rest/inventory/manage-source-items.md
   https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/rest/authentication/index.md
   https://github.com/AdobeDocs/commerce-webapi/blob/main/src/openapi/admin-schema-2.4.8.yaml
+  and, for what the lists hold, the public source of version 2.4.8 (`getList` in the order,
+  invoice, credit memo, customer and product repositories under `app/code/Magento/`):
+  https://github.com/magento/magento2/tree/2.4.8/app/code/Magento
 
   The names of the services belong to their owners and imply no endorsement.
 config_schema:
@@ -90,7 +101,7 @@ config_schema:
       type: string
       secret: true
     store_code:
-      description: The store view code in the path of the requests.
+      description: The store view code in the path of the requests. It does not filter the rows.
       type: string
       pattern: '^[A-Za-z0-9_]+$'
       default: default
