@@ -1,0 +1,520 @@
+{
+  "source": "trello",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.trello.com/"
+  ],
+  "secrets": {
+    "api_key": "FAKE-api-key-for-tests",
+    "token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "boards": "full_refresh",
+    "lists": "full_refresh",
+    "cards": "full_refresh",
+    "members": "full_refresh",
+    "labels": "full_refresh",
+    "checklists": "full_refresh",
+    "actions": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/1/members/me/boards",
+          "query": {
+            "filter": "all",
+            "fields": "all"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": {
+            "message": "Rate limit exceeded",
+            "error": "API_TOKEN_LIMIT_EXCEEDED"
+          },
+          "status": 429
+        },
+        {
+          "path": "/1/members/me/boards",
+          "query": {
+            "filter": "all",
+            "fields": "all"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65a000000000000000000001",
+              "name": "Sample board",
+              "desc": "",
+              "closed": false,
+              "idOrganization": null,
+              "idMemberCreator": "65c000000000000000000001",
+              "url": "https://trello.com/b/EXAMPLE/sample",
+              "shortUrl": "https://trello.com/b/EXAMPLE",
+              "shortLink": "EXAMPLE",
+              "pinned": false,
+              "starred": false,
+              "enterpriseOwned": false,
+              "dateLastActivity": "2026-03-01T10:00:00.000Z",
+              "dateLastView": null,
+              "prefs": {
+                "permissionLevel": "org"
+              },
+              "labelNames": {
+                "green": ""
+              }
+            }
+          ]
+        },
+        {
+          "path": "/1/members/me/boards",
+          "query": {
+            "filter": "all",
+            "fields": "all"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65a000000000000000000001",
+              "name": "Sample board",
+              "desc": "",
+              "closed": false,
+              "idOrganization": null,
+              "idMemberCreator": "65c000000000000000000001",
+              "url": "https://trello.com/b/EXAMPLE/sample",
+              "shortUrl": "https://trello.com/b/EXAMPLE",
+              "shortLink": "EXAMPLE",
+              "pinned": false,
+              "starred": false,
+              "enterpriseOwned": false,
+              "dateLastActivity": "2026-03-01T10:00:00.000Z",
+              "dateLastView": null,
+              "prefs": {
+                "permissionLevel": "org"
+              },
+              "labelNames": {
+                "green": ""
+              }
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/lists",
+          "query": {
+            "filter": "all",
+            "fields": "all"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65d000000000000000000001",
+              "idBoard": "65a000000000000000000001",
+              "name": "To do",
+              "closed": false,
+              "pos": 16384,
+              "subscribed": false
+            },
+            {
+              "id": "65d000000000000000000002",
+              "idBoard": "65a000000000000000000001",
+              "name": "Archived list",
+              "closed": true,
+              "pos": 98303.5,
+              "subscribed": false
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/cards",
+          "query": {
+            "filter": "all",
+            "sort": "-id",
+            "limit": "1000"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65e000000000000000000002",
+              "idBoard": "65a000000000000000000001",
+              "idList": "65d000000000000000000001",
+              "idShort": 2,
+              "name": "Second sample card",
+              "desc": "",
+              "closed": false,
+              "due": "2026-04-01T12:00:00.000Z",
+              "dueComplete": false,
+              "start": null,
+              "dateLastActivity": "2026-03-02T11:00:00.000Z",
+              "pos": 32768.5,
+              "idMembers": [
+                "65c000000000000000000001"
+              ],
+              "idLabels": [],
+              "idChecklists": [],
+              "labels": [],
+              "badges": {
+                "comments": 0
+              },
+              "subscribed": false,
+              "locationName": null,
+              "address": null,
+              "shortLink": "EXAMPLE1",
+              "shortUrl": "https://trello.com/c/EXAMPLE1",
+              "url": "https://trello.com/c/EXAMPLE1/1-sample"
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/cards",
+          "query": {
+            "filter": "all",
+            "sort": "-id",
+            "limit": "1000",
+            "before": "65e000000000000000000002"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65e000000000000000000001",
+              "idBoard": "65a000000000000000000001",
+              "idList": "65d000000000000000000001",
+              "idShort": 1,
+              "name": "First sample card",
+              "desc": "",
+              "closed": true,
+              "due": null,
+              "dueComplete": false,
+              "start": null,
+              "dateLastActivity": "2026-03-02T11:00:00.000Z",
+              "pos": 16384,
+              "idMembers": [
+                "65c000000000000000000001"
+              ],
+              "idLabels": [],
+              "idChecklists": [],
+              "labels": [],
+              "badges": {
+                "comments": 0
+              },
+              "subscribed": false,
+              "locationName": null,
+              "address": null,
+              "shortLink": "EXAMPLE1",
+              "shortUrl": "https://trello.com/c/EXAMPLE1",
+              "url": "https://trello.com/c/EXAMPLE1/1-sample"
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/cards",
+          "query": {
+            "filter": "all",
+            "sort": "-id",
+            "limit": "1000",
+            "before": "65e000000000000000000001"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": []
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/members",
+          "query": {
+            "fields": "id,fullName,username"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65c000000000000000000001",
+              "fullName": "Sample Person",
+              "username": "sampleperson"
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/labels",
+          "query": {
+            "limit": "1000"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65a100000000000000000001",
+              "idBoard": "65a000000000000000000001",
+              "name": "",
+              "color": null
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/checklists",
+          "query": {
+            "fields": "all",
+            "checkItems": "all"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65a200000000000000000001",
+              "idBoard": "65a000000000000000000001",
+              "idCard": "65e000000000000000000001",
+              "name": "Sample checklist",
+              "pos": 16384,
+              "checkItems": [
+                {
+                  "id": "65a300000000000000000001",
+                  "idChecklist": "65a200000000000000000001",
+                  "state": "complete",
+                  "name": "Sample item",
+                  "pos": 16683,
+                  "due": null,
+                  "dueReminder": -1,
+                  "idMember": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/actions",
+          "query": {
+            "filter": "all",
+            "member_fields": "fullName,username",
+            "memberCreator_fields": "fullName,username",
+            "limit": "1000"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65f000000000000000000003",
+              "idMemberCreator": "65c000000000000000000001",
+              "type": "createCard",
+              "date": "2026-03-03T12:00:00.000Z",
+              "data": {
+                "card": {
+                  "id": "65e000000000000000000002"
+                },
+                "board": {
+                  "id": "65a000000000000000000001"
+                }
+              },
+              "memberCreator": {
+                "id": "65c000000000000000000001",
+                "fullName": "Sample Person",
+                "username": "sampleperson"
+              }
+            },
+            {
+              "id": "65f000000000000000000002",
+              "idMemberCreator": "65c000000000000000000001",
+              "type": "commentCard",
+              "date": "2026-03-02T10:30:00.500Z",
+              "data": {
+                "text": "A sample comment",
+                "card": {
+                  "id": "65e000000000000000000001"
+                },
+                "board": {
+                  "id": "65a000000000000000000001"
+                }
+              },
+              "memberCreator": {
+                "id": "65c000000000000000000001",
+                "fullName": "Sample Person",
+                "username": "sampleperson"
+              }
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/actions",
+          "query": {
+            "filter": "all",
+            "member_fields": "fullName,username",
+            "memberCreator_fields": "fullName,username",
+            "limit": "1000",
+            "before": "65f000000000000000000002"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": "65f000000000000000000001",
+              "idMemberCreator": "65c000000000000000000001",
+              "type": "createList",
+              "date": "2026-03-01T09:00:00.000Z",
+              "data": {
+                "list": {
+                  "id": "65d000000000000000000001",
+                  "name": "To do"
+                },
+                "board": {
+                  "id": "65a000000000000000000001"
+                }
+              },
+              "memberCreator": {
+                "id": "65c000000000000000000001",
+                "fullName": "Sample Person",
+                "username": "sampleperson"
+              }
+            }
+          ]
+        },
+        {
+          "path": "/1/boards/65a000000000000000000001/actions",
+          "query": {
+            "filter": "all",
+            "member_fields": "fullName,username",
+            "memberCreator_fields": "fullName,username",
+            "limit": "1000",
+            "before": "65f000000000000000000001"
+          },
+          "headers": {
+            "Authorization": "OAuth oauth_consumer_key=\"FAKE-api-key-for-tests\", oauth_token=\"FAKE-token-for-tests\"",
+            "Accept": "application/json"
+          },
+          "json": []
+        }
+      ],
+      "rows": {
+        "boards": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "65a000000000000000000001",
+              "name": "Sample board",
+              "closed": false
+            }
+          ]
+        },
+        "lists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "65d000000000000000000001",
+              "pos": 16384.0
+            },
+            {
+              "id": "65d000000000000000000002",
+              "closed": true,
+              "pos": 98303.5
+            }
+          ]
+        },
+        "cards": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "65e000000000000000000001",
+              "closed": true,
+              "pos": 16384.0,
+              "idShort": 1
+            },
+            {
+              "id": "65e000000000000000000002",
+              "due": "2026-04-01T12:00:00Z",
+              "pos": 32768.5
+            }
+          ]
+        },
+        "members": {
+          "key": [
+            "idBoard",
+            "id"
+          ],
+          "rows": [
+            {
+              "idBoard": "65a000000000000000000001",
+              "id": "65c000000000000000000001",
+              "username": "sampleperson"
+            }
+          ]
+        },
+        "labels": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "65a100000000000000000001",
+              "color": null
+            }
+          ]
+        },
+        "checklists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "65a200000000000000000001",
+              "idCard": "65e000000000000000000001"
+            }
+          ]
+        },
+        "actions": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "65f000000000000000000001",
+              "idBoard": "65a000000000000000000001",
+              "idCard": null,
+              "date": "2026-03-01T09:00:00Z"
+            },
+            {
+              "id": "65f000000000000000000002",
+              "idCard": "65e000000000000000000001",
+              "date": "2026-03-02T10:30:00.500Z"
+            },
+            {
+              "id": "65f000000000000000000003",
+              "type": "createCard"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
