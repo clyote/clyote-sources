@@ -1,0 +1,72 @@
+{
+  "source": "google-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://googleads.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "customer_id": "1234567890",
+    "start_date": "{today-2}"
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "customer": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=403/config_error",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "query": "SELECT customer.descriptive_name, customer.currency_code, customer.time_zone, customer.status, customer.manager, customer.test_account, customer.auto_tagging_enabled, customer.tracking_url_template, customer.final_url_suffix FROM customer"
+          },
+          "absent_headers": [
+            "login-customer-id"
+          ],
+          "status": 403,
+          "json": {
+            "error": {
+              "code": 403,
+              "message": "The caller does not have permission",
+              "status": "PERMISSION_DENIED"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

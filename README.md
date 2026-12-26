@@ -6,29 +6,31 @@ The published API manifests of [Clyote](https://github.com/clyote/clyote). A man
 
 ```sh
 clyote create manifest pokeapi --from-registry         # the newest version your Clyote supports
-clyote create manifest pokeapi@0.1.1 --from-registry   # one version
+clyote create manifest pokeapi@0.1.0 --from-registry   # one version
 ```
 
-The command reads `index.json` from the `main` branch of this repository, downloads every file of the version into `manifests/<id>/` of your bundle and checks each against its SHA-256 before writing any. Clyote 0.3.0 and newer read this repository. Clyote 0.2.0 reads the same files from the Clyote repository. `CLYOTE_SOURCES_URL` points the command at a mirror with the same layout.
+The command reads `index.json` from the `main` branch of this repository, downloads every file of the version into `manifests/<id>/` of your bundle and checks each against its SHA-256 before writing any. `CLYOTE_SOURCES_URL` points the command at a mirror with the same layout.
 
 ## The APIs
 
 | Id | What it reads | Versions | Checked against |
 |---|---|---|---|
-| `api` | A made-up service at `example.com`: the reference example of the form. | 0.1.0, 0.1.1 | |
+| `api` | A made-up service at `example.com`: the reference example of the form. | 0.1.0 | |
 | `artic` | Art Institute of Chicago: a search of its artworks, or the whole collection, with no account. | 0.1.0 | Synthetic answers, and the live service: a search of 200 artworks. The whole collection was not read. |
 | `gbif` | GBIF: sightings and specimens of a species or group by year, without the names of people, with no account. | 0.1.0 | Synthetic answers, and the live service: one species in one country for two years, 257 records. |
 | `github` | GitHub: repositories of a user or organisation, and the issues, pull requests, commits and releases of named repositories. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of the live service (no token): every stream for `octocat/git-consortium` and `octocat/boysenberry-repo-1`, which had no release, and `releases` for `dtolnay/itoa`. Signing in was not run against it. |
-| `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0, 0.1.1 | |
-| `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0, 0.1.1, 0.1.2 | Synthetic answers only; not run against the live service. |
-| `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
+| `google-ads` | Google Ads: the account, campaigns, ad groups, ads and daily numbers by campaign and ad group of one Ads account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `google-analytics` | Google Analytics 4: six daily reports of one property. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `gtfs-realtime` | GTFS Realtime feeds: vehicle positions, trip updates and service alerts. Experimental. | 0.1.0 | |
+| `hubspot` | HubSpot: contacts, companies, deals and owners. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `meta-ads` | Meta Ads: campaigns, ad sets, ads, ad creatives and daily insights by ad of one ad account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `notion` | Notion: the rows of data sources, the pages and data sources a connection can see, and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
-| `pokeapi` | The public PokeAPI list of Pokémon, with no authentication. | 0.1.0, 0.1.1 | |
-| `salesforce` | Salesforce: accounts, contacts, leads, opportunities, cases and users. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
+| `pokeapi` | The public PokeAPI list of Pokémon, with no authentication. | 0.1.0 | |
+| `salesforce` | Salesforce: accounts, contacts, leads, opportunities, cases and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `shopify` | Shopify: orders, customers, products, variants, inventory items and locations of your own store. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `slack` | Slack: channels, users and the messages of the channels the bot was added to. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
-| `stripe` | Stripe: customers, charges, invoices, subscriptions and refunds. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
+| `stripe` | Stripe: customers, charges, invoices, subscriptions and refunds. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `usgs-earthquakes` | Earthquakes from the U.S. Geological Survey, incremental, with no account and no setting. | 0.1.0 | The live service: 30 days, 490 events, loaded twice into one row each. |
 | `zendesk` | Zendesk Support: tickets, users, organizations, ticket metrics and satisfaction ratings. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 
@@ -36,7 +38,7 @@ The synthetic answers are written by hand from the public documentation, with in
 
 Experimental means: not proven against the live service, above all the signing in with a real account. `index.json` says so with `"stability": "experimental"` beside the versions of the id, and may say what is not proven in `experimental_reason`. Tell us what you find.
 
-`questions` in a manifest lists what its streams can answer, and `clyote show manifest` prints it. A manifest that has the key needs Clyote 0.3.1.
+`questions` in a manifest lists what its streams can answer, and `clyote show manifest` prints it.
 
 ## Layout
 

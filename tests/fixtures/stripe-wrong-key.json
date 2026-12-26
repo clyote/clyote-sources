@@ -1,10 +1,12 @@
 {
   "source": "stripe",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "hosts": [
     "https://api.stripe.com/"
   ],
-  "config": {},
+  "config": {
+    "created_from": "{today-400}T00:00:00Z"
+  },
   "secrets": {
     "api_key": "FAKE-wrong-key-for-tests"
   },
@@ -20,7 +22,7 @@
           "path": "/v1/customers",
           "query": {
             "limit": "100",
-            "created[gte]": "1262304000"
+            "created[gte]": "{today-400:unix}"
           },
           "headers": {
             "Authorization": "Bearer FAKE-wrong-key-for-tests"
@@ -31,7 +33,10 @@
               "type": "invalid_request_error",
               "message": "Invalid API Key provided"
             }
-          }
+          },
+          "ignore_query": [
+            "created[lte]"
+          ]
         }
       ]
     }

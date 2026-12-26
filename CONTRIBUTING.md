@@ -18,7 +18,8 @@ In a fixture, each run lists the requests expected, in order, and the answer to 
 - A request body is named as `form` or `body_json` and compared whole. `ignore` lists fields of it that must be sent with any value, such as a signed `assertion`.
 - A secret is a text, or an object that is written as JSON. `{fake_rsa_key}` in it becomes a throwaway key made for the run: no private key is committed.
 - A run with `"fails": "<text>"` must end with an error that contains the text, for example a wrong credential.
-- `{today}`, `{today-7}` and `{today-7:ymd}` are dates counted from the day of the run, in UTC, for a manifest that reads up to the present.
+- `{today}`, `{today-7}` and `{today-7:ymd}` are dates counted from the day of the run, in UTC, for a manifest that reads up to the present. `{today-7:unix}` is the second that day begins, and `"{today-7:unix_number}"`, quotes included, becomes the same as a number.
+- `ignore_query` lists query parameters that must be sent with any value, such as the present time as the end of a window.
 - A fixture whose manifest needs a newer Clyote than the binary given is skipped, and the output says so.
 
 ## An API version with an end
@@ -38,7 +39,7 @@ Add the version to `index.json`:
 ```json
 {
   "version": "0.1.0",
-  "min_clyote": "0.3.0",
+  "min_clyote": "0.1.0",
   "date": "2026-12-22",
   "files": [
     {
@@ -52,7 +53,7 @@ Add the version to `index.json`:
 - Beside `versions` of an id, `"stability": "experimental"` says that the API is not proven against the live service. `experimental_reason` may say what is not proven; without it Clyote says that the manifest was written from the public documentation and never run against the live service. Neither is part of a version, so both can be removed later.
 - `files` lists every file of the version. `sha256sum <file>` prints the digest.
 - `min_clyote` is the first Clyote release whose manifest schema accepts every field the manifest uses. A Clyote older than that does not take the version.
-- A manifest may list up to 10 example `questions`, in plain sentences about what its streams can answer. It then says `min_clyote: 0.3.1` itself too, because earlier versions do not know the key.
+- A manifest may list up to 10 example `questions`, in plain sentences about what its streams can answer.
 
 ## What does not go in
 

@@ -1,0 +1,249 @@
+{
+  "source": "google-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://googleads.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "customer_id": "1234567890",
+    "start_date": "{today-40}",
+    "lookback_days": 7
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "campaign_daily": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "query": "SELECT segments.date, campaign.id, campaign.name, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_trueview_views FROM campaign WHERE segments.date BETWEEN '{today-40}' AND '{today-11}' AND campaign.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "absent_headers": [
+            "login-customer-id"
+          ],
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101",
+                  "name": "Campaign 101"
+                },
+                "metrics": {
+                  "impressions": "100",
+                  "clicks": "4",
+                  "interactions": "4",
+                  "costMicros": "1000000",
+                  "conversions": 0.0,
+                  "conversionsValue": 0.0,
+                  "allConversions": 0.0,
+                  "viewThroughConversions": "0",
+                  "videoTrueviewViews": "0"
+                },
+                "segments": {
+                  "date": "{today-20}"
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "query": "SELECT segments.date, campaign.id, campaign.name, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_trueview_views FROM campaign WHERE segments.date BETWEEN '{today-10}' AND '{today}' AND campaign.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "absent_headers": [
+            "login-customer-id"
+          ],
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101",
+                  "name": "Campaign 101"
+                },
+                "metrics": {
+                  "impressions": "200",
+                  "clicks": "8",
+                  "interactions": "8",
+                  "costMicros": "2000000",
+                  "conversions": 0.0,
+                  "conversionsValue": 0.0,
+                  "allConversions": 0.0,
+                  "viewThroughConversions": "0",
+                  "videoTrueviewViews": "0"
+                },
+                "segments": {
+                  "date": "{today-4}"
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        }
+      ],
+      "rows": {
+        "campaign_daily": {
+          "key": [
+            "date"
+          ],
+          "rows": [
+            {
+              "date": "{today-20}",
+              "conversions": 0.0
+            },
+            {
+              "date": "{today-4}",
+              "conversions": 0.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "query": "SELECT segments.date, campaign.id, campaign.name, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_trueview_views FROM campaign WHERE segments.date BETWEEN '{today-11}' AND '{today}' AND campaign.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "absent_headers": [
+            "login-customer-id"
+          ],
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101",
+                  "name": "Campaign 101"
+                },
+                "metrics": {
+                  "impressions": "200",
+                  "clicks": "8",
+                  "interactions": "8",
+                  "costMicros": "2000000",
+                  "conversions": 1.0,
+                  "conversionsValue": 250.0,
+                  "allConversions": 1.0,
+                  "viewThroughConversions": "0",
+                  "videoTrueviewViews": "0"
+                },
+                "segments": {
+                  "date": "{today-4}"
+                }
+              },
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101",
+                  "name": "Campaign 101"
+                },
+                "metrics": {
+                  "impressions": "300",
+                  "clicks": "12",
+                  "interactions": "12",
+                  "costMicros": "3000000",
+                  "conversions": 0.0,
+                  "conversionsValue": 0.0,
+                  "allConversions": 0.0,
+                  "viewThroughConversions": "0",
+                  "videoTrueviewViews": "0"
+                },
+                "segments": {
+                  "date": "{today-1}"
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        }
+      ],
+      "rows": {
+        "campaign_daily": {
+          "key": [
+            "date"
+          ],
+          "rows": [
+            {
+              "date": "{today-20}",
+              "conversions": 0.0
+            },
+            {
+              "date": "{today-4}",
+              "conversions": 1.0
+            },
+            {
+              "date": "{today-1}",
+              "impressions": 300
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

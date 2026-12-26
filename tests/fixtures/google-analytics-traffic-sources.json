@@ -1,0 +1,195 @@
+{
+  "source": "google-analytics",
+  "version": "0.1.0",
+  "hosts": [
+    "https://analyticsdata.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "property_id": "123456789",
+    "start_date": "{today-2}"
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "traffic_sources": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-2}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              },
+              {
+                "name": "sessionDefaultChannelGroup"
+              },
+              {
+                "name": "sessionSource"
+              },
+              {
+                "name": "sessionMedium"
+              },
+              {
+                "name": "sessionCampaignName"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              },
+              {
+                "dimension": {
+                  "dimensionName": "sessionDefaultChannelGroup"
+                }
+              },
+              {
+                "dimension": {
+                  "dimensionName": "sessionSource"
+                }
+              },
+              {
+                "dimension": {
+                  "dimensionName": "sessionMedium"
+                }
+              },
+              {
+                "dimension": {
+                  "dimensionName": "sessionCampaignName"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 10000
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-1:ymd}"
+                  },
+                  {
+                    "value": "Organic Search"
+                  },
+                  {
+                    "value": "example.com"
+                  },
+                  {
+                    "value": "(none)"
+                  },
+                  {
+                    "value": "1767"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "2"
+                  },
+                  {
+                    "value": "0.5"
+                  },
+                  {
+                    "value": "0"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 1
+          }
+        }
+      ],
+      "rows": {
+        "traffic_sources": {
+          "key": [
+            "property_id",
+            "date",
+            "sessionDefaultChannelGroup",
+            "sessionSource",
+            "sessionMedium",
+            "sessionCampaignName"
+          ],
+          "rows": [
+            {
+              "property_id": "123456789",
+              "date": "{today-1}",
+              "sessionDefaultChannelGroup": "Organic Search",
+              "sessionSource": "example.com",
+              "sessionMedium": "(none)",
+              "sessionCampaignName": "1767",
+              "sessions": 4,
+              "keyEvents": 0.5,
+              "totalRevenue": 0.0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

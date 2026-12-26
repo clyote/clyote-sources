@@ -1,0 +1,1820 @@
+{
+  "source": "google-analytics",
+  "version": "0.1.0",
+  "hosts": [
+    "https://analyticsdata.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "property_id": "123456789",
+    "start_date": "{today-16}",
+    "page_size": 2
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "daily_overview": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-16}",
+                "endDate": "{today-10}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "error": {
+              "code": 429,
+              "message": "Quota exceeded.",
+              "status": "RESOURCE_EXHAUSTED"
+            }
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-16}",
+                "endDate": "{today-10}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-16:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "5"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              },
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-15:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "6"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-16}",
+                "endDate": "{today-10}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 2,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-14:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "7"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 3
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-9}",
+                "endDate": "{today-3}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-9:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "8"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              },
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-4:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-9}",
+                "endDate": "{today-3}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 2,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-2}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport"
+          }
+        }
+      ],
+      "rows": {
+        "daily_overview": {
+          "key": [
+            "property_id",
+            "date"
+          ],
+          "rows": [
+            {
+              "property_id": "123456789",
+              "date": "{today-16}",
+              "activeUsers": 5,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-15}",
+              "activeUsers": 6,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-14}",
+              "activeUsers": 7,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-9}",
+              "activeUsers": 8,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-4}",
+              "activeUsers": 9,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-11}",
+                "endDate": "{today-5}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-9:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "80"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-4}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-4:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "90"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              },
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-1:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-4}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 2,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport"
+          }
+        }
+      ],
+      "rows": {
+        "daily_overview": {
+          "key": [
+            "property_id",
+            "date"
+          ],
+          "rows": [
+            {
+              "property_id": "123456789",
+              "date": "{today-16}",
+              "activeUsers": 5,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-15}",
+              "activeUsers": 6,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-14}",
+              "activeUsers": 7,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-9}",
+              "activeUsers": 80,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-4}",
+              "activeUsers": 90,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-1}",
+              "activeUsers": 3,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fails": "http=400",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-8}",
+                "endDate": "{today-2}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-4:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "91"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-1}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-1:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "30"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              },
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-0:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-1}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 2,
+            "limit": 2
+          },
+          "json": {
+            "error": {
+              "code": 400,
+              "message": "A sample error.",
+              "status": "INVALID_ARGUMENT"
+            }
+          },
+          "status": 400
+        }
+      ]
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-8}",
+                "endDate": "{today-2}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-4:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "91"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-1}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport",
+            "rows": [
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-1:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "30"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              },
+              {
+                "dimensionValues": [
+                  {
+                    "value": "{today-0:ymd}"
+                  }
+                ],
+                "metricValues": [
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "1"
+                  },
+                  {
+                    "value": "4"
+                  },
+                  {
+                    "value": "3"
+                  },
+                  {
+                    "value": "9"
+                  },
+                  {
+                    "value": "20"
+                  },
+                  {
+                    "value": "1.0"
+                  },
+                  {
+                    "value": "12.5"
+                  },
+                  {
+                    "value": "61.5"
+                  },
+                  {
+                    "value": "0.25"
+                  }
+                ]
+              }
+            ],
+            "rowCount": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-1}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 2,
+            "limit": 2
+          },
+          "json": {
+            "kind": "analyticsData#runReport"
+          }
+        }
+      ],
+      "rows": {
+        "daily_overview": {
+          "key": [
+            "property_id",
+            "date"
+          ],
+          "rows": [
+            {
+              "property_id": "123456789",
+              "date": "{today-16}",
+              "activeUsers": 5,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-15}",
+              "activeUsers": 6,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-14}",
+              "activeUsers": 7,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-9}",
+              "activeUsers": 80,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-4}",
+              "activeUsers": 91,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today-1}",
+              "activeUsers": 30,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            },
+            {
+              "property_id": "123456789",
+              "date": "{today}",
+              "activeUsers": 1,
+              "keyEvents": 1.0,
+              "totalRevenue": 12.5
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

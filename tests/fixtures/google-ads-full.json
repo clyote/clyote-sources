@@ -1,0 +1,469 @@
+{
+  "source": "google-ads",
+  "version": "0.1.0",
+  "hosts": [
+    "https://googleads.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "customer_id": "123-456-7890",
+    "start_date": "{today-40}",
+    "login_customer_id": "987-654-3210"
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "customer": "full_refresh",
+    "campaigns": "full_refresh",
+    "ad_groups": "full_refresh",
+    "ads": "full_refresh",
+    "campaign_daily": "full_refresh",
+    "ad_group_daily": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT customer.descriptive_name, customer.currency_code, customer.time_zone, customer.status, customer.manager, customer.test_account, customer.auto_tagging_enabled, customer.tracking_url_template, customer.final_url_suffix FROM customer"
+          },
+          "json": {
+            "results": [
+              {
+                "customer": {
+                  "resourceName": "customers/1234567890",
+                  "descriptiveName": "Example Orders",
+                  "currencyCode": "NOK",
+                  "timeZone": "Europe/Oslo",
+                  "status": "ENABLED",
+                  "manager": false,
+                  "testAccount": false,
+                  "autoTaggingEnabled": true
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT campaign.id, campaign.name, campaign.status, campaign.serving_status, campaign.primary_status, campaign.advertising_channel_type, campaign.advertising_channel_sub_type, campaign.bidding_strategy_type, campaign.start_date_time, campaign.end_date_time, campaign_budget.id, campaign_budget.amount_micros, campaign_budget.period, campaign_budget.explicitly_shared FROM campaign WHERE campaign.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101",
+                  "name": "Brand",
+                  "status": "ENABLED",
+                  "servingStatus": "SERVING",
+                  "primaryStatus": "ELIGIBLE",
+                  "advertisingChannelType": "SEARCH",
+                  "biddingStrategyType": "TARGET_SPEND",
+                  "startDateTime": "2026-01-05 00:00:00",
+                  "endDateTime": "2037-12-30 23:59:59"
+                },
+                "campaignBudget": {
+                  "resourceName": "customers/1234567890/campaignBudgets/901",
+                  "id": "901",
+                  "amountMicros": "50000000",
+                  "period": "DAILY",
+                  "explicitlyShared": false
+                }
+              }
+            ],
+            "nextPageToken": "FAKE-page-2",
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT campaign.id, campaign.name, campaign.status, campaign.serving_status, campaign.primary_status, campaign.advertising_channel_type, campaign.advertising_channel_sub_type, campaign.bidding_strategy_type, campaign.start_date_time, campaign.end_date_time, campaign_budget.id, campaign_budget.amount_micros, campaign_budget.period, campaign_budget.explicitly_shared FROM campaign WHERE campaign.status IN ('ENABLED', 'PAUSED', 'REMOVED')",
+            "pageToken": "FAKE-page-2"
+          },
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/102",
+                  "id": "102",
+                  "name": "Old",
+                  "status": "REMOVED"
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT campaign.id, ad_group.id, ad_group.name, ad_group.status, ad_group.type, ad_group.primary_status, ad_group.cpc_bid_micros FROM ad_group WHERE ad_group.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101"
+                },
+                "adGroup": {
+                  "resourceName": "customers/1234567890/adGroups/201",
+                  "id": "201",
+                  "name": "Shoes",
+                  "status": "ENABLED",
+                  "type": "SEARCH_STANDARD",
+                  "primaryStatus": "ELIGIBLE",
+                  "cpcBidMicros": "1500000"
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT campaign.id, ad_group.id, ad_group_ad.ad.id, ad_group_ad.ad.name, ad_group_ad.ad.type, ad_group_ad.ad.final_urls, ad_group_ad.status, ad_group_ad.primary_status, ad_group_ad.ad_strength, ad_group_ad.policy_summary.approval_status FROM ad_group_ad WHERE ad_group_ad.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101"
+                },
+                "adGroup": {
+                  "resourceName": "customers/1234567890/adGroups/201",
+                  "id": "201"
+                },
+                "adGroupAd": {
+                  "resourceName": "customers/1234567890/adGroupAds/201~301",
+                  "status": "PAUSED",
+                  "primaryStatus": "PAUSED",
+                  "adStrength": "GOOD",
+                  "policySummary": {
+                    "approvalStatus": "APPROVED"
+                  },
+                  "ad": {
+                    "resourceName": "customers/1234567890/ads/301",
+                    "id": "301",
+                    "type": "RESPONSIVE_SEARCH_AD",
+                    "finalUrls": [
+                      "https://example.com/shoes",
+                      "https://example.com/sale"
+                    ]
+                  }
+                }
+              },
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101"
+                },
+                "adGroup": {
+                  "resourceName": "customers/1234567890/adGroups/201",
+                  "id": "201"
+                },
+                "adGroupAd": {
+                  "status": "ENABLED",
+                  "ad": {
+                    "resourceName": "customers/1234567890/ads/302",
+                    "id": "302",
+                    "type": "IMAGE_AD",
+                    "name": "Banner"
+                  }
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT segments.date, campaign.id, campaign.name, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_trueview_views FROM campaign WHERE segments.date BETWEEN '{today-40}' AND '{today-11}' AND campaign.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "json": {
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT segments.date, campaign.id, campaign.name, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_trueview_views FROM campaign WHERE segments.date BETWEEN '{today-10}' AND '{today}' AND campaign.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101",
+                  "name": "Campaign 101"
+                },
+                "metrics": {
+                  "impressions": "1000",
+                  "clicks": "40",
+                  "interactions": "40",
+                  "costMicros": "12500000",
+                  "conversions": 2.5,
+                  "conversionsValue": 625.0,
+                  "allConversions": 2.5,
+                  "viewThroughConversions": "0",
+                  "videoTrueviewViews": "0"
+                },
+                "segments": {
+                  "date": "{today-2}"
+                }
+              },
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/102",
+                  "id": "102",
+                  "name": "Campaign 102"
+                },
+                "metrics": {
+                  "impressions": "5"
+                },
+                "segments": {
+                  "date": "{today-2}"
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT segments.date, campaign.id, ad_group.id, ad_group.name, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_trueview_views FROM ad_group WHERE segments.date BETWEEN '{today-40}' AND '{today-11}' AND ad_group.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "json": {
+            "fieldMask": "campaign.id"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v26/customers/1234567890/googleAds:search",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests",
+            "login-customer-id": "9876543210"
+          },
+          "body_json": {
+            "query": "SELECT segments.date, campaign.id, ad_group.id, ad_group.name, metrics.impressions, metrics.clicks, metrics.interactions, metrics.cost_micros, metrics.conversions, metrics.conversions_value, metrics.all_conversions, metrics.view_through_conversions, metrics.video_trueview_views FROM ad_group WHERE segments.date BETWEEN '{today-10}' AND '{today}' AND ad_group.status IN ('ENABLED', 'PAUSED', 'REMOVED')"
+          },
+          "json": {
+            "results": [
+              {
+                "campaign": {
+                  "resourceName": "customers/1234567890/campaigns/101",
+                  "id": "101"
+                },
+                "adGroup": {
+                  "resourceName": "customers/1234567890/adGroups/201",
+                  "id": "201",
+                  "name": "Shoes"
+                },
+                "metrics": {
+                  "impressions": "600",
+                  "clicks": "25",
+                  "interactions": "25",
+                  "costMicros": "8000000",
+                  "conversions": 1.0,
+                  "conversionsValue": 250.0,
+                  "allConversions": 1.0,
+                  "viewThroughConversions": "0",
+                  "videoTrueviewViews": "0"
+                },
+                "segments": {
+                  "date": "{today-2}"
+                }
+              }
+            ],
+            "fieldMask": "campaign.id"
+          }
+        }
+      ],
+      "rows": {
+        "customer": {
+          "key": [
+            "customer_id"
+          ],
+          "rows": [
+            {
+              "customer_id": "1234567890",
+              "name": "Example Orders",
+              "currency_code": "NOK",
+              "manager": false,
+              "auto_tagging_enabled": true,
+              "final_url_suffix": null
+            }
+          ]
+        },
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "101",
+              "status": "ENABLED",
+              "budget_id": "901",
+              "budget_amount_micros": 50000000,
+              "budget_explicitly_shared": false,
+              "start_date_time": "2026-01-05 00:00:00"
+            },
+            {
+              "id": "102",
+              "status": "REMOVED",
+              "budget_id": null,
+              "budget_amount_micros": null,
+              "serving_status": null
+            }
+          ]
+        },
+        "ad_groups": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "201",
+              "campaign_id": "101",
+              "name": "Shoes",
+              "cpc_bid_micros": 1500000
+            }
+          ]
+        },
+        "ads": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "301",
+              "ad_group_id": "201",
+              "campaign_id": "101",
+              "approval_status": "APPROVED",
+              "final_urls": "[\"https://example.com/shoes\",\"https://example.com/sale\"]",
+              "name": null
+            },
+            {
+              "id": "302",
+              "name": "Banner",
+              "approval_status": null,
+              "final_urls": null
+            }
+          ]
+        },
+        "campaign_daily": {
+          "key": [
+            "campaign_id"
+          ],
+          "rows": [
+            {
+              "campaign_id": "101",
+              "customer_id": "1234567890",
+              "impressions": 1000,
+              "clicks": 40,
+              "cost_micros": 12500000,
+              "conversions": 2.5,
+              "conversions_value": 625.0
+            },
+            {
+              "campaign_id": "102",
+              "impressions": 5,
+              "clicks": null,
+              "cost_micros": null,
+              "conversions": null
+            }
+          ]
+        },
+        "ad_group_daily": {
+          "key": [
+            "ad_group_id"
+          ],
+          "rows": [
+            {
+              "ad_group_id": "201",
+              "ad_group_name": "Shoes",
+              "campaign_id": "101",
+              "impressions": 600
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

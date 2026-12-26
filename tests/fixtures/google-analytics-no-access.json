@@ -1,0 +1,120 @@
+{
+  "source": "google-analytics",
+  "version": "0.1.0",
+  "hosts": [
+    "https://analyticsdata.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "property_id": "123456789",
+    "start_date": "{today-2}"
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "daily_overview": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=403/config_error",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1beta/properties/123456789:runReport",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "dateRanges": [
+              {
+                "startDate": "{today-2}",
+                "endDate": "{today}"
+              }
+            ],
+            "dimensions": [
+              {
+                "name": "date"
+              }
+            ],
+            "metrics": [
+              {
+                "name": "activeUsers"
+              },
+              {
+                "name": "newUsers"
+              },
+              {
+                "name": "sessions"
+              },
+              {
+                "name": "engagedSessions"
+              },
+              {
+                "name": "screenPageViews"
+              },
+              {
+                "name": "eventCount"
+              },
+              {
+                "name": "keyEvents"
+              },
+              {
+                "name": "totalRevenue"
+              },
+              {
+                "name": "averageSessionDuration"
+              },
+              {
+                "name": "bounceRate"
+              }
+            ],
+            "orderBys": [
+              {
+                "dimension": {
+                  "dimensionName": "date"
+                }
+              }
+            ],
+            "offset": 0,
+            "limit": 10000
+          },
+          "json": {
+            "error": {
+              "code": 403,
+              "message": "User does not have sufficient permissions for this property.",
+              "status": "PERMISSION_DENIED"
+            }
+          },
+          "status": 403
+        }
+      ]
+    }
+  ]
+}
