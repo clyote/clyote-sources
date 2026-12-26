@@ -14,7 +14,8 @@ description: |
 
   Every load holds personal data: names and e-mail addresses of members, hosts, invitees and
   guests, the answers invitees gave to the questions of the booking form, phone numbers, time
-  zones, and the notes of meetings. Keep the destination as private as the account.
+  zones, the notes of meetings, and the links with which an invitee cancels or moves the meeting
+  (`cancel_url`, `reschedule_url`). Keep the destination as private as the account.
 
   `organization_memberships`, `event_types`, `scheduled_events` and `event_invitees` are read in
   full (`full_refresh` with `overwrite`, the default of `clyote create pipeline`): the API has no
