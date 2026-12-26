@@ -1,0 +1,973 @@
+api_version: clyote/v1
+kind: manifest
+id: adobe-commerce
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Adobe Commerce and Magento Open Source: orders, customers, products, invoices, credit memos,
+  categories and inventory source items of one store, through its REST API V1. Read only.
+
+  For an installation you or your host run (Adobe Commerce on your own or cloud infrastructure,
+  and Magento Open Source). Adobe Commerce as a Cloud Service signs in through Adobe's identity
+  service and has other addresses: this manifest does not read it.
+
+  Sign-in is the access token of an integration (Admin, System, Extensions, Integrations), sent
+  as a bearer token, given as `access_token`. Since version 2.4.4 a store refuses such a token on
+  its own unless the merchant turns on Stores, Configuration, Services, OAuth, Consumer
+  Settings, Allow OAuth Access Tokens to be used as standalone Bearer tokens. Adobe advises
+  against it, because the token does not expire: give the integration only the resources for
+  sales orders, invoices, credit memos, customers, products, categories and inventory that you
+  load, and revoke the token when you no longer need it. The documentation describes no
+  read-only level for a resource. Signing each request with the four OAuth 1.0a keys is not
+  something this manifest can do. An administrator token from the token service lasts hours and
+  needs two-factor sign-in, so it is not used.
+
+  `store_url` is the address of the store, without a slash at the end; add `/index.php` if your
+  web server needs it. `store_code` is the store view in the path: names, prices and other
+  values of products and categories are the ones of that view. The documentation says `all` may
+  be used for the catalog, not for sales.
+
+  `orders`, `customers`, `products`, `invoices` and `credit_memos` can be read incrementally.
+  `clyote create pipeline` writes them as `full_refresh`: under the name of the stream in the
+  Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  They filter by `updated_at`. The times of the API carry no time zone and the documentation
+  read names none, so the cursor is the day of the last change, kept in the column
+  `updated_date`, which the manifest takes from `updated_at`. A run asks from the day before
+  the newest one it has seen, so records of the last two days come again. A record deleted in
+  the store is not listed any more: an incremental load keeps its row. A full refresh with
+  `overwrite` drops it.
+  `categories` and `inventory_source_items` are always read in full; use `overwrite`.
+
+  Pages are numbered (`searchCriteria[currentPage]`), sorted by the internal id, and the read
+  ends when the pages cover `total_count`. A record deleted while a read runs moves the later
+  ones up one place, so one record can be missed: the next full refresh brings it back, and so
+  does a later change of that record. `page_size` is at most 300, the largest page a store
+  allows when its Web API input limits are on; if yours allows less, set it lower. A store that
+  answers a page shorter than asked, without refusing the request, would end the read early.
+
+  Adobe documents no general limit on the number of requests to these endpoints; your host may
+  have one. A 429 or a server error is retried.
+
+  `inventory_source_items` needs the inventory (MSI) modules of the store. An `overwrite` in which
+  a selected stream has no record at all is refused by default, so leave out a stream with
+  nothing to read, or set `reject_empty_overwrite: false` in the destination's config.
+
+  Orders, customers and invoices hold personal data; orders also hold payment details.
+
+  Not covered: shipments, carts, stock of the old single-stock endpoints, reviews, company and
+  B2B objects, attribute definitions and the labels of custom attribute values.
+
+  Written from the public documentation and the published OpenAPI file of version 2.4.8, without
+  access to a store. Never run against the live service. Tell us what you find. The pages read:
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/get-started/authentication/index.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/get-started/authentication/gs-authentication-token.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/get-started/gs-web-api-request.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/get-started/api-security.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/get-started/rate-limiting.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/rest/use-rest/performing-searches.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/rest/inventory/manage-source-items.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/pages/rest/authentication/index.md
+  https://github.com/AdobeDocs/commerce-webapi/blob/main/src/openapi/admin-schema-2.4.8.yaml
+
+  The names of the services belong to their owners and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - store_url
+    - access_token
+  properties:
+    store_url:
+      description: The address of the store, such as https://shop.example.com, with no slash at the end.
+      type: string
+      pattern: '^https://[^?# ]*[^/?# ]$'
+    access_token:
+      description: The access token of an integration.
+      type: string
+      secret: true
+    store_code:
+      description: The store view code in the path of the requests.
+      type: string
+      pattern: '^[A-Za-z0-9_]+$'
+      default: default
+    page_size:
+      description: Records a request asks for.
+      type: integer
+      minimum: 1
+      maximum: 300
+      default: 100
+    start_date:
+      description: >-
+        Read orders, customers, products, invoices and credit memos updated at or after this UTC
+        time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1970-01-01T00:00:00Z"
+base_url: "{{ config.store_url }}/rest/{{ config.store_code }}/V1/"
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 120
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+check:
+  stream_names:
+    - categories
+streams:
+  - name: orders
+    path: orders
+    method: GET
+    params:
+      "searchCriteria[filter_groups][0][filters][0][field]": updated_at
+      "searchCriteria[filter_groups][0][filters][0][condition_type]": gteq
+      "searchCriteria[sortOrders][0][field]": entity_id
+      "searchCriteria[sortOrders][0][direction]": ASC
+    records_path:
+      - items
+    primary_key:
+      - entity_id
+    pagination:
+      type: page_number
+      page_param: "searchCriteria[currentPage]"
+      start_page: 1
+      page_size: "{{ config.page_size }}"
+      limit_param: "searchCriteria[pageSize]"
+      stop_condition: "{{ response.search_criteria.current_page * page_size >= response.total_count }}"
+    incremental:
+      cursor_field: updated_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      start_param: "searchCriteria[filter_groups][0][filters][0][value]"
+    transformations:
+      add_fields:
+        updated_date:
+          value: "{{ (record.updated_at or '')[:10] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        entity_id:
+          type:
+            - integer
+            - "null"
+        increment_id:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        store_id:
+          type:
+            - integer
+            - "null"
+        store_name:
+          type:
+            - string
+            - "null"
+        customer_id:
+          type:
+            - integer
+            - "null"
+        customer_email:
+          type:
+            - string
+            - "null"
+        customer_firstname:
+          type:
+            - string
+            - "null"
+        customer_lastname:
+          type:
+            - string
+            - "null"
+        customer_group_id:
+          type:
+            - integer
+            - "null"
+        customer_is_guest:
+          type:
+            - integer
+            - "null"
+        order_currency_code:
+          type:
+            - string
+            - "null"
+        base_currency_code:
+          type:
+            - string
+            - "null"
+        grand_total:
+          type:
+            - number
+            - "null"
+        base_grand_total:
+          type:
+            - number
+            - "null"
+        subtotal:
+          type:
+            - number
+            - "null"
+        tax_amount:
+          type:
+            - number
+            - "null"
+        shipping_amount:
+          type:
+            - number
+            - "null"
+        shipping_description:
+          type:
+            - string
+            - "null"
+        discount_amount:
+          type:
+            - number
+            - "null"
+        coupon_code:
+          type:
+            - string
+            - "null"
+        total_paid:
+          type:
+            - number
+            - "null"
+        total_refunded:
+          type:
+            - number
+            - "null"
+        total_due:
+          type:
+            - number
+            - "null"
+        total_qty_ordered:
+          type:
+            - number
+            - "null"
+        total_item_count:
+          type:
+            - integer
+            - "null"
+        is_virtual:
+          type:
+            - integer
+            - "null"
+        weight:
+          type:
+            - number
+            - "null"
+        items:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        billing_address:
+          type:
+            - object
+            - "null"
+        payment:
+          type:
+            - object
+            - "null"
+        status_histories:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        extension_attributes:
+          type:
+            - object
+            - "null"
+        updated_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: customers
+    path: customers/search
+    method: GET
+    params:
+      "searchCriteria[filter_groups][0][filters][0][field]": updated_at
+      "searchCriteria[filter_groups][0][filters][0][condition_type]": gteq
+      "searchCriteria[sortOrders][0][field]": entity_id
+      "searchCriteria[sortOrders][0][direction]": ASC
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: "searchCriteria[currentPage]"
+      start_page: 1
+      page_size: "{{ config.page_size }}"
+      limit_param: "searchCriteria[pageSize]"
+      stop_condition: "{{ response.search_criteria.current_page * page_size >= response.total_count }}"
+    incremental:
+      cursor_field: updated_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      start_param: "searchCriteria[filter_groups][0][filters][0][value]"
+    transformations:
+      add_fields:
+        updated_date:
+          value: "{{ (record.updated_at or '')[:10] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        firstname:
+          type:
+            - string
+            - "null"
+        lastname:
+          type:
+            - string
+            - "null"
+        middlename:
+          type:
+            - string
+            - "null"
+        prefix:
+          type:
+            - string
+            - "null"
+        suffix:
+          type:
+            - string
+            - "null"
+        dob:
+          type:
+            - string
+            - "null"
+        gender:
+          type:
+            - integer
+            - "null"
+        group_id:
+          type:
+            - integer
+            - "null"
+        store_id:
+          type:
+            - integer
+            - "null"
+        website_id:
+          type:
+            - integer
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        created_in:
+          type:
+            - string
+            - "null"
+        default_billing:
+          type:
+            - string
+            - "null"
+        default_shipping:
+          type:
+            - string
+            - "null"
+        taxvat:
+          type:
+            - string
+            - "null"
+        disable_auto_group_change:
+          type:
+            - integer
+            - "null"
+        addresses:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        custom_attributes:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        extension_attributes:
+          type:
+            - object
+            - "null"
+        updated_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: products
+    path: products
+    method: GET
+    params:
+      "searchCriteria[filter_groups][0][filters][0][field]": updated_at
+      "searchCriteria[filter_groups][0][filters][0][condition_type]": gteq
+      "searchCriteria[sortOrders][0][field]": entity_id
+      "searchCriteria[sortOrders][0][direction]": ASC
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: "searchCriteria[currentPage]"
+      start_page: 1
+      page_size: "{{ config.page_size }}"
+      limit_param: "searchCriteria[pageSize]"
+      stop_condition: "{{ response.search_criteria.current_page * page_size >= response.total_count }}"
+    incremental:
+      cursor_field: updated_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      start_param: "searchCriteria[filter_groups][0][filters][0][value]"
+    transformations:
+      add_fields:
+        updated_date:
+          value: "{{ (record.updated_at or '')[:10] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        sku:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        attribute_set_id:
+          type:
+            - integer
+            - "null"
+        price:
+          type:
+            - number
+            - "null"
+        status:
+          type:
+            - integer
+            - "null"
+        visibility:
+          type:
+            - integer
+            - "null"
+        type_id:
+          type:
+            - string
+            - "null"
+        weight:
+          type:
+            - number
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        custom_attributes:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        media_gallery_entries:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        options:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        product_links:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        tier_prices:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        extension_attributes:
+          type:
+            - object
+            - "null"
+        updated_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: invoices
+    path: invoices
+    method: GET
+    params:
+      "searchCriteria[filter_groups][0][filters][0][field]": updated_at
+      "searchCriteria[filter_groups][0][filters][0][condition_type]": gteq
+      "searchCriteria[sortOrders][0][field]": entity_id
+      "searchCriteria[sortOrders][0][direction]": ASC
+    records_path:
+      - items
+    primary_key:
+      - entity_id
+    pagination:
+      type: page_number
+      page_param: "searchCriteria[currentPage]"
+      start_page: 1
+      page_size: "{{ config.page_size }}"
+      limit_param: "searchCriteria[pageSize]"
+      stop_condition: "{{ response.search_criteria.current_page * page_size >= response.total_count }}"
+    incremental:
+      cursor_field: updated_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      start_param: "searchCriteria[filter_groups][0][filters][0][value]"
+    transformations:
+      add_fields:
+        updated_date:
+          value: "{{ (record.updated_at or '')[:10] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        entity_id:
+          type:
+            - integer
+            - "null"
+        increment_id:
+          type:
+            - string
+            - "null"
+        order_id:
+          type:
+            - integer
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - integer
+            - "null"
+        store_id:
+          type:
+            - integer
+            - "null"
+        order_currency_code:
+          type:
+            - string
+            - "null"
+        base_currency_code:
+          type:
+            - string
+            - "null"
+        grand_total:
+          type:
+            - number
+            - "null"
+        base_grand_total:
+          type:
+            - number
+            - "null"
+        subtotal:
+          type:
+            - number
+            - "null"
+        tax_amount:
+          type:
+            - number
+            - "null"
+        shipping_amount:
+          type:
+            - number
+            - "null"
+        discount_amount:
+          type:
+            - number
+            - "null"
+        total_qty:
+          type:
+            - number
+            - "null"
+        transaction_id:
+          type:
+            - string
+            - "null"
+        billing_address_id:
+          type:
+            - integer
+            - "null"
+        items:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        comments:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        extension_attributes:
+          type:
+            - object
+            - "null"
+        updated_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: credit_memos
+    path: creditmemos
+    method: GET
+    params:
+      "searchCriteria[filter_groups][0][filters][0][field]": updated_at
+      "searchCriteria[filter_groups][0][filters][0][condition_type]": gteq
+      "searchCriteria[sortOrders][0][field]": entity_id
+      "searchCriteria[sortOrders][0][direction]": ASC
+    records_path:
+      - items
+    primary_key:
+      - entity_id
+    pagination:
+      type: page_number
+      page_param: "searchCriteria[currentPage]"
+      start_page: 1
+      page_size: "{{ config.page_size }}"
+      limit_param: "searchCriteria[pageSize]"
+      stop_condition: "{{ response.search_criteria.current_page * page_size >= response.total_count }}"
+    incremental:
+      cursor_field: updated_date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      start_param: "searchCriteria[filter_groups][0][filters][0][value]"
+    transformations:
+      add_fields:
+        updated_date:
+          value: "{{ (record.updated_at or '')[:10] }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        entity_id:
+          type:
+            - integer
+            - "null"
+        increment_id:
+          type:
+            - string
+            - "null"
+        order_id:
+          type:
+            - integer
+            - "null"
+        invoice_id:
+          type:
+            - integer
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - integer
+            - "null"
+        creditmemo_status:
+          type:
+            - integer
+            - "null"
+        store_id:
+          type:
+            - integer
+            - "null"
+        order_currency_code:
+          type:
+            - string
+            - "null"
+        base_currency_code:
+          type:
+            - string
+            - "null"
+        grand_total:
+          type:
+            - number
+            - "null"
+        base_grand_total:
+          type:
+            - number
+            - "null"
+        subtotal:
+          type:
+            - number
+            - "null"
+        tax_amount:
+          type:
+            - number
+            - "null"
+        shipping_amount:
+          type:
+            - number
+            - "null"
+        discount_amount:
+          type:
+            - number
+            - "null"
+        adjustment:
+          type:
+            - number
+            - "null"
+        adjustment_positive:
+          type:
+            - number
+            - "null"
+        adjustment_negative:
+          type:
+            - number
+            - "null"
+        transaction_id:
+          type:
+            - string
+            - "null"
+        items:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        comments:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        extension_attributes:
+          type:
+            - object
+            - "null"
+        updated_date:
+          type:
+            - string
+            - "null"
+          format: date
+  - name: categories
+    path: categories/list
+    method: GET
+    params:
+      "searchCriteria[sortOrders][0][field]": entity_id
+      "searchCriteria[sortOrders][0][direction]": ASC
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: "searchCriteria[currentPage]"
+      start_page: 1
+      page_size: "{{ config.page_size }}"
+      limit_param: "searchCriteria[pageSize]"
+      stop_condition: "{{ response.search_criteria.current_page * page_size >= response.total_count }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        parent_id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        is_active:
+          type:
+            - boolean
+            - "null"
+        position:
+          type:
+            - integer
+            - "null"
+        level:
+          type:
+            - integer
+            - "null"
+        path:
+          type:
+            - string
+            - "null"
+        children:
+          type:
+            - string
+            - "null"
+        include_in_menu:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        custom_attributes:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        extension_attributes:
+          type:
+            - object
+            - "null"
+  - name: inventory_source_items
+    path: inventory/source-items
+    method: GET
+    params:
+      "searchCriteria[sortOrders][0][field]": sku
+      "searchCriteria[sortOrders][0][direction]": ASC
+      "searchCriteria[sortOrders][1][field]": source_code
+      "searchCriteria[sortOrders][1][direction]": ASC
+    records_path:
+      - items
+    primary_key:
+      - source_code
+      - sku
+    pagination:
+      type: page_number
+      page_param: "searchCriteria[currentPage]"
+      start_page: 1
+      page_size: "{{ config.page_size }}"
+      limit_param: "searchCriteria[pageSize]"
+      stop_condition: "{{ response.search_criteria.current_page * page_size >= response.total_count }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        source_code:
+          type:
+            - string
+            - "null"
+        sku:
+          type:
+            - string
+            - "null"
+        quantity:
+          type:
+            - number
+            - "null"
+        status:
+          type:
+            - integer
+            - "null"
+        extension_attributes:
+          type:
+            - object
+            - "null"
+questions:
+  - "How much was sold in each month, by currency?"
+  - "Which products sell most, by quantity and by value?"
+  - "How many orders does each status hold today?"
+  - "How much was refunded in each month, and on which orders?"
+  - "Which customers ordered again within ninety days?"
+  - "Which orders are paid and not yet complete?"
+  - "Which products are out of stock or low at a source?"

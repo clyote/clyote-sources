@@ -1,0 +1,44 @@
+{
+  "source": "adobe-commerce",
+  "version": "0.1.0",
+  "hosts": [
+    "{{ config.store_url }}/"
+  ],
+  "config": {
+    "store_url": "https://shop.example.com",
+    "page_size": 2
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "categories": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "401",
+      "exchanges": [
+        {
+          "path": "/rest/default/V1/categories/list",
+          "query": {
+            "searchCriteria[currentPage]": "1",
+            "searchCriteria[pageSize]": "2",
+            "searchCriteria[sortOrders][0][field]": "entity_id",
+            "searchCriteria[sortOrders][0][direction]": "ASC"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token-for-tests"
+          },
+          "status": 401,
+          "json": {
+            "message": "The consumer isn't authorized to access %resources.",
+            "parameters": {
+              "resources": "Magento_Catalog::categories"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
