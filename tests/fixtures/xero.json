@@ -110,7 +110,9 @@
           "query": {
             "order": "InvoiceID",
             "page": "1",
-            "pageSize": "2"
+            "pageSize": "2",
+            "unitdp": "4",
+            "includeArchived": "true"
           },
           "headers": {
             "Authorization": "Bearer xero-access-fixture",
@@ -276,7 +278,9 @@
           "query": {
             "order": "InvoiceID",
             "page": "1",
-            "pageSize": "2"
+            "pageSize": "2",
+            "unitdp": "4",
+            "includeArchived": "true"
           },
           "headers": {
             "Authorization": "Bearer xero-access-fixture",

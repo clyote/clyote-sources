@@ -22,9 +22,16 @@ description: |
   of app reach one organisation and Xero says a Custom Connection needs no `Xero-tenant-id`
   header; set `tenant_id` only if Xero refuses requests without it.
 
-  All eight streams are incremental: the request carries `If-Modified-Since`, one hour before the
-  last `UpdatedDateUTC` seen, so rows come again: use `append_deduped` to keep one row for each ID.
-  `start_date` also bounds a full refresh. Xero says that some changes do not move
+  All eight streams can be read incrementally, on `UpdatedDateUTC`. `clyote create pipeline`
+  writes them as `full_refresh`: under the name of each stream in the Pipeline, write these two
+  lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  The request carries `If-Modified-Since`, one hour before the last `UpdatedDateUTC` seen, so rows
+  come again, and `append_deduped` keeps one row for each ID. `start_date` also bounds a full
+  refresh. Xero says that some changes do not move
   `UpdatedDateUTC`: the due date or "sent to contact" of a partly paid document, and on contacts
   the balances, `IsSupplier` and `IsCustomer`. Run a full refresh from time to time to get them.
 
@@ -32,7 +39,11 @@ description: |
   to the second); dates inside nested objects stay as Xero sends them.
   Line items are asked for by paging. A voided or deleted document that Xero returns keeps its
   row, with its `Status`; one that is no longer returned keeps its last row in an incremental
-  load. Archived contacts are read (`includeArchived`).
+  load. Archived contacts and invoices are asked for (`includeArchived`). Unit prices of
+  invoices, credit notes, bank transactions and items are asked with four decimals (`unitdp=4`):
+  unless asked, Xero rounds them to two. An `overwrite` in which a selected stream has no record
+  at all is refused by default: leave such a stream out, or set `reject_empty_overwrite: false`
+  in the destination's config.
 
   The paged streams are ordered by their ID, so a row changed during a read does not move. A row
   removed during the read can leave another out until it changes again. Accounts and items come in
@@ -40,6 +51,12 @@ description: |
   day by plan; a wait for the minute limit is retried, and the day limit stops the run. Xero
   refuses some queries that match more than 100,000 documents; this was not tried on a large
   organisation. Data transfer of the app may be charged by its plan.
+
+  A Pipeline without `limits` stops at 100 requests, 100 pages and 100,000 records for all its
+  streams together, and a run that stops there keeps nothing: at the default `page_size` of 500,
+  100 requests are at most 50,000 records of the paged streams. For more, raise
+  `limits.max_requests`, `limits.max_pages` and `limits.max_records`, raise `page_size` (1,000 at
+  most), or set a later `start_date`.
 
   Not covered: the organisation, journals (a premium endpoint), purchase orders, quotes, bank
   transfers, batch payments, overpayments, prepayments, tracking categories, tax rates,
@@ -270,7 +287,9 @@ streams:
     headers:
       If-Modified-Since: "{{ stream_interval.start_time }}"
     params:
+      includeArchived: "true"
       order: "InvoiceID"
+      unitdp: "4"
     records_path:
       - Invoices
     primary_key:
@@ -515,6 +534,7 @@ streams:
       If-Modified-Since: "{{ stream_interval.start_time }}"
     params:
       order: "CreditNoteID"
+      unitdp: "4"
     records_path:
       - CreditNotes
     primary_key:
@@ -637,6 +657,7 @@ streams:
       If-Modified-Since: "{{ stream_interval.start_time }}"
     params:
       order: "BankTransactionID"
+      unitdp: "4"
     records_path:
       - BankTransactions
     primary_key:
@@ -839,6 +860,8 @@ streams:
     method: GET
     headers:
       If-Modified-Since: "{{ stream_interval.start_time }}"
+    params:
+      unitdp: "4"
     records_path:
       - Items
     primary_key:
