@@ -1,0 +1,42 @@
+{
+  "source": "intercom",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "admins": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "refused the access token",
+      "exchanges": [
+        {
+          "path": "/admins",
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token-for-tests",
+            "Intercom-Version": "2.19"
+          },
+          "status": 401,
+          "json": {
+            "type": "error.list",
+            "request_id": "FAKE",
+            "errors": [
+              {
+                "code": "unauthorized",
+                "message": "Access Token Invalid"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

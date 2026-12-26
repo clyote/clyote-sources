@@ -1,0 +1,627 @@
+api_version: clyote/v1
+kind: manifest
+id: intercom
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Intercom: contacts, conversations, companies, admins, teams and tags, through the REST API with
+  the version 2.19 sent on every request. Read only.
+
+  Sign-in is the access token of a private app of your own workspace, made in the Developer Hub
+  under Configure > Authentication, and given as a secret. Give the app only these permissions:
+  read and list users and companies, read conversations, read admins and read tags. The token
+  belongs to the teammate who installed the app and sees only the conversations that teammate may
+  see: install it as a teammate with access to all conversations. `api_host` is the host of the
+  region of your workspace. OAuth is for apps of other people's workspaces and is not supported.
+
+  `contacts`, `conversations` and `companies` can be read incrementally on `updated_at`, through
+  the search endpoints, oldest change first. `clyote create pipeline` writes them as
+  `full_refresh`: under `- name: contacts` (or another of them) in the Pipeline, write these two
+  lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  The search filters have limits. A run asks again from one hour before the newest `updated_at`
+  it saved for `contacts`, and from one day before for `conversations` and `companies`, for which
+  Intercom does not say how exact the time filter is. A new contact can take some minutes to show
+  in a search. Intercom says that the place between two pages is not kept: a record that changes
+  while the pages are read can be repeated or missed. `append_deduped` removes the repeats; read
+  in full with `overwrite` from time to time to find what was missed. `start_date` bounds these
+  three streams, in a full refresh too; use a midnight, so that it means the same if a filter
+  counts in days. `admins`, `teams` and `tags` are read in full on every run.
+
+  Deleted, merged and archived records: the documentation says that search no longer returns a
+  merged contact. Deleted contacts and conversations have lists of their own, which are not
+  read, so an incremental load keeps the last row of a merged or deleted record until a full
+  refresh with `overwrite`. The documentation does not say whether search returns archived
+  contacts. Companies with no contact are not returned at all.
+
+  Times are seconds since 1970-01-01 UTC. `custom_attributes`, `tags`, `source`, `statistics` and
+  the other nested values are objects. Names and e-mails of contacts are asked for unescaped;
+  company names come with HTML escapes, such as `&amp;`.
+
+  A run makes at most 100 requests and reads at most 100,000 records unless the Pipeline's
+  `limits` say more, and a full refresh that passes a limit fails: raise them for a large
+  workspace. A long incremental load can also go in parts: a run of one stream alone commits
+  between pages with `write_mode: append` into a directory, a bucket, DuckDB, PostgreSQL, MySQL
+  or SQL Server, and with `append_deduped` into the last four; `--max-runs` then goes on where
+  it stopped. A page holds up to 150 records. The private apps of a workspace share 10,000
+  requests a minute, counted in windows of 10 seconds; the run stays under 800 in 10 seconds.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config.
+
+  Not covered: the messages of a conversation (its parts), tickets, segments, data attributes,
+  help center content, events, and the lists of deleted contacts and conversations.
+
+  Written from the public documentation, without access to a workspace. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://developers.intercom.com/docs/build-an-integration/learn-more/authentication
+  https://developers.intercom.com/docs/build-an-integration/learn-more/authentication/oauth-scopes
+  https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/pagination
+  https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/pagination-sorting-search
+  https://developers.intercom.com/docs/build-an-integration/learn-more/rest-apis/api-changelog
+  https://developers.intercom.com/docs/references/changelog
+  https://developers.intercom.com/docs/references/rest-api/errors/rate-limiting
+  https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/main/descriptions/2.19/api.intercom.io.yaml
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+  properties:
+    access_token:
+      description: The access token of a private app of the workspace.
+      type: string
+      secret: true
+    api_host:
+      description: The API host of the region of the workspace.
+      type: string
+      enum:
+        - api.intercom.io
+        - api.eu.intercom.io
+        - api.au.intercom.io
+      default: api.intercom.io
+    start_date:
+      description: >-
+        Read contacts, conversations and companies updated after this UTC time. It bounds a full
+        refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1970-01-01T00:00:00Z"
+base_url: "https://{{ config.api_host }}/"
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+headers:
+  Intercom-Version: "2.19"
+  Accept: application/json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - until_header:
+        header: X-RateLimit-Reset
+        min_wait: 1
+        max_wait_seconds: 60
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Intercom refused the access token or its permissions."
+api_budget:
+  max_requests: 800
+  window_seconds: 10
+check:
+  stream_names:
+    - admins
+streams:
+  - name: contacts
+    path: contacts/search
+    method: POST
+    params:
+      escape_identity: "false"
+    body:
+      query:
+        field: updated_at
+        operator: ">"
+        value: "{{ stream_interval.start_time }}"
+      sort:
+        field: updated_at
+        order: ascending
+      pagination:
+        per_page: 150
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pages
+        - next
+        - starting_after
+      param:
+        - pagination
+        - starting_after
+      inject_into: body_json
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT1H
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      remove_fields:
+        - type
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        external_id:
+          type:
+            - string
+            - "null"
+        workspace_id:
+          type:
+            - string
+            - "null"
+        role:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        email_domain:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        owner_id:
+          type:
+            - string
+            - "null"
+        email_verified:
+          type:
+            - boolean
+            - "null"
+        has_hard_bounced:
+          type:
+            - boolean
+            - "null"
+        marked_email_as_spam:
+          type:
+            - boolean
+            - "null"
+        unsubscribed_from_emails:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        signed_up_at:
+          type:
+            - integer
+            - "null"
+        last_seen_at:
+          type:
+            - integer
+            - "null"
+        last_contacted_at:
+          type:
+            - integer
+            - "null"
+        last_replied_at:
+          type:
+            - integer
+            - "null"
+        location:
+          type:
+            - object
+            - "null"
+        custom_attributes:
+          type:
+            - object
+            - "null"
+        tags:
+          type:
+            - object
+            - "null"
+        companies:
+          type:
+            - object
+            - "null"
+  - name: conversations
+    path: conversations/search
+    method: POST
+    body:
+      query:
+        field: updated_at
+        operator: ">"
+        value: "{{ stream_interval.start_time }}"
+      sort:
+        field: updated_at
+        order: ascending
+      pagination:
+        per_page: 150
+    records_path:
+      - conversations
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pages
+        - next
+        - starting_after
+      param:
+        - pagination
+        - starting_after
+      inject_into: body_json
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      remove_fields:
+        - type
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        priority:
+          type:
+            - string
+            - "null"
+        open:
+          type:
+            - boolean
+            - "null"
+        read:
+          type:
+            - boolean
+            - "null"
+        ai_agent_participated:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        waiting_since:
+          type:
+            - integer
+            - "null"
+        snoozed_until:
+          type:
+            - integer
+            - "null"
+        admin_assignee_id:
+          type:
+            - integer
+            - "null"
+        team_assignee_id:
+          type:
+            - integer
+            - "null"
+        source:
+          type:
+            - object
+            - "null"
+        contacts:
+          type:
+            - object
+            - "null"
+        teammates:
+          type:
+            - object
+            - "null"
+        tags:
+          type:
+            - object
+            - "null"
+        conversation_rating:
+          type:
+            - object
+            - "null"
+        statistics:
+          type:
+            - object
+            - "null"
+        custom_attributes:
+          type:
+            - object
+            - "null"
+        first_contact_reply:
+          type:
+            - object
+            - "null"
+        sla_applied:
+          type:
+            - object
+            - "null"
+  - name: companies
+    path: companies/search
+    method: POST
+    body:
+      query:
+        field: updated_at
+        operator: ">"
+        value: "{{ stream_interval.start_time }}"
+      sort:
+        field: updated_at
+        order: ascending
+      pagination:
+        per_page: 150
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - pages
+        - next
+        - starting_after
+      param:
+        - pagination
+        - starting_after
+      inject_into: body_json
+    incremental:
+      cursor_field: updated_at
+      format: "%s"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: P1D
+      oldest_first: true
+    schema_normalization: default
+    transformations:
+      remove_fields:
+        - type
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        company_id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        website:
+          type:
+            - string
+            - "null"
+        industry:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - integer
+            - "null"
+        updated_at:
+          type:
+            - integer
+            - "null"
+        remote_created_at:
+          type:
+            - integer
+            - "null"
+        last_request_at:
+          type:
+            - integer
+            - "null"
+        size:
+          type:
+            - integer
+            - "null"
+        session_count:
+          type:
+            - integer
+            - "null"
+        user_count:
+          type:
+            - integer
+            - "null"
+        monthly_spend:
+          type:
+            - number
+            - "null"
+        plan:
+          type:
+            - object
+            - "null"
+        custom_attributes:
+          type:
+            - object
+            - "null"
+        tags:
+          type:
+            - object
+            - "null"
+  - name: admins
+    path: admins
+    method: GET
+    records_path:
+      - admins
+    primary_key:
+      - id
+    schema_normalization: default
+    transformations:
+      remove_fields:
+        - type
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        job_title:
+          type:
+            - string
+            - "null"
+        away_mode_enabled:
+          type:
+            - boolean
+            - "null"
+        away_mode_reassign:
+          type:
+            - boolean
+            - "null"
+        has_inbox_seat:
+          type:
+            - boolean
+            - "null"
+        team_ids:
+          type:
+            - array
+            - "null"
+  - name: teams
+    path: teams
+    method: GET
+    records_path:
+      - teams
+    primary_key:
+      - id
+    schema_normalization: default
+    transformations:
+      remove_fields:
+        - type
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        distribution_method:
+          type:
+            - string
+            - "null"
+        admin_ids:
+          type:
+            - array
+            - "null"
+        assignment_limit:
+          type:
+            - integer
+            - "null"
+  - name: tags
+    path: tags
+    method: GET
+    records_path:
+      - data
+    primary_key:
+      - id
+    schema_normalization: default
+    transformations:
+      remove_fields:
+        - type
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        archived:
+          type:
+            - boolean
+            - "null"
+
+questions:
+  - "How many conversations were created in each week, by state?"
+  - "Which admins are assigned the most open conversations?"
+  - "Which teams have the most conversations by priority?"
+  - "How long does a first admin reply take, from the statistics of conversations?"
+  - "How many contacts were created in each month, by role?"
+  - "Which companies have the most contacts and the highest monthly_spend?"
+  - "Which contacts are unsubscribed from emails?"
