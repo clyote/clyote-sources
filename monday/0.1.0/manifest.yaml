@@ -30,10 +30,17 @@ description: |
   listed, and neither are the items of archived or deleted boards: a full refresh with `overwrite`
   drops their rows. `column_values` holds, for each column, its id, type, `text` and `value`;
   mirror, connected-board and dependency columns add `display_value`, the last two also
-  `linked_item_ids`. Formula values are not read. `subitems` holds the id, name, state and dates
-  of each subitem, without their columns. The columns of a board are in `boards`. Give
-  `board_ids` to read the items of some boards only. On a multi-level board the documentation does
-  not say which levels this query returns, so compare the count with the board.
+  `linked_item_ids`. Formula values are not read. `subitems` holds the id, name, state, dates
+  and `parent_item` id of each subitem, without their columns. The columns of a board, with their
+  `settings`, are in `boards`. Give `board_ids` to read the items of some boards only.
+
+  On a multi-level board `items` holds the top-level items, and `subitems` all that is below
+  them, at any depth. Such a board answers nothing for its status, number, date and timeline
+  columns unless the calculated values are asked for, as they are here (`capabilities:
+  [CALCULATED]`). A status column with a rollup then comes as `battery_value`, on items without
+  subitems too: a `count` for each label `key`, the index of the label, to be looked up in the
+  `settings` of the column. `is_leaf` is false where the value sums up subitems. What the
+  argument does on a classic board is not documented: compare a few values with the board.
 
   `boards`, `workspaces` and `users` also list what is archived, deleted or inactive, with its
   `state` or `status`. The main workspace may be missing from `workspaces`.
@@ -69,6 +76,7 @@ description: |
   https://developer.monday.com/api-reference/docs/rate-limits
   https://developer.monday.com/api-reference/docs/error-handling
   https://developer.monday.com/api-reference/docs/introduction-to-graphql
+  https://developer.monday.com/api-reference/docs/working-with-multi-level-boards
   https://developer.monday.com/api-reference/reference/boards
   https://developer.monday.com/api-reference/reference/items
   https://developer.monday.com/api-reference/reference/items-page
@@ -197,7 +205,7 @@ streams:
             permissions items_count item_terminology created_at updated_at url
             creator { id }
             owners { id }
-            columns { id title type archived }
+            columns { id title type archived settings }
             groups { id title position color archived deleted }
           }
         }
@@ -318,13 +326,14 @@ streams:
                 id name state created_at updated_at creator_id url
                 group { id title }
                 parent_item { id }
-                column_values {
+                column_values(capabilities: [CALCULATED]) {
                   id type text value
+                  ... on BatteryValue { battery_value { key count } is_leaf }
                   ... on MirrorValue { display_value }
                   ... on BoardRelationValue { display_value linked_item_ids }
                   ... on DependencyValue { display_value linked_item_ids }
                 }
-                subitems { id name state created_at updated_at }
+                subitems { id name state created_at updated_at parent_item { id } }
               }
             }
           }

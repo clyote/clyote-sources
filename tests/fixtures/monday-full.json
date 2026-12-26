@@ -25,7 +25,7 @@
             "API-Version": "2026-10"
           },
           "body_json": {
-            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived }\n    groups { id title position color archived deleted }\n  }\n}",
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived settings }\n    groups { id title position color archived deleted }\n  }\n}",
             "variables": {
               "limit": 50
             }
@@ -40,7 +40,7 @@
                   "state": "active",
                   "board_kind": "public",
                   "type": "board",
-                  "hierarchy_type": "classic",
+                  "hierarchy_type": "multi_level",
                   "board_folder_id": null,
                   "workspace_id": "7",
                   "permissions": "everyone",
@@ -57,7 +57,26 @@
                       "id": "11"
                     }
                   ],
-                  "columns": [],
+                  "columns": [
+                    {
+                      "id": "status",
+                      "title": "Status",
+                      "type": "status",
+                      "archived": false,
+                      "settings": {
+                        "labels": [
+                          {
+                            "index": 0,
+                            "label": "Invented done"
+                          },
+                          {
+                            "index": 1,
+                            "label": "Invented stuck"
+                          }
+                        ]
+                      }
+                    }
+                  ],
                   "groups": []
                 }
               ]
@@ -73,7 +92,7 @@
             "API-Version": "2026-10"
           },
           "body_json": {
-            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived }\n    groups { id title position color archived deleted }\n  }\n}",
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived settings }\n    groups { id title position color archived deleted }\n  }\n}",
             "variables": {
               "limit": 50,
               "page": 2
@@ -122,7 +141,7 @@
             "API-Version": "2026-10"
           },
           "body_json": {
-            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived }\n    groups { id title position color archived deleted }\n  }\n}",
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived settings }\n    groups { id title position color archived deleted }\n  }\n}",
             "variables": {
               "limit": 50,
               "page": 3
@@ -236,7 +255,8 @@
           "rows": [
             {
               "id": "100",
-              "name": "Example board 100"
+              "name": "Example board 100",
+              "columns": "[{\"archived\":false,\"id\":\"status\",\"settings\":{\"labels\":[{\"index\":0,\"label\":\"Invented done\"},{\"index\":1,\"label\":\"Invented stuck\"}]},\"title\":\"Status\",\"type\":\"status\"}]"
             },
             {
               "id": "101",

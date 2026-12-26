@@ -77,7 +77,7 @@
             "API-Version": "2026-10"
           },
           "body_json": {
-            "query": "query Read($board: [ID!], $limit: Int!, $cursor: String) {\n  boards(ids: $board) {\n    items_page(limit: $limit, cursor: $cursor) {\n      cursor\n      items {\n        id name state created_at updated_at creator_id url\n        group { id title }\n        parent_item { id }\n        column_values {\n          id type text value\n          ... on MirrorValue { display_value }\n          ... on BoardRelationValue { display_value linked_item_ids }\n          ... on DependencyValue { display_value linked_item_ids }\n        }\n        subitems { id name state created_at updated_at }\n      }\n    }\n  }\n}",
+            "query": "query Read($board: [ID!], $limit: Int!, $cursor: String) {\n  boards(ids: $board) {\n    items_page(limit: $limit, cursor: $cursor) {\n      cursor\n      items {\n        id name state created_at updated_at creator_id url\n        group { id title }\n        parent_item { id }\n        column_values(capabilities: [CALCULATED]) {\n          id type text value\n          ... on BatteryValue { battery_value { key count } is_leaf }\n          ... on MirrorValue { display_value }\n          ... on BoardRelationValue { display_value linked_item_ids }\n          ... on DependencyValue { display_value linked_item_ids }\n        }\n        subitems { id name state created_at updated_at parent_item { id } }\n      }\n    }\n  }\n}",
             "variables": {
               "board": [
                 "101"
