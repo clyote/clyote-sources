@@ -36,9 +36,10 @@ description: |
 
   Profiles come with their `subscriptions` (consent by channel); custom properties are one object,
   `properties`. Predictive analytics is not asked for. An event has `profile_id`, `metric_id` and
-  `event_properties`; join `metric_id` to `metrics` for its name. Since this revision a campaign
-  has no channel or status of its own: `campaign_messages` holds the status and the send options,
-  with `campaign_id`.
+  `event_properties`; join `metric_id` to `metrics` for its name. Klaviyo does not return
+  aggregate-only events: a metric whose `metric_type` is `Aggregate` has no row in `events`. Since
+  this revision a campaign has no channel or status of its own: `campaign_messages` holds the status
+  and the send options, with `campaign_id`.
 
   Klaviyo limits each endpoint by the second and by the minute, shared by every private key of
   the account, and answers 429 with `Retry-After`. Lists and segments come 10 a page.
@@ -703,7 +704,7 @@ streams:
 questions:
   - "How many profiles were created in each month?"
   - "How many profiles are subscribed to email marketing, by consent?"
-  - "How many events of each metric happened in each week?"
+  - "How many events of each metric of type Profile happened in each week?"
   - "Which metrics come from which integration?"
   - "Which campaign messages have each status?"
   - "Which segments are inactive or starred?"
