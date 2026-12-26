@@ -1,0 +1,51 @@
+{
+  "source": "linear",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.linear.app/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-wrong-key-for-tests"
+  },
+  "streams": {
+    "teams": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "Linear refused the credential",
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: TeamFilter) {\n  teams(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id key name description timezone visibility createdAt updatedAt archivedAt retiredAt\n      cyclesEnabled cycleDuration cycleCooldownTime issueEstimationType triageEnabled\n      parent { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "1970-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "status": 401,
+          "headers": {
+            "Authorization": "FAKE-wrong-key-for-tests"
+          },
+          "json": {
+            "errors": [
+              {
+                "message": "Authentication required",
+                "extensions": {
+                  "code": "AUTHENTICATION_ERROR"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

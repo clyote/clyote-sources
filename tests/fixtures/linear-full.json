@@ -1,0 +1,355 @@
+{
+  "source": "linear",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.linear.app/"
+  ],
+  "config": {
+    "auth_mode": "client_credentials",
+    "client_id": "FAKE-client-id",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "client_secret": "FAKE-client-secret-for-tests"
+  },
+  "streams": {
+    "projects": "full_refresh",
+    "teams": "full_refresh",
+    "users": "full_refresh",
+    "cycles": "full_refresh",
+    "workflow_states": "full_refresh",
+    "issue_labels": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "form": {
+            "grant_type": "client_credentials",
+            "client_id": "FAKE-client-id",
+            "client_secret": "FAKE-client-secret-for-tests",
+            "scope": "read"
+          },
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 2591999,
+            "scope": "read"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: ProjectFilter) {\n  projects(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id name slugId description priority priorityLabel progress scope health startDate\n      targetDate createdAt updatedAt startedAt completedAt canceledAt archivedAt trashed url\n      color icon labelIds\n      status { id name type }\n      lead { id }\n      creator { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "2026-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "data": {
+              "projects": {
+                "nodes": [
+                  {
+                    "id": "project-1",
+                    "name": "Example project",
+                    "priority": 1,
+                    "status": {
+                      "id": "status-1",
+                      "name": "In Progress",
+                      "type": "started"
+                    },
+                    "createdAt": "2026-02-01T00:00:00.000Z",
+                    "updatedAt": "2026-02-02T00:00:00.000Z",
+                    "archivedAt": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: TeamFilter) {\n  teams(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id key name description timezone visibility createdAt updatedAt archivedAt retiredAt\n      cyclesEnabled cycleDuration cycleCooldownTime issueEstimationType triageEnabled\n      parent { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "2026-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "data": {
+              "teams": {
+                "nodes": [
+                  {
+                    "id": "team-1",
+                    "key": "EXA",
+                    "name": "Example team",
+                    "visibility": "public",
+                    "createdAt": "2026-02-01T00:00:00.000Z",
+                    "updatedAt": "2026-02-02T00:00:00.000Z",
+                    "archivedAt": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: UserFilter) {\n  users(first: $first, after: $after, filter: $filter, includeArchived: true, includeDisabled: true) {\n    nodes {\n      id name displayName email active admin owner guest app timezone title description\n      statusLabel lastSeen createdAt updatedAt archivedAt url avatarUrl\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "2026-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "data": {
+              "users": {
+                "nodes": [
+                  {
+                    "id": "user-1",
+                    "name": "Example User",
+                    "email": "user@example.com",
+                    "active": false,
+                    "createdAt": "2026-02-01T00:00:00.000Z",
+                    "updatedAt": "2026-02-02T00:00:00.000Z",
+                    "archivedAt": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: CycleFilter) {\n  cycles(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id number name description startsAt endsAt completedAt autoArchivedAt archivedAt\n      createdAt updatedAt progress isActive\n      team { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "2026-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "data": {
+              "cycles": {
+                "nodes": [
+                  {
+                    "id": "cycle-1",
+                    "number": 4,
+                    "isActive": true,
+                    "team": {
+                      "id": "team-1"
+                    },
+                    "createdAt": "2026-02-01T00:00:00.000Z",
+                    "updatedAt": "2026-02-02T00:00:00.000Z",
+                    "archivedAt": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: WorkflowStateFilter) {\n  workflowStates(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id name type color description position createdAt updatedAt archivedAt\n      team { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "2026-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "data": {
+              "workflowStates": {
+                "nodes": [
+                  {
+                    "id": "state-1",
+                    "name": "Todo",
+                    "type": "unstarted",
+                    "position": 1,
+                    "createdAt": "2026-02-01T00:00:00.000Z",
+                    "updatedAt": "2026-02-02T00:00:00.000Z",
+                    "archivedAt": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: IssueLabelFilter) {\n  issueLabels(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id name color description isGroup createdAt updatedAt archivedAt\n      team { id }\n      parent { id }\n      creator { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "2026-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "json": {
+            "data": {
+              "issueLabels": {
+                "nodes": [
+                  {
+                    "id": "label-1",
+                    "name": "example",
+                    "isGroup": false,
+                    "createdAt": "2026-02-01T00:00:00.000Z",
+                    "updatedAt": "2026-02-02T00:00:00.000Z",
+                    "archivedAt": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "projects": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "project-1",
+              "name": "Example project"
+            }
+          ]
+        },
+        "teams": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "team-1",
+              "key": "EXA",
+              "name": "Example team"
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "user-1",
+              "name": "Example User",
+              "email": "user@example.com"
+            }
+          ]
+        },
+        "cycles": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cycle-1",
+              "number": 4
+            }
+          ]
+        },
+        "workflow_states": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "state-1",
+              "name": "Todo"
+            }
+          ]
+        },
+        "issue_labels": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "label-1",
+              "name": "example"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

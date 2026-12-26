@@ -1,0 +1,1069 @@
+api_version: clyote/v1
+kind: manifest
+id: linear
+version: "0.1.0"
+min_clyote: "0.1.0"
+description: |
+  Linear: issues, projects, teams, users, cycles, workflow states and issue labels of one
+  workspace, through the GraphQL API. Read only: the manifest sends queries, never a mutation.
+
+  Sign-in is a personal API key, made under Settings > Account > Security & Access: give it the
+  permission `Read` only, and limit it to teams if the load should hold only those. It reads what
+  its user can see. An admin may stop other members from making keys. With
+  `auth_mode: client_credentials`, sign in instead as an OAuth2 app of your own: turn
+  "client credentials tokens" on in the app and give its `client_id` and `client_secret`. That
+  token has the scope `read`, reaches the public teams and the teams given to the app, lasts 30
+  days, and Clyote asks for a new one in each run.
+
+  All streams can be read incrementally, on `updatedAt`. `clyote create pipeline` writes them as
+  `full_refresh`: under `- name: issues`, or another stream, in the Pipeline, write these two
+  lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  An incremental read asks for the records updated since ten minutes before the newest
+  `updatedAt` it has seen, so a record can come again. Linear says that `updatedAt` marks
+  meaningful changes and that some background or housekeeping changes do not move it: an
+  incremental read can miss those, so run a full refresh with `overwrite` now and then. Values
+  that change with the clock, such as `isActive` of a cycle, or that are computed, such as
+  `progress`, are only as fresh as the last time the record came. `start_date` bounds a full
+  refresh too, in every stream.
+
+  Archived records are read, with `archivedAt` set; the documentation does not say whether
+  archiving moves `updatedAt`. A trashed issue has `trashed: true` until Linear removes it for
+  good, 30 days later. A record removed for good is no longer listed, so an incremental load keeps
+  its last row; a full refresh with `overwrite` drops it.
+
+  Linear answers newest created first, and a page holds 100 records. An API key has 2,500 requests
+  and 3,000,000 complexity points an hour, shared by all the keys of the user; an OAuth app has
+  5,000 requests and 2,000,000 points. A query of issues costs more than a thousand points, so a
+  very large workspace can take more than an hour the first time. The manifest waits as
+  `Retry-After` says. Any answer with a GraphQL `errors` list fails the run, so no partial page is
+  loaded.
+
+  Records keep the names of the API. A linked record is an object with its `id`; the status of a
+  project also holds `name` and `type`.
+
+  Not covered: comments, documents, initiatives, milestones, project updates, attachments, the
+  history of an issue, custom views and customers.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, such as `cycles` for a workspace that uses none, or set
+  `reject_empty_overwrite: false` in the destination's config.
+
+  Written from the public documentation and the published GraphQL schema, without an account.
+  Never run against the live service. Tell us what you find. The pages read:
+  https://linear.app/developers/graphql
+  https://linear.app/developers/pagination
+  https://linear.app/developers/filtering
+  https://linear.app/developers/rate-limiting
+  https://linear.app/developers/deprecations
+  https://linear.app/developers/oauth-2-0-authentication
+  https://linear.app/docs/api-and-webhooks
+  https://linear.app/docs/delete-archive-issues
+  https://github.com/linear/linear/blob/master/packages/sdk/src/schema.graphql
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  properties:
+    auth_mode:
+      description: >-
+        `api_key` for a personal API key; `client_credentials` for an OAuth2 app of your own.
+      type: string
+      enum:
+        - api_key
+        - client_credentials
+      default: api_key
+    api_key:
+      description: "A personal API key, with `api_key`."
+      type: string
+      secret: true
+    client_id:
+      description: "The client id of the app, with `client_credentials`."
+      type: string
+    client_secret:
+      description: "The client secret of the app, with `client_credentials`."
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read records updated at or after this UTC time. It bounds a full refresh too.
+      type: string
+      pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      default: "1970-01-01T00:00:00Z"
+base_url: "https://api.linear.app/"
+auth:
+  type: selective
+  selection_path:
+    - auth_mode
+  authenticators:
+    api_key:
+      type: api_key
+      token: "{{ config.api_key }}"
+      header: Authorization
+    client_credentials:
+      # The scope field is named `scope`, so the token is asked for as a login.
+      type: session_token
+      login:
+        base_url: "https://api.linear.app/oauth/"
+        path: token
+        method: POST
+        body:
+          form:
+            grant_type: client_credentials
+            scope: read
+            client_id: "{{ config.client_id }}"
+            client_secret: "{{ config.client_secret }}"
+      session_token_path:
+        - access_token
+      expiration_duration: P29D
+      inject:
+        bearer: true
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 3600
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 3600
+    - exponential:
+        factor: 5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    # A rate limit is named in the body too, whatever the status is.
+    - action: retry
+      predicate: "{{ response.errors and response.errors[0].extensions.code == 'RATELIMITED' }}"
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Linear refused the credential: check the API key or the app."
+    # A query can succeed in part with HTTP 200: never keep such a page.
+    - action: fail
+      predicate: "{{ response.errors }}"
+      error_message: "Linear refused the query: {{ response.errors[0].message }}"
+api_budget:
+  max_requests: 2500
+  window_seconds: 3600
+check:
+  stream_names:
+    - teams
+streams:
+  - name: issues
+    path: graphql
+    method: POST
+    body:
+      query: |-
+        query Read($first: Int!, $after: String, $filter: IssueFilter) {
+          issues(first: $first, after: $after, filter: $filter, includeArchived: true) {
+            nodes {
+              id identifier number title description priority priorityLabel estimate dueDate
+              createdAt updatedAt startedAt completedAt canceledAt archivedAt autoArchivedAt
+              autoClosedAt trashed url branchName labelIds
+              team { id }
+              state { id }
+              assignee { id }
+              creator { id }
+              project { id }
+              cycle { id }
+              parent { id }
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      variables:
+        first: 100
+        filter:
+          updatedAt:
+            gte: "{{ stream_interval.start_time }}"
+    records_path:
+      - data
+      - issues
+      - nodes
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - data
+        - issues
+        - pageInfo
+        - endCursor
+      param:
+        - variables
+        - after
+      inject_into: body_json
+      stop_condition: "{{ not response.data.issues.pageInfo.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        identifier:
+          type:
+            - string
+            - "null"
+        number:
+          type:
+            - number
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        priority:
+          type:
+            - number
+            - "null"
+        priorityLabel:
+          type:
+            - string
+            - "null"
+        estimate:
+          type:
+            - number
+            - "null"
+        dueDate:
+          type:
+            - string
+            - "null"
+          format: date
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        startedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        completedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        canceledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        autoArchivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        autoClosedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        trashed:
+          type:
+            - boolean
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        branchName:
+          type:
+            - string
+            - "null"
+        labelIds:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        team:
+          type:
+            - object
+            - "null"
+        state:
+          type:
+            - object
+            - "null"
+        assignee:
+          type:
+            - object
+            - "null"
+        creator:
+          type:
+            - object
+            - "null"
+        project:
+          type:
+            - object
+            - "null"
+        cycle:
+          type:
+            - object
+            - "null"
+        parent:
+          type:
+            - object
+            - "null"
+  - name: projects
+    path: graphql
+    method: POST
+    body:
+      query: |-
+        query Read($first: Int!, $after: String, $filter: ProjectFilter) {
+          projects(first: $first, after: $after, filter: $filter, includeArchived: true) {
+            nodes {
+              id name slugId description priority priorityLabel progress scope health startDate
+              targetDate createdAt updatedAt startedAt completedAt canceledAt archivedAt trashed url
+              color icon labelIds
+              status { id name type }
+              lead { id }
+              creator { id }
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      variables:
+        first: 100
+        filter:
+          updatedAt:
+            gte: "{{ stream_interval.start_time }}"
+    records_path:
+      - data
+      - projects
+      - nodes
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - data
+        - projects
+        - pageInfo
+        - endCursor
+      param:
+        - variables
+        - after
+      inject_into: body_json
+      stop_condition: "{{ not response.data.projects.pageInfo.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        slugId:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        priority:
+          type:
+            - integer
+            - "null"
+        priorityLabel:
+          type:
+            - string
+            - "null"
+        progress:
+          type:
+            - number
+            - "null"
+        scope:
+          type:
+            - number
+            - "null"
+        health:
+          type:
+            - string
+            - "null"
+        startDate:
+          type:
+            - string
+            - "null"
+          format: date
+        targetDate:
+          type:
+            - string
+            - "null"
+          format: date
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        startedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        completedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        canceledAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        trashed:
+          type:
+            - boolean
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        icon:
+          type:
+            - string
+            - "null"
+        labelIds:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+        status:
+          type:
+            - object
+            - "null"
+        lead:
+          type:
+            - object
+            - "null"
+        creator:
+          type:
+            - object
+            - "null"
+  - name: teams
+    path: graphql
+    method: POST
+    body:
+      query: |-
+        query Read($first: Int!, $after: String, $filter: TeamFilter) {
+          teams(first: $first, after: $after, filter: $filter, includeArchived: true) {
+            nodes {
+              id key name description timezone visibility createdAt updatedAt archivedAt retiredAt
+              cyclesEnabled cycleDuration cycleCooldownTime issueEstimationType triageEnabled
+              parent { id }
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      variables:
+        first: 100
+        filter:
+          updatedAt:
+            gte: "{{ stream_interval.start_time }}"
+    records_path:
+      - data
+      - teams
+      - nodes
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - data
+        - teams
+        - pageInfo
+        - endCursor
+      param:
+        - variables
+        - after
+      inject_into: body_json
+      stop_condition: "{{ not response.data.teams.pageInfo.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        key:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        visibility:
+          type:
+            - string
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        retiredAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        cyclesEnabled:
+          type:
+            - boolean
+            - "null"
+        cycleDuration:
+          type:
+            - number
+            - "null"
+        cycleCooldownTime:
+          type:
+            - number
+            - "null"
+        issueEstimationType:
+          type:
+            - string
+            - "null"
+        triageEnabled:
+          type:
+            - boolean
+            - "null"
+        parent:
+          type:
+            - object
+            - "null"
+  - name: users
+    path: graphql
+    method: POST
+    body:
+      query: |-
+        query Read($first: Int!, $after: String, $filter: UserFilter) {
+          users(first: $first, after: $after, filter: $filter, includeArchived: true, includeDisabled: true) {
+            nodes {
+              id name displayName email active admin owner guest app timezone title description
+              statusLabel lastSeen createdAt updatedAt archivedAt url avatarUrl
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      variables:
+        first: 100
+        filter:
+          updatedAt:
+            gte: "{{ stream_interval.start_time }}"
+    records_path:
+      - data
+      - users
+      - nodes
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - data
+        - users
+        - pageInfo
+        - endCursor
+      param:
+        - variables
+        - after
+      inject_into: body_json
+      stop_condition: "{{ not response.data.users.pageInfo.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        displayName:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        active:
+          type:
+            - boolean
+            - "null"
+        admin:
+          type:
+            - boolean
+            - "null"
+        owner:
+          type:
+            - boolean
+            - "null"
+        guest:
+          type:
+            - boolean
+            - "null"
+        app:
+          type:
+            - boolean
+            - "null"
+        timezone:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        statusLabel:
+          type:
+            - string
+            - "null"
+        lastSeen:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        url:
+          type:
+            - string
+            - "null"
+        avatarUrl:
+          type:
+            - string
+            - "null"
+  - name: cycles
+    path: graphql
+    method: POST
+    body:
+      query: |-
+        query Read($first: Int!, $after: String, $filter: CycleFilter) {
+          cycles(first: $first, after: $after, filter: $filter, includeArchived: true) {
+            nodes {
+              id number name description startsAt endsAt completedAt autoArchivedAt archivedAt
+              createdAt updatedAt progress isActive
+              team { id }
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      variables:
+        first: 100
+        filter:
+          updatedAt:
+            gte: "{{ stream_interval.start_time }}"
+    records_path:
+      - data
+      - cycles
+      - nodes
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - data
+        - cycles
+        - pageInfo
+        - endCursor
+      param:
+        - variables
+        - after
+      inject_into: body_json
+      stop_condition: "{{ not response.data.cycles.pageInfo.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        number:
+          type:
+            - number
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        startsAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        endsAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        completedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        autoArchivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        progress:
+          type:
+            - number
+            - "null"
+        isActive:
+          type:
+            - boolean
+            - "null"
+        team:
+          type:
+            - object
+            - "null"
+  - name: workflow_states
+    path: graphql
+    method: POST
+    body:
+      query: |-
+        query Read($first: Int!, $after: String, $filter: WorkflowStateFilter) {
+          workflowStates(first: $first, after: $after, filter: $filter, includeArchived: true) {
+            nodes {
+              id name type color description position createdAt updatedAt archivedAt
+              team { id }
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      variables:
+        first: 100
+        filter:
+          updatedAt:
+            gte: "{{ stream_interval.start_time }}"
+    records_path:
+      - data
+      - workflowStates
+      - nodes
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - data
+        - workflowStates
+        - pageInfo
+        - endCursor
+      param:
+        - variables
+        - after
+      inject_into: body_json
+      stop_condition: "{{ not response.data.workflowStates.pageInfo.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        position:
+          type:
+            - number
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        team:
+          type:
+            - object
+            - "null"
+  - name: issue_labels
+    path: graphql
+    method: POST
+    body:
+      query: |-
+        query Read($first: Int!, $after: String, $filter: IssueLabelFilter) {
+          issueLabels(first: $first, after: $after, filter: $filter, includeArchived: true) {
+            nodes {
+              id name color description isGroup createdAt updatedAt archivedAt
+              team { id }
+              parent { id }
+              creator { id }
+            }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      variables:
+        first: 100
+        filter:
+          updatedAt:
+            gte: "{{ stream_interval.start_time }}"
+    records_path:
+      - data
+      - issueLabels
+      - nodes
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - data
+        - issueLabels
+        - pageInfo
+        - endCursor
+      param:
+        - variables
+        - after
+      inject_into: body_json
+      stop_condition: "{{ not response.data.issueLabels.pageInfo.hasNextPage }}"
+    incremental:
+      cursor_field: updatedAt
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        color:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        isGroup:
+          type:
+            - boolean
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updatedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        archivedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        team:
+          type:
+            - object
+            - "null"
+        parent:
+          type:
+            - object
+            - "null"
+        creator:
+          type:
+            - object
+            - "null"
+questions:
+  - "How many issues were completed in each week, by team?"
+  - "Which open issues have the highest priority and the oldest creation date?"
+  - "How long does an issue take from creation to completion?"
+  - "Which projects are past their target date and not completed?"
+  - "Who has the most open issues assigned?"
+  - "How many estimate points were completed in each cycle?"
+  - "Which labels appear most on new issues?"

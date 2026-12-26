@@ -1,0 +1,343 @@
+{
+  "source": "linear",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.linear.app/"
+  ],
+  "config": {},
+  "secrets": {
+    "api_key": "FAKE-linear-api-key-for-tests"
+  },
+  "streams": {
+    "issues": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: IssueFilter) {\n  issues(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id identifier number title description priority priorityLabel estimate dueDate\n      createdAt updatedAt startedAt completedAt canceledAt archivedAt autoArchivedAt\n      autoClosedAt trashed url branchName labelIds\n      team { id }\n      state { id }\n      assignee { id }\n      creator { id }\n      project { id }\n      cycle { id }\n      parent { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "1970-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "FAKE-linear-api-key-for-tests"
+          },
+          "status": 400,
+          "response_headers": {
+            "Retry-After": "1"
+          },
+          "json": {
+            "errors": [
+              {
+                "message": "Rate limited",
+                "extensions": {
+                  "code": "RATELIMITED"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: IssueFilter) {\n  issues(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id identifier number title description priority priorityLabel estimate dueDate\n      createdAt updatedAt startedAt completedAt canceledAt archivedAt autoArchivedAt\n      autoClosedAt trashed url branchName labelIds\n      team { id }\n      state { id }\n      assignee { id }\n      creator { id }\n      project { id }\n      cycle { id }\n      parent { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "1970-01-01T00:00:00Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "FAKE-linear-api-key-for-tests"
+          },
+          "json": {
+            "data": {
+              "issues": {
+                "nodes": [
+                  {
+                    "id": "issue-2",
+                    "identifier": "EXA-2",
+                    "number": 2,
+                    "title": "Second invented issue",
+                    "description": null,
+                    "priority": 2,
+                    "priorityLabel": "High",
+                    "estimate": null,
+                    "dueDate": null,
+                    "createdAt": "2026-03-01T09:00:00.000Z",
+                    "updatedAt": "2026-03-05T12:30:45.123Z",
+                    "startedAt": null,
+                    "completedAt": null,
+                    "canceledAt": null,
+                    "archivedAt": null,
+                    "autoArchivedAt": null,
+                    "autoClosedAt": null,
+                    "trashed": null,
+                    "url": "https://example.com/issue/EXA-2",
+                    "branchName": "exa-2",
+                    "labelIds": [
+                      "label-1"
+                    ],
+                    "team": {
+                      "id": "team-1"
+                    },
+                    "state": {
+                      "id": "state-1"
+                    },
+                    "assignee": null,
+                    "creator": {
+                      "id": "user-1"
+                    },
+                    "project": null,
+                    "cycle": null,
+                    "parent": null
+                  },
+                  {
+                    "id": "issue-1",
+                    "identifier": "EXA-1",
+                    "number": 1,
+                    "title": "First invented issue",
+                    "description": null,
+                    "priority": 2,
+                    "priorityLabel": "High",
+                    "estimate": null,
+                    "dueDate": null,
+                    "createdAt": "2026-03-01T09:00:00.000Z",
+                    "updatedAt": "2026-03-02T08:00:00.000Z",
+                    "startedAt": null,
+                    "completedAt": null,
+                    "canceledAt": null,
+                    "archivedAt": null,
+                    "autoArchivedAt": null,
+                    "autoClosedAt": null,
+                    "trashed": null,
+                    "url": "https://example.com/issue/EXA-1",
+                    "branchName": "exa-1",
+                    "labelIds": [
+                      "label-1"
+                    ],
+                    "team": {
+                      "id": "team-1"
+                    },
+                    "state": {
+                      "id": "state-1"
+                    },
+                    "assignee": null,
+                    "creator": {
+                      "id": "user-1"
+                    },
+                    "project": null,
+                    "cycle": null,
+                    "parent": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": true,
+                  "endCursor": "cursor-a"
+                }
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: IssueFilter) {\n  issues(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id identifier number title description priority priorityLabel estimate dueDate\n      createdAt updatedAt startedAt completedAt canceledAt archivedAt autoArchivedAt\n      autoClosedAt trashed url branchName labelIds\n      team { id }\n      state { id }\n      assignee { id }\n      creator { id }\n      project { id }\n      cycle { id }\n      parent { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "1970-01-01T00:00:00Z"
+                }
+              },
+              "after": "cursor-a"
+            }
+          },
+          "headers": {
+            "Authorization": "FAKE-linear-api-key-for-tests"
+          },
+          "json": {
+            "data": {
+              "issues": {
+                "nodes": [
+                  {
+                    "id": "issue-3",
+                    "identifier": "EXA-3",
+                    "number": 3,
+                    "title": "Third invented issue",
+                    "description": null,
+                    "priority": 2,
+                    "priorityLabel": "High",
+                    "estimate": null,
+                    "dueDate": null,
+                    "createdAt": "2026-03-01T09:00:00.000Z",
+                    "updatedAt": "2026-03-04T10:00:00.000Z",
+                    "startedAt": null,
+                    "completedAt": null,
+                    "canceledAt": null,
+                    "archivedAt": null,
+                    "autoArchivedAt": null,
+                    "autoClosedAt": null,
+                    "trashed": null,
+                    "url": "https://example.com/issue/EXA-3",
+                    "branchName": "exa-3",
+                    "labelIds": [
+                      "label-1"
+                    ],
+                    "team": {
+                      "id": "team-1"
+                    },
+                    "state": {
+                      "id": "state-1"
+                    },
+                    "assignee": null,
+                    "creator": {
+                      "id": "user-1"
+                    },
+                    "project": null,
+                    "cycle": null,
+                    "parent": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "issue-1",
+              "title": "First invented issue"
+            },
+            {
+              "id": "issue-2",
+              "title": "Second invented issue",
+              "identifier": "EXA-2"
+            },
+            {
+              "id": "issue-3",
+              "title": "Third invented issue"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "body_json": {
+            "query": "query Read($first: Int!, $after: String, $filter: IssueFilter) {\n  issues(first: $first, after: $after, filter: $filter, includeArchived: true) {\n    nodes {\n      id identifier number title description priority priorityLabel estimate dueDate\n      createdAt updatedAt startedAt completedAt canceledAt archivedAt autoArchivedAt\n      autoClosedAt trashed url branchName labelIds\n      team { id }\n      state { id }\n      assignee { id }\n      creator { id }\n      project { id }\n      cycle { id }\n      parent { id }\n    }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": 100,
+              "filter": {
+                "updatedAt": {
+                  "gte": "2026-03-05T12:20:45Z"
+                }
+              }
+            }
+          },
+          "headers": {
+            "Authorization": "FAKE-linear-api-key-for-tests"
+          },
+          "json": {
+            "data": {
+              "issues": {
+                "nodes": [
+                  {
+                    "id": "issue-2",
+                    "identifier": "EXA-2",
+                    "number": 2,
+                    "title": "Second invented issue, renamed",
+                    "description": null,
+                    "priority": 2,
+                    "priorityLabel": "High",
+                    "estimate": null,
+                    "dueDate": null,
+                    "createdAt": "2026-03-01T09:00:00.000Z",
+                    "updatedAt": "2026-03-06T09:00:00.000Z",
+                    "startedAt": null,
+                    "completedAt": null,
+                    "canceledAt": null,
+                    "archivedAt": null,
+                    "autoArchivedAt": null,
+                    "autoClosedAt": null,
+                    "trashed": null,
+                    "url": "https://example.com/issue/EXA-2",
+                    "branchName": "exa-2",
+                    "labelIds": [
+                      "label-1"
+                    ],
+                    "team": {
+                      "id": "team-1"
+                    },
+                    "state": {
+                      "id": "state-1"
+                    },
+                    "assignee": null,
+                    "creator": {
+                      "id": "user-1"
+                    },
+                    "project": null,
+                    "cycle": null,
+                    "parent": null
+                  }
+                ],
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "endCursor": "cursor-last"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "issue-1",
+              "title": "First invented issue"
+            },
+            {
+              "id": "issue-2",
+              "title": "Second invented issue, renamed"
+            },
+            {
+              "id": "issue-3",
+              "title": "Third invented issue"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
