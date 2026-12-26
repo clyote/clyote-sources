@@ -11,7 +11,7 @@
           "files": [
             {
               "path": "acuity-scheduling/0.1.0/manifest.yaml",
-              "sha256": "b38ab335ff6a81c05de80d774da1458dad4a6138e6b27df65d0ef4f6ed3468cd"
+              "sha256": "4c3560ec406bf683635be6b035b8e11b9559a436da88f6e9c605e0ec25fd56f9"
             }
           ]
         }
@@ -27,7 +27,7 @@
           "files": [
             {
               "path": "adobe-commerce/0.1.0/manifest.yaml",
-              "sha256": "03a705ce965cda1a8ddd060adcb9ef0537fb1e99792a8edf391cc7b3538333ab"
+              "sha256": "bd917d2c7137ccb0694f14e3aef53524bde05c2980281e44ed187c9d77f1951a"
             }
           ]
         }
@@ -43,7 +43,7 @@
           "files": [
             {
               "path": "airtable/0.1.0/manifest.yaml",
-              "sha256": "e4b9d6e977d6af978c74f9763e63d7a528ae1ff68a6869a8aa46001ee676515c"
+              "sha256": "b1f3016da2489b3115c37a65f143e1b6275b82c1de4343ef44f61f13ecdb1400"
             }
           ]
         }
@@ -105,7 +105,7 @@
           "files": [
             {
               "path": "freshdesk/0.1.0/manifest.yaml",
-              "sha256": "48cffbf273a2284a4f2d50a3b1887660dc073a9dad3e05e3c6f91f1a73cce57f"
+              "sha256": "696ce2300c509fd5941cdd1e27e3180c883b252453d7dc2f23c1b1544f613826"
             }
           ]
         }
@@ -238,7 +238,7 @@
           "files": [
             {
               "path": "intercom/0.1.0/manifest.yaml",
-              "sha256": "a43670d88e2e9f5be15796a5b3de72f41c427ae64c319a54795098f5dd830613"
+              "sha256": "54a233d410e599835aa5c05250609595950f0ce217691648e8e47aae871d0cac"
             }
           ]
         }
@@ -270,7 +270,7 @@
           "files": [
             {
               "path": "klaviyo/0.1.0/manifest.yaml",
-              "sha256": "6e293d7d2dc6d81f40a4f9ca61641aa5a0cca47c689d3000b3a2cdd4890d6277"
+              "sha256": "09b58a5b9f99b6a3fcb2a8c08ff5dad5932e82c77dc0db6dcf38caa5eb85b33a"
             }
           ]
         }
@@ -286,7 +286,7 @@
           "files": [
             {
               "path": "mailchimp/0.1.0/manifest.yaml",
-              "sha256": "c1f5c71273d9f5e3ba035fe61de2fa4b205c6b41dfa7285c336bffd6c47871eb"
+              "sha256": "0b7cc651c33f63998c3a9ee0f98f0ba179fe3ede938c558e5c94bbbc7d6ae414"
             }
           ]
         }
@@ -334,7 +334,7 @@
           "files": [
             {
               "path": "pagerduty/0.1.0/manifest.yaml",
-              "sha256": "d96592f9b2425d749ae2fbce1c2b100012d02d6ccfb70852dbffd8b742e28cc3"
+              "sha256": "19b90d95487e6a92ee2b55a91a090f7c01461b9e2f7482dfb3f55ec15161fed9"
             }
           ]
         }
@@ -350,7 +350,7 @@
           "files": [
             {
               "path": "pipedrive/0.1.0/manifest.yaml",
-              "sha256": "946d9c64c99c85683ee2ee5fb21a57e43c1d56ce0af8f0946e63776a41b64ee0"
+              "sha256": "84d5fc30ec122949ff0530c0741f9baf9ff15e9ac0b33f9a3d9f8c2ced96fefd"
             }
           ]
         }
@@ -477,7 +477,7 @@
           "files": [
             {
               "path": "typeform/0.1.0/manifest.yaml",
-              "sha256": "d05f33389e4a680211004592f92e9150b6e5bacee4fd827c61eddf83a5a5eefb"
+              "sha256": "f14dced4d15eccd12b6afa0a49ed34a6f1c5a35d502f5bf97d1f2297bd83e1d3"
             }
           ]
         }
@@ -508,7 +508,7 @@
           "files": [
             {
               "path": "woocommerce/0.1.0/manifest.yaml",
-              "sha256": "98fd0a8e6ef01d20e4b08f89f52463c5522a88ef3f2b00416c40a1ed59b49b5f"
+              "sha256": "70c0ea7f28aaa3a5665cb1be435150ca470095ab7ea9b7a1c39297f032e8aec9"
             }
           ]
         }

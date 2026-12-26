@@ -16,12 +16,12 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | Id | What it reads | Versions | Checked against |
 |---|---|---|---|
 | `acuity-scheduling` | Acuity Scheduling: appointments (past, upcoming, canceled), appointment types, calendars and clients. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
-| `adobe-commerce` | Adobe Commerce and Magento Open Source: orders, customers, products, invoices, credit memos, categories and inventory source items of one store. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `adobe-commerce` | Adobe Commerce and Magento Open Source: orders, customers, products, invoices, credit memos, categories and inventory source items of one installation, every store of it. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `airtable` | Airtable: the bases a token sees, and the tables, fields, views and records of one base. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `api` | A made-up service at `example.com`: the reference example of the form. | 0.1.0 | |
 | `artic` | Art Institute of Chicago: a search of its artworks, or the whole collection, with no account. | 0.1.0 | Synthetic answers, and the live service: a search of 200 artworks. The whole collection was not read. |
 | `asana` | Asana: workspaces, and the projects, tasks, users, teams and tags of one workspace. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
-| `freshdesk` | Freshdesk: tickets, contacts, companies, agents, groups and satisfaction ratings of one helpdesk. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `freshdesk` | Freshdesk: tickets, contacts, companies, agents, groups, survey responses and legacy satisfaction ratings of one helpdesk. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `gbif` | GBIF: sightings and specimens of a species or group by year, without the names of people, with no account. | 0.1.0 | Synthetic answers, and the live service: one species in one country for two years, 257 records. |
 | `github` | GitHub: repositories of a user or organisation, and the issues, pull requests, commits and releases of named repositories. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of the live service (no token): every stream for `octocat/git-consortium` and `octocat/boysenberry-repo-1`, which had no release, and `releases` for `dtolnay/itoa`. Signing in was not run against it. |
 | `gitlab` | GitLab: the projects of one group, with their issues, merge requests, commits, pipelines and releases, of GitLab.com or a self-managed instance. Experimental. | 0.1.0 | Synthetic answers, and anonymous reads of GitLab.com (no token): all six streams for the group `gitlab-org/examples`, which has no release. Signing in and a self-managed instance were not run against it. |
@@ -35,7 +35,7 @@ The command reads `index.json` from the `main` branch of this repository, downlo
 | `mailchimp` | Mailchimp: audiences, contacts (incremental), archived contacts, campaigns and campaign reports. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `meta-ads` | Meta Ads: campaigns, ad sets, ads, ad creatives and daily insights by ad of one ad account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `notion` | Notion: the rows of data sources, the pages and data sources a connection can see, and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
-| `pagerduty` | PagerDuty: incidents, log entries, services, users, teams, escalation policies and schedules of one account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
+| `pagerduty` | PagerDuty: incidents, log entries, services, users, teams, escalation policies and schedules (layer-based and shift-based) of one account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `pipedrive` | Pipedrive: deals, persons, organizations, activities, pipelines, stages and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `pokeapi` | The public PokeAPI list of Pokémon, with no authentication. | 0.1.0 | |
 | `salesforce` | Salesforce: accounts, contacts, leads, opportunities, cases and users. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
