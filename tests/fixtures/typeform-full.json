@@ -1,0 +1,424 @@
+{
+  "source": "typeform",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.api_host }}/"
+  ],
+  "config": {
+    "page_size": 2
+  },
+  "secrets": {
+    "access_token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "forms": "full_refresh",
+    "form_fields": "full_refresh",
+    "responses": "full_refresh",
+    "workspaces": "full_refresh",
+    "themes": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/forms",
+          "query": {
+            "page": "1",
+            "page_size": "200",
+            "sort_by": "created_at",
+            "order_by": "asc"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 2,
+            "page_count": 1,
+            "items": [
+              {
+                "id": "FAKEformA",
+                "title": "Sample survey",
+                "created_at": "2026-01-01T09:00:00+00:00",
+                "last_updated_at": "2026-01-02T09:00:00+00:00",
+                "settings": {
+                  "is_public": true
+                }
+              },
+              {
+                "id": "FAKEformB",
+                "title": "Sample sign-up",
+                "created_at": "2026-01-03T09:00:00+00:00",
+                "last_updated_at": "2026-01-03T09:00:00+00:00",
+                "settings": {
+                  "is_public": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms",
+          "query": {
+            "page": "1",
+            "page_size": "200",
+            "sort_by": "created_at",
+            "order_by": "asc"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 2,
+            "page_count": 1,
+            "items": [
+              {
+                "id": "FAKEformA",
+                "title": "Sample survey",
+                "created_at": "2026-01-01T09:00:00+00:00",
+                "last_updated_at": "2026-01-02T09:00:00+00:00",
+                "settings": {
+                  "is_public": true
+                }
+              },
+              {
+                "id": "FAKEformB",
+                "title": "Sample sign-up",
+                "created_at": "2026-01-03T09:00:00+00:00",
+                "last_updated_at": "2026-01-03T09:00:00+00:00",
+                "settings": {
+                  "is_public": false
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms/FAKEformA",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "id": "FAKEformA",
+            "fields": [
+              {
+                "id": "q1",
+                "ref": "q1-ref",
+                "title": "Did it work?",
+                "type": "short_text",
+                "properties": {}
+              },
+              {
+                "id": "q2",
+                "ref": "q2-ref",
+                "title": "How well?",
+                "type": "rating",
+                "properties": {}
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms/FAKEformB",
+          "query": {},
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "id": "FAKEformB",
+            "fields": [
+              {
+                "id": "q1",
+                "ref": "q1-ref",
+                "title": "Your team",
+                "type": "short_text",
+                "properties": {}
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms/FAKEformA/responses",
+          "query": {
+            "page_size": "2",
+            "since": "1325376000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 2,
+            "page_count": 1,
+            "items": [
+              {
+                "response_id": "r3",
+                "landing_id": "r3",
+                "token": "r3",
+                "landed_at": "2026-02-01T08:00:00Z",
+                "submitted_at": "2026-02-03T10:00:00Z",
+                "metadata": {
+                  "platform": "other"
+                },
+                "hidden": {},
+                "calculated": {
+                  "score": 1
+                },
+                "answers": [
+                  {
+                    "field": {
+                      "id": "q1",
+                      "type": "short_text"
+                    },
+                    "type": "text",
+                    "text": "yes"
+                  }
+                ]
+              },
+              {
+                "response_id": "r2",
+                "landing_id": "r2",
+                "token": "r2",
+                "landed_at": "2026-02-01T08:00:00Z",
+                "submitted_at": "2026-02-02T10:00:00Z",
+                "metadata": {
+                  "platform": "other"
+                },
+                "hidden": {},
+                "calculated": {
+                  "score": 1
+                },
+                "answers": [
+                  {
+                    "field": {
+                      "id": "q1",
+                      "type": "short_text"
+                    },
+                    "type": "text",
+                    "text": "yes"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms/FAKEformA/responses",
+          "query": {
+            "page_size": "2",
+            "since": "1325376000",
+            "before": "r2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 1,
+            "page_count": 1,
+            "items": [
+              {
+                "response_id": "r1",
+                "landing_id": "r1",
+                "token": "r1",
+                "landed_at": "2026-02-01T08:00:00Z",
+                "submitted_at": "2026-02-01T10:00:00Z",
+                "metadata": {
+                  "platform": "other"
+                },
+                "hidden": {},
+                "calculated": {
+                  "score": 1
+                },
+                "answers": [
+                  {
+                    "field": {
+                      "id": "q1",
+                      "type": "short_text"
+                    },
+                    "type": "text",
+                    "text": "yes"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/forms/FAKEformB/responses",
+          "query": {
+            "page_size": "2",
+            "since": "1325376000"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 1,
+            "page_count": 1,
+            "items": [
+              {
+                "response_id": "s1",
+                "landing_id": "s1",
+                "token": "s1",
+                "landed_at": "2026-02-01T08:00:00Z",
+                "submitted_at": "2026-02-04T10:00:00Z",
+                "metadata": {
+                  "platform": "other"
+                },
+                "hidden": {},
+                "calculated": {
+                  "score": 1
+                },
+                "answers": [
+                  {
+                    "field": {
+                      "id": "q1",
+                      "type": "short_text"
+                    },
+                    "type": "text",
+                    "text": "yes"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "path": "/workspaces",
+          "query": {
+            "page": "1",
+            "page_size": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 1,
+            "page_count": 1,
+            "items": [
+              {
+                "id": "FAKEws",
+                "name": "Sample workspace",
+                "account_id": "FAKEACC",
+                "shared": false
+              }
+            ]
+          }
+        },
+        {
+          "path": "/themes",
+          "query": {
+            "page": "1",
+            "page_size": "200"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests"
+          },
+          "json": {
+            "total_items": 1,
+            "page_count": 1,
+            "items": [
+              {
+                "id": "FAKEtheme",
+                "name": "Sample theme",
+                "font": "Karla",
+                "visibility": "private",
+                "has_transparent_button": false,
+                "rounded_corners": "small",
+                "colors": {
+                  "answer": "#000000"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "forms": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "FAKEformA",
+              "title": "Sample survey"
+            },
+            {
+              "id": "FAKEformB",
+              "title": "Sample sign-up"
+            }
+          ]
+        },
+        "form_fields": {
+          "key": [
+            "form_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "form_id": "FAKEformA",
+              "id": "q1",
+              "type": "short_text"
+            },
+            {
+              "form_id": "FAKEformA",
+              "id": "q2",
+              "type": "rating"
+            },
+            {
+              "form_id": "FAKEformB",
+              "id": "q1",
+              "title": "Your team"
+            }
+          ]
+        },
+        "responses": {
+          "key": [
+            "form_id",
+            "response_id"
+          ],
+          "rows": [
+            {
+              "form_id": "FAKEformA",
+              "response_id": "r1"
+            },
+            {
+              "form_id": "FAKEformA",
+              "response_id": "r2"
+            },
+            {
+              "form_id": "FAKEformA",
+              "response_id": "r3"
+            },
+            {
+              "form_id": "FAKEformB",
+              "response_id": "s1"
+            }
+          ]
+        },
+        "workspaces": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "FAKEws",
+              "name": "Sample workspace"
+            }
+          ]
+        },
+        "themes": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "FAKEtheme",
+              "font": "Karla"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

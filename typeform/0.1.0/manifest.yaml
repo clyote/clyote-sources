@@ -1,0 +1,422 @@
+api_version: clyote/v1
+kind: manifest
+id: typeform
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Typeform: forms, their questions, responses, workspaces and themes, through the Create and
+  Responses APIs. Read only.
+
+  Sign-in is a personal access token, made in your account under Personal tokens. Give it the
+  scopes `forms:read`, `responses:read`, `workspaces:read` and `themes:read` and no other; a
+  stream you leave out needs no scope of its own (`form_fields` needs `forms:read`, `responses`
+  needs `forms:read` and `responses:read`). Set `api_host` to the host of your account's data
+  center: `api.typeform.com`, or `api.eu.typeform.com` or `api.typeform.eu` in the EU.
+
+  `form_fields` holds the top-level questions of each form; `responses` the completed responses
+  of each form. In `responses`, `answers` is a list in which each answer names its question by
+  `field.id`, so join it to `form_fields` on `form_id` and `id`. Questions inside a group are
+  in the group's `properties`.
+
+  `responses` can be read incrementally. `clyote create pipeline` writes it as
+  `full_refresh`: under `- name: responses` in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  A run then asks each form for the responses submitted since the newest one read of that form,
+  less one hour: Typeform says that a response of about the last 30 minutes may not be listed
+  yet. `start_date` bounds a full refresh too. The other four streams are read in full.
+
+  A deleted response, a deleted form and its responses are not listed any more: an incremental
+  load keeps the rows already read. Load with `full_refresh` and `overwrite` to drop them, which
+  matters when a respondent asked to be forgotten. An `overwrite` in which a selected stream
+  has no record at all is refused by default, so leave out a stream with nothing to read, or
+  set `reject_empty_overwrite: false` in the destination's config.
+
+  Only completed responses are read, not partial or started ones. Forms, workspaces and themes
+  are listed in numbered pages: one added or removed during a read can shift the pages, so that
+  one is read twice or missed by that run. `themes` includes the built-in themes of Typeform
+  that the account sees.
+
+  Typeform allows two requests a second for an account. `form_fields` and `responses` cost at
+  least one request for each form. A run makes at most 100 requests and reads at most 100,000
+  records unless the `limits` of the Pipeline say otherwise, and at most 1000 forms unless
+  `limits.max_partitions` does: raise them for a large account.
+
+  Responses hold what people answered, and `metadata` their browser and a network id: protect
+  or leave out what you do not need.
+
+  Not covered: partial and started responses, uploaded files (only their addresses), webhooks,
+  images, translations and custom messages.
+
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://www.typeform.com/developers/get-started/
+  https://www.typeform.com/developers/get-started/personal-access-token/
+  https://www.typeform.com/developers/get-started/scopes/
+  https://www.typeform.com/developers/create/reference/retrieve-forms/
+  https://www.typeform.com/developers/create/reference/retrieve-form/
+  https://www.typeform.com/developers/create/reference/retrieve-workspaces/
+  https://www.typeform.com/developers/create/reference/retrieve-themes/
+  https://www.typeform.com/developers/responses/reference/retrieve-responses/
+  https://www.typeform.com/developers/responses/walkthroughs/
+  https://www.typeform.com/developers/responses/JSON-response-explanation/
+  https://www.typeform.com/developers/troubleshooting/
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - access_token
+  properties:
+    access_token:
+      description: A personal access token with the read scopes.
+      type: string
+      secret: true
+    api_host:
+      description: The API host of your account's data center.
+      type: string
+      enum:
+        - api.typeform.com
+        - api.eu.typeform.com
+        - api.typeform.eu
+      default: api.typeform.com
+    start_date:
+      description: >-
+        Read responses submitted at or after this UTC time. It bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "2012-01-01T00:00:00Z"
+    page_size:
+      description: Responses asked for in one request. Lower it if large pages time out.
+      type: integer
+      minimum: 1
+      maximum: 1000
+      default: 1000
+base_url: "https://{{ config.api_host }}/"
+auth:
+  type: bearer
+  token: "{{ config.access_token }}"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 300
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 300
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Typeform refused the token, or the token lacks the scope for this request."
+api_budget:
+  max_requests: 2
+  window_seconds: 1
+check:
+  stream_names:
+    - forms
+streams:
+  - name: forms
+    path: forms
+    method: GET
+    params:
+      sort_by: created_at
+      order_by: asc
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 200
+      limit_param: page_size
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        settings:
+          type:
+            - object
+            - "null"
+        theme:
+          type:
+            - object
+            - "null"
+        self:
+          type:
+            - object
+            - "null"
+        _links:
+          type:
+            - object
+            - "null"
+  - name: form_fields
+    path: "forms/{{ stream_partition.form_id }}"
+    method: GET
+    records_path:
+      - fields
+    primary_key:
+      - form_id
+      - id
+    partitions:
+      resolve:
+        parent_stream: forms
+        parent_key: id
+        param: form_id
+        inject_into: path
+    transformations:
+      add_fields:
+        form_id:
+          value: "{{ stream_partition.form_id }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        form_id:
+          type:
+            - string
+            - "null"
+        id:
+          type:
+            - string
+            - "null"
+        ref:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        properties:
+          type:
+            - object
+            - "null"
+        validations:
+          type:
+            - object
+            - "null"
+  - name: responses
+    path: "forms/{{ stream_partition.form_id }}/responses"
+    method: GET
+    records_path:
+      - items
+    primary_key:
+      - form_id
+      - response_id
+    partitions:
+      resolve:
+        parent_stream: forms
+        parent_key: id
+        param: form_id
+        inject_into: path
+    # Newest first: a response that arrives during a read does not move the later pages.
+    pagination:
+      type: cursor
+      expression: "{{ last_record.response_id }}"
+      param: before
+      page_size: "{{ config.page_size }}"
+      limit_param: page_size
+      stop_condition: "{{ last_page_size < page_size }}"
+    incremental:
+      cursor_field: submitted_at
+      # `since` takes seconds since 1970 too.
+      format: "%s"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%SZ"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT1H
+      start_param: since
+    transformations:
+      add_fields:
+        form_id:
+          value: "{{ stream_partition.form_id }}"
+          value_type: string
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        form_id:
+          type:
+            - string
+            - "null"
+        response_id:
+          type:
+            - string
+            - "null"
+        landing_id:
+          type:
+            - string
+            - "null"
+        landed_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        submitted_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        metadata:
+          type:
+            - object
+            - "null"
+        hidden:
+          type:
+            - object
+            - "null"
+        calculated:
+          type:
+            - object
+            - "null"
+        variables:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        answers:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: workspaces
+    path: workspaces
+    method: GET
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 200
+      limit_param: page_size
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        account_id:
+          type:
+            - string
+            - "null"
+        shared:
+          type:
+            - boolean
+            - "null"
+  - name: themes
+    path: themes
+    method: GET
+    records_path:
+      - items
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param: page
+      start_page: 1
+      page_size: 200
+      limit_param: page_size
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        font:
+          type:
+            - string
+            - "null"
+        visibility:
+          type:
+            - string
+            - "null"
+        rounded_corners:
+          type:
+            - string
+            - "null"
+        has_transparent_button:
+          type:
+            - boolean
+            - "null"
+        colors:
+          type:
+            - object
+            - "null"
+        background:
+          type:
+            - object
+            - "null"
+        fields:
+          type:
+            - object
+            - "null"
+        screens:
+          type:
+            - object
+            - "null"
+questions:
+  - "How many responses did each form get in each week?"
+  - "Which forms had no response in the last 30 days?"
+  - "How long do people take between landing and submitting, by form?"
+  - "What did people answer to each question of a form?"
+  - "Which choices are picked most often in each multiple choice question?"
+  - "How many forms are in each workspace?"
