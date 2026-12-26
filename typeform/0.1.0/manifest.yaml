@@ -18,6 +18,11 @@ description: |
   `field.id`, so join it to `form_fields` on `form_id` and `id`. Questions inside a group are
   in the group's `properties`.
 
+  A response is keyed and paged by its `response_id`. Typeform's pages disagree on it: some
+  samples hold no `response_id`, only `token`, and one page gives the `token` as the value of
+  `before`. Where a response has no `response_id`, its `token` is used for both, and is written
+  as `response_id`.
+
   `responses` can be read incrementally. `clyote create pipeline` writes it as
   `full_refresh`: under `- name: responses` in the Pipeline, write these two lines instead:
 
@@ -44,8 +49,8 @@ description: |
   records unless the `limits` of the Pipeline say otherwise, and at most 1000 forms unless
   `limits.max_partitions` does: raise them for a large account.
 
-  Responses hold what people answered, and `metadata` their browser and a network id: protect
-  or leave out what you do not need.
+  Responses hold what people answered, and `metadata` their browser and a `network_id`, which
+  the reference describes as the IP of the client: protect or leave out what you do not need.
 
   Not covered: partial and started responses, uploaded files (only their addresses), webhooks,
   images, translations and custom messages.
@@ -252,7 +257,7 @@ streams:
     # Newest first: a response that arrives during a read does not move the later pages.
     pagination:
       type: cursor
-      expression: "{{ last_record.response_id }}"
+      expression: "{{ last_record.response_id or last_record.token }}"
       param: before
       page_size: "{{ config.page_size }}"
       limit_param: page_size
@@ -272,6 +277,9 @@ streams:
       add_fields:
         form_id:
           value: "{{ stream_partition.form_id }}"
+          value_type: string
+        response_id:
+          value: "{{ record.response_id or record.token }}"
           value_type: string
     schema:
       type: object
