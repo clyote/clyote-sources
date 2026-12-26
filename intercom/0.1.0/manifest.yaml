@@ -8,11 +8,13 @@ description: |
   the version 2.19 sent on every request. Read only.
 
   Sign-in is the access token of a private app of your own workspace, made in the Developer Hub
-  under Configure > Authentication, and given as a secret. Give the app only these permissions:
-  read and list users and companies, read conversations, read admins and read tags. The token
-  belongs to the teammate who installed the app and sees only the conversations that teammate may
-  see: install it as a teammate with access to all conversations. `api_host` is the host of the
-  region of your workspace. OAuth is for apps of other people's workspaces and is not supported.
+  under Configure > Authentication, and given as a secret. Give the app only these permissions: read
+  and list users and companies, read conversations and read admins. The first covers `tags` too and
+  is enough alone for a token that loads only `tags`, though `check` reads `admins` and needs read
+  admins. The token belongs to the teammate who installed the app and sees only the conversations
+  that teammate may see: install it as a teammate with access to all conversations. `api_host` is
+  the host of the region of your workspace. OAuth is for apps of other people's workspaces and is
+  not supported.
 
   `contacts`, `conversations` and `companies` can be read incrementally on `updated_at`, through
   the search endpoints, oldest change first. `clyote create pipeline` writes them as
@@ -38,8 +40,9 @@ description: |
   contacts. Companies with no contact are not returned at all.
 
   Times are seconds since 1970-01-01 UTC. `custom_attributes`, `tags`, `source`, `statistics` and
-  the other nested values are objects. Names and e-mails of contacts are asked for unescaped;
-  company names come with HTML escapes, such as `&amp;`.
+  the other nested values are objects. `tags` and `companies` of a contact hold at most 10 entries;
+  `has_more` inside them says that there are more, which are not read. Names and e-mails of contacts
+  are asked for unescaped; company names come with HTML escapes, such as `&amp;`.
 
   A run makes at most 100 requests and reads at most 100,000 records unless the Pipeline's
   `limits` say more, and a full refresh that passes a limit fails: raise them for a large
