@@ -30,11 +30,14 @@ description: |
   by default, so leave such a stream out, or set `reject_empty_overwrite: false` in the
   destination's config.
 
-  Pages follow the `cursor` of each answer (`nextCursor` for plans). The documentation of the
-  subscriptions list has a `cursor` parameter but does not show a cursor in its answer. So a run
-  fails, instead of stopping early, when an answer says there is a next page and gives no
-  cursor. The documentation gives no maximum page size except 100 for customers and plans; 100
-  is asked everywhere.
+  Contacts are read by page number, as their list has no `cursor` parameter. It has no sort
+  parameter either, so a contact added, changed or removed during a run can move between pages
+  and be repeated or missed; a full refresh reads again what was missed. The other pages follow
+  the `cursor` of each answer (`nextCursor` for plans). The documentation of the subscriptions
+  list has a `cursor` parameter but does not show a cursor in its answer. So a run fails, instead
+  of stopping early, when such an answer says there is a next page and gives no cursor. The
+  documentation gives no maximum page size except 100 for customers and plans; 100 is asked
+  everywhere, and a run fails when a page of contacts holds fewer and says there are more.
 
   The API allows 1000 requests a minute for each client and organisation, and bursts up to 5000
   in five minutes. Clyote sends at most 15 a second and waits the `retryAfter` seconds of a 429.
@@ -95,8 +98,15 @@ retry:
     - action: fail
       predicate: >-
         {{ response.hasNextPage is defined and response.hasNextPage
+        and response.contacts is not defined
         and not (response.cursor or response.nextCursor) }}
       error_message: The answer says there is a next page and gives no cursor.
+    # Contacts go by page number, where a short page would end the stream.
+    - action: fail
+      predicate: >-
+        {{ response.contacts is defined and response.hasNextPage and
+        (response.contacts | length) < 100 }}
+      error_message: Mantle answered fewer than 100 contacts and says there are more.
     - action: fail
       http_codes:
         - 401
@@ -219,17 +229,16 @@ streams:
   - name: contacts
     path: contacts
     method: GET
-    params:
-      take: "100"
     records_path:
       - contacts
     primary_key:
       - id
     pagination:
-      type: cursor
-      cursor_path:
-        - cursor
-      param: cursor
+      type: page_number
+      page_param: page
+      start_page: 0
+      page_size: 100
+      limit_param: take
       stop_condition: "{{ not response.hasNextPage }}"
     incremental:
       cursor_field: updatedAt

@@ -101,6 +101,7 @@
           "path": "/v1/contacts",
           "query": {
             "take": "100",
+            "page": "0",
             "minUpdatedAt": "1970-01-01T00:00:00Z"
           },
           "headers": {
@@ -197,6 +198,7 @@
           "path": "/v1/contacts",
           "query": {
             "take": "100",
+            "page": "0",
             "minUpdatedAt": "2026-02-10T08:50:00Z"
           },
           "headers": {
