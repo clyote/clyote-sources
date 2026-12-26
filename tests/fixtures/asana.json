@@ -1,0 +1,283 @@
+{
+  "source": "asana",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.asana.com/"
+  ],
+  "config": {
+    "workspace_gid": "1200000000000001"
+  },
+  "secrets": {
+    "access_token": "FAKE-personal-token-for-tests"
+  },
+  "streams": {
+    "workspaces": "full_refresh",
+    "projects": "full_refresh",
+    "users": "full_refresh",
+    "teams": "full_refresh",
+    "tags": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/1.0/workspaces",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,is_organization,email_domains"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000001",
+                "name": "Example Org",
+                "is_organization": true,
+                "email_domains": [
+                  "example.com"
+                ]
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/projects",
+          "query": {
+            "workspace": "1200000000000001",
+            "limit": "100",
+            "opt_fields": "name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000101",
+                "name": "Sample launch",
+                "archived": false,
+                "color": null,
+                "created_at": "2026-01-05T09:00:00.000Z",
+                "modified_at": "2026-02-01T09:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-03-31",
+                "completed": false,
+                "completed_at": null,
+                "notes": "",
+                "public": true,
+                "permalink_url": "https://example.com/p/1200000000000101",
+                "owner": {
+                  "gid": "1200000000000201",
+                  "name": "Sample Person"
+                },
+                "team": null
+              }
+            ],
+            "next_page": {
+              "offset": "eyJFAKEp1",
+              "path": "/x",
+              "uri": "https://app.asana.com/api/1.0/x"
+            }
+          }
+        },
+        {
+          "path": "/api/1.0/projects",
+          "query": {
+            "workspace": "1200000000000001",
+            "limit": "100",
+            "opt_fields": "name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name",
+            "offset": "eyJFAKEp1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000102",
+                "name": "Sample upkeep",
+                "archived": true,
+                "color": null,
+                "created_at": "2026-01-05T09:00:00.000Z",
+                "modified_at": "2026-02-01T09:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-03-31",
+                "completed": false,
+                "completed_at": null,
+                "notes": "",
+                "public": true,
+                "permalink_url": "https://example.com/p/1200000000000102",
+                "owner": null,
+                "team": null
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/users",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,email",
+            "workspace": "1200000000000001"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000201",
+                "name": "Sample Person",
+                "email": "person1@example.com"
+              }
+            ],
+            "next_page": {
+              "offset": "eyJFAKEu1",
+              "path": "/x",
+              "uri": "https://app.asana.com/api/1.0/x"
+            }
+          }
+        },
+        {
+          "path": "/api/1.0/users",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,email",
+            "workspace": "1200000000000001",
+            "offset": "eyJFAKEu1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000202",
+                "name": "Second Person",
+                "email": "person2@example.com"
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/workspaces/1200000000000001/teams",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,description,visibility,permalink_url"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000401",
+                "name": "Sample team",
+                "description": "",
+                "visibility": "public",
+                "permalink_url": "https://example.com/team/1"
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/workspaces/1200000000000001/tags",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,color,notes,created_at,permalink_url"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000501",
+                "name": "sample-tag",
+                "color": null,
+                "notes": "",
+                "created_at": "2026-01-02T00:00:00.000Z",
+                "permalink_url": "https://example.com/tag/1"
+              }
+            ],
+            "next_page": null
+          }
+        }
+      ],
+      "rows": {
+        "workspaces": {
+          "key": [
+            "gid"
+          ],
+          "rows": [
+            {
+              "gid": "1200000000000001",
+              "is_organization": true
+            }
+          ]
+        },
+        "projects": {
+          "key": [
+            "gid"
+          ],
+          "rows": [
+            {
+              "gid": "1200000000000101",
+              "owner_gid": "1200000000000201",
+              "team_gid": null,
+              "due_on": "2026-03-31"
+            },
+            {
+              "gid": "1200000000000102",
+              "archived": true,
+              "owner_gid": null
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "gid"
+          ],
+          "rows": [
+            {
+              "gid": "1200000000000201",
+              "email": "person1@example.com"
+            },
+            {
+              "gid": "1200000000000202"
+            }
+          ]
+        },
+        "teams": {
+          "key": [
+            "gid"
+          ],
+          "rows": [
+            {
+              "gid": "1200000000000401",
+              "visibility": "public"
+            }
+          ]
+        },
+        "tags": {
+          "key": [
+            "gid"
+          ],
+          "rows": [
+            {
+              "gid": "1200000000000501",
+              "name": "sample-tag"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

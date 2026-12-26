@@ -1,0 +1,458 @@
+{
+  "source": "asana",
+  "version": "0.1.0",
+  "hosts": [
+    "https://app.asana.com/"
+  ],
+  "config": {
+    "workspace_gid": "1200000000000001",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-personal-token-for-tests"
+  },
+  "streams": {
+    "tasks": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/1.0/projects",
+          "query": {
+            "workspace": "1200000000000001",
+            "limit": "100",
+            "opt_fields": "name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000101",
+                "name": "Sample launch",
+                "archived": false,
+                "color": null,
+                "created_at": "2026-01-05T09:00:00.000Z",
+                "modified_at": "2026-02-01T09:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-03-31",
+                "completed": false,
+                "completed_at": null,
+                "notes": "",
+                "public": true,
+                "permalink_url": "https://example.com/p/1200000000000101",
+                "owner": {
+                  "gid": "1200000000000201",
+                  "name": "Sample Person"
+                },
+                "team": null
+              }
+            ],
+            "next_page": {
+              "offset": "eyJFAKEp1",
+              "path": "/x",
+              "uri": "https://app.asana.com/api/1.0/x"
+            }
+          }
+        },
+        {
+          "path": "/api/1.0/projects",
+          "query": {
+            "workspace": "1200000000000001",
+            "limit": "100",
+            "opt_fields": "name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name",
+            "offset": "eyJFAKEp1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000102",
+                "name": "Sample upkeep",
+                "archived": true,
+                "color": null,
+                "created_at": "2026-01-05T09:00:00.000Z",
+                "modified_at": "2026-02-01T09:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-03-31",
+                "completed": false,
+                "completed_at": null,
+                "notes": "",
+                "public": true,
+                "permalink_url": "https://example.com/p/1200000000000102",
+                "owner": null,
+                "team": null
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/tasks",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,resource_subtype,completed,completed_at,created_at,modified_at,start_on,due_on,due_at,notes,permalink_url,num_subtasks,assignee.name,parent.name,tags.name,memberships.project.name,memberships.section.name,custom_fields.name,custom_fields.display_value",
+            "project": "1200000000000101",
+            "modified_since": "2026-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [],
+            "next_page": null
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/api/1.0/tasks",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,resource_subtype,completed,completed_at,created_at,modified_at,start_on,due_on,due_at,notes,permalink_url,num_subtasks,assignee.name,parent.name,tags.name,memberships.project.name,memberships.section.name,custom_fields.name,custom_fields.display_value",
+            "project": "1200000000000101",
+            "modified_since": "2026-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000301",
+                "name": "Draft the sample plan",
+                "resource_subtype": "default_task",
+                "completed": false,
+                "completed_at": null,
+                "created_at": "2026-01-10T08:00:00.000Z",
+                "modified_at": "2026-02-03T10:20:30.400Z",
+                "start_on": null,
+                "due_on": "2026-02-20",
+                "due_at": null,
+                "notes": "",
+                "permalink_url": "https://example.com/t/1200000000000301",
+                "num_subtasks": 0,
+                "assignee": {
+                  "gid": "1200000000000201",
+                  "name": "Sample Person"
+                },
+                "parent": null,
+                "tags": [],
+                "memberships": [],
+                "custom_fields": []
+              }
+            ],
+            "next_page": {
+              "offset": "eyJFAKEt1",
+              "path": "/x",
+              "uri": "https://app.asana.com/api/1.0/x"
+            }
+          }
+        },
+        {
+          "path": "/api/1.0/tasks",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,resource_subtype,completed,completed_at,created_at,modified_at,start_on,due_on,due_at,notes,permalink_url,num_subtasks,assignee.name,parent.name,tags.name,memberships.project.name,memberships.section.name,custom_fields.name,custom_fields.display_value",
+            "project": "1200000000000101",
+            "modified_since": "2026-01-01T00:00:00Z",
+            "offset": "eyJFAKEt1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000302",
+                "name": "Review the sample plan",
+                "resource_subtype": "default_task",
+                "completed": false,
+                "completed_at": null,
+                "created_at": "2026-01-10T08:00:00.000Z",
+                "modified_at": "2026-02-02T08:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-02-20",
+                "due_at": null,
+                "notes": "",
+                "permalink_url": "https://example.com/t/1200000000000302",
+                "num_subtasks": 0,
+                "assignee": null,
+                "parent": {
+                  "gid": "1200000000000301",
+                  "name": "Draft the sample plan"
+                },
+                "tags": [],
+                "memberships": [],
+                "custom_fields": []
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/tasks",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,resource_subtype,completed,completed_at,created_at,modified_at,start_on,due_on,due_at,notes,permalink_url,num_subtasks,assignee.name,parent.name,tags.name,memberships.project.name,memberships.section.name,custom_fields.name,custom_fields.display_value",
+            "project": "1200000000000102",
+            "modified_since": "2026-01-01T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000301",
+                "name": "Draft the sample plan",
+                "resource_subtype": "default_task",
+                "completed": false,
+                "completed_at": null,
+                "created_at": "2026-01-10T08:00:00.000Z",
+                "modified_at": "2026-02-03T10:20:30.400Z",
+                "start_on": null,
+                "due_on": "2026-02-20",
+                "due_at": null,
+                "notes": "",
+                "permalink_url": "https://example.com/t/1200000000000301",
+                "num_subtasks": 0,
+                "assignee": {
+                  "gid": "1200000000000201",
+                  "name": "Sample Person"
+                },
+                "parent": null,
+                "tags": [],
+                "memberships": [],
+                "custom_fields": []
+              },
+              {
+                "gid": "1200000000000303",
+                "name": "Sample upkeep round",
+                "resource_subtype": "default_task",
+                "completed": false,
+                "completed_at": null,
+                "created_at": "2026-01-10T08:00:00.000Z",
+                "modified_at": "2026-02-05T00:05:00.000Z",
+                "start_on": null,
+                "due_on": "2026-02-20",
+                "due_at": null,
+                "notes": "",
+                "permalink_url": "https://example.com/t/1200000000000303",
+                "num_subtasks": 0,
+                "assignee": {
+                  "gid": "1200000000000201",
+                  "name": "Sample Person"
+                },
+                "parent": null,
+                "tags": [],
+                "memberships": [],
+                "custom_fields": []
+              }
+            ],
+            "next_page": null
+          }
+        }
+      ],
+      "rows": {
+        "tasks": {
+          "key": [
+            "project_gid",
+            "gid"
+          ],
+          "rows": [
+            {
+              "project_gid": "1200000000000101",
+              "gid": "1200000000000301",
+              "assignee_gid": "1200000000000201",
+              "parent_gid": null
+            },
+            {
+              "project_gid": "1200000000000101",
+              "gid": "1200000000000302",
+              "assignee_gid": null,
+              "parent_gid": "1200000000000301"
+            },
+            {
+              "project_gid": "1200000000000102",
+              "gid": "1200000000000301"
+            },
+            {
+              "project_gid": "1200000000000102",
+              "gid": "1200000000000303"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/1.0/projects",
+          "query": {
+            "workspace": "1200000000000001",
+            "limit": "100",
+            "opt_fields": "name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000101",
+                "name": "Sample launch",
+                "archived": false,
+                "color": null,
+                "created_at": "2026-01-05T09:00:00.000Z",
+                "modified_at": "2026-02-01T09:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-03-31",
+                "completed": false,
+                "completed_at": null,
+                "notes": "",
+                "public": true,
+                "permalink_url": "https://example.com/p/1200000000000101",
+                "owner": {
+                  "gid": "1200000000000201",
+                  "name": "Sample Person"
+                },
+                "team": null
+              }
+            ],
+            "next_page": {
+              "offset": "eyJFAKEp1",
+              "path": "/x",
+              "uri": "https://app.asana.com/api/1.0/x"
+            }
+          }
+        },
+        {
+          "path": "/api/1.0/projects",
+          "query": {
+            "workspace": "1200000000000001",
+            "limit": "100",
+            "opt_fields": "name,archived,color,created_at,modified_at,start_on,due_on,completed,completed_at,notes,public,permalink_url,owner.name,team.name",
+            "offset": "eyJFAKEp1"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000102",
+                "name": "Sample upkeep",
+                "archived": true,
+                "color": null,
+                "created_at": "2026-01-05T09:00:00.000Z",
+                "modified_at": "2026-02-01T09:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-03-31",
+                "completed": false,
+                "completed_at": null,
+                "notes": "",
+                "public": true,
+                "permalink_url": "https://example.com/p/1200000000000102",
+                "owner": null,
+                "team": null
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/tasks",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,resource_subtype,completed,completed_at,created_at,modified_at,start_on,due_on,due_at,notes,permalink_url,num_subtasks,assignee.name,parent.name,tags.name,memberships.project.name,memberships.section.name,custom_fields.name,custom_fields.display_value",
+            "project": "1200000000000101",
+            "modified_since": "2026-02-03T10:10:30Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [
+              {
+                "gid": "1200000000000301",
+                "name": "Draft the sample plan",
+                "resource_subtype": "default_task",
+                "completed": true,
+                "completed_at": "2026-02-06T11:00:00.000Z",
+                "created_at": "2026-01-10T08:00:00.000Z",
+                "modified_at": "2026-02-06T11:00:00.000Z",
+                "start_on": null,
+                "due_on": "2026-02-20",
+                "due_at": null,
+                "notes": "",
+                "permalink_url": "https://example.com/t/1200000000000301",
+                "num_subtasks": 0,
+                "assignee": {
+                  "gid": "1200000000000201",
+                  "name": "Sample Person"
+                },
+                "parent": null,
+                "tags": [],
+                "memberships": [],
+                "custom_fields": []
+              }
+            ],
+            "next_page": null
+          }
+        },
+        {
+          "path": "/api/1.0/tasks",
+          "query": {
+            "limit": "100",
+            "opt_fields": "name,resource_subtype,completed,completed_at,created_at,modified_at,start_on,due_on,due_at,notes,permalink_url,num_subtasks,assignee.name,parent.name,tags.name,memberships.project.name,memberships.section.name,custom_fields.name,custom_fields.display_value",
+            "project": "1200000000000102",
+            "modified_since": "2026-02-04T23:55:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-personal-token-for-tests"
+          },
+          "json": {
+            "data": [],
+            "next_page": null
+          }
+        }
+      ],
+      "rows": {
+        "tasks": {
+          "key": [
+            "project_gid",
+            "gid"
+          ],
+          "rows": [
+            {
+              "project_gid": "1200000000000101",
+              "gid": "1200000000000301",
+              "completed": true
+            },
+            {
+              "project_gid": "1200000000000101",
+              "gid": "1200000000000302"
+            },
+            {
+              "project_gid": "1200000000000102",
+              "gid": "1200000000000301",
+              "completed": false
+            },
+            {
+              "project_gid": "1200000000000102",
+              "gid": "1200000000000303"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
