@@ -20,8 +20,9 @@ description: |
       write_mode: append_deduped
 
   An incremental read asks for the updates created from the day before the newest one it has seen.
-  The API filters updates by their creation date only, so an edit, a reply, a like or a removal of
-  an older update does not come: run `updates` as a full refresh with `overwrite` to catch them.
+  The API filters updates by their creation date only, so an edit, a reply or a removal of an
+  older update does not come: run `updates` as a full refresh with `overwrite` to catch them.
+  Likes are not read.
   `start_date` bounds `updates` alone. The other streams are read in full on every run: the API
   has no filter of `updated_at` for boards, users or workspaces, and the filter of items by last
   update takes only words such as `TODAY` or `THIS_WEEK`, not a time.

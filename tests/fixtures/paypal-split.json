@@ -6,7 +6,7 @@
   ],
   "config": {
     "client_id": "FAKE-client-id",
-    "start_date": "{today-10}T00:00:00Z"
+    "start_date": "{today-40}T00:00:00Z"
   },
   "secrets": {
     "client_secret": "FAKE-client-secret-for-tests"
@@ -39,7 +39,8 @@
             "fields": "transaction_info,payer_info,cart_info",
             "page": "1",
             "page_size": "500",
-            "start_date": "{today-10}T00:00:00Z"
+            "start_date": "{today-40}T00:00:00Z",
+            "end_date": "{today-11}T23:59:59Z"
           },
           "headers": {
             "Authorization": "Bearer FAKE-access-token-for-tests"
@@ -48,9 +49,6 @@
             "name": "RESULTSET_TOO_LARGE",
             "message": "Result set size is greater than the maximum limit."
           },
-          "ignore_query": [
-            "end_date"
-          ],
           "status": 400
         },
         {
@@ -58,7 +56,9 @@
           "query": {
             "fields": "transaction_info,payer_info,cart_info",
             "page": "1",
-            "page_size": "500"
+            "page_size": "500",
+            "start_date": "{today-40}T00:00:00Z",
+            "end_date": "{today-26}T23:59:59Z"
           },
           "headers": {
             "Authorization": "Bearer FAKE-access-token-for-tests"
@@ -69,8 +69,8 @@
                 "transaction_info": {
                   "transaction_id": "TXN00000000000001",
                   "transaction_event_code": "T0006",
-                  "transaction_initiation_date": "{today-8}T10:00:00+0000",
-                  "transaction_updated_date": "{today-8}T10:00:00+0000",
+                  "transaction_initiation_date": "{today-30}T10:00:00+0000",
+                  "transaction_updated_date": "{today-30}T10:00:00+0000",
                   "transaction_status": "S",
                   "transaction_amount": {
                     "currency_code": "USD",
@@ -91,18 +91,16 @@
             "page": 1,
             "total_pages": 1,
             "total_items": 1
-          },
-          "ignore_query": [
-            "start_date",
-            "end_date"
-          ]
+          }
         },
         {
           "path": "/v1/reporting/transactions",
           "query": {
             "fields": "transaction_info,payer_info,cart_info",
             "page": "1",
-            "page_size": "500"
+            "page_size": "500",
+            "start_date": "{today-25}T00:00:00Z",
+            "end_date": "{today-11}T23:59:59Z"
           },
           "headers": {
             "Authorization": "Bearer FAKE-access-token-for-tests"
@@ -113,8 +111,8 @@
                 "transaction_info": {
                   "transaction_id": "TXN00000000000002",
                   "transaction_event_code": "T0006",
-                  "transaction_initiation_date": "{today-7}T10:00:00+0000",
-                  "transaction_updated_date": "{today-7}T10:00:00+0000",
+                  "transaction_initiation_date": "{today-15}T10:00:00+0000",
+                  "transaction_updated_date": "{today-15}T10:00:00+0000",
                   "transaction_status": "S",
                   "transaction_amount": {
                     "currency_code": "USD",
@@ -135,9 +133,26 @@
             "page": 1,
             "total_pages": 1,
             "total_items": 1
+          }
+        },
+        {
+          "path": "/v1/reporting/transactions",
+          "query": {
+            "fields": "transaction_info,payer_info,cart_info",
+            "page": "1",
+            "page_size": "500",
+            "start_date": "{today-10}T00:00:00Z"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-access-token-for-tests"
+          },
+          "json": {
+            "transaction_details": [],
+            "page": 1,
+            "total_pages": 1,
+            "total_items": 0
           },
           "ignore_query": [
-            "start_date",
             "end_date"
           ]
         }
