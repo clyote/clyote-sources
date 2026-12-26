@@ -31,9 +31,10 @@ description: |
   every record, and an incremental run filters from its saved time. Set it to read only what
   was updated after it; it then bounds a full refresh too. Chargebee sets `updated_at` only on
   records changed after 2016-09-28, so a record untouched since then is very likely not
-  returned by a list filtered on it. Where `sort_by[asc]=updated_at` puts such a record, or
-  whether it keeps it at all, is not documented: compare the counts on an old site. Do not set
-  `start_date` between 1970 and 2002: the filter takes a ten-digit number of seconds.
+  returned by a list filtered on it. A first load and a full refresh read customers,
+  subscriptions, invoices and transactions in the order of creation, so they bring such records
+  too. Do not set `start_date` between 1970 and 2002: the filter takes a ten-digit number of
+  seconds.
 
   An incremental load that has no saved time and reads no record with `updated_at` at all
   fails when it commits: keep such a stream on `full_refresh`.
@@ -47,16 +48,20 @@ description: |
   an incremental load sees it, is not documented. Items and item prices are listed by their
   `status`; deleted items are listed, deleted item prices are not documented.
 
-  Paging passes `next_offset` back as `offset`, sorted by `updated_at` where the endpoint can
-  (credit notes by `date`, events by `occurred_at`). The documentation does not say whether
-  `next_offset` is a position or a key: if it is a position, a record that changes while a list
-  is being read can hide another from that run.
+  Paging passes `next_offset` back as `offset`. A read from a saved time or from a set
+  `start_date` is sorted by `updated_at`, and so is every read of items and item prices; credit
+  notes are sorted by `date` and events by `occurred_at`. The first load and the full refresh of
+  the other four streams are in the default order, by creation. The documentation does not say
+  whether `next_offset` is a position or a key: if it is a position, a record that changes while
+  a list sorted by `updated_at` is being read can hide another from that run.
 
   The default limit of a live site on the Starter plan, and of every test site, is 150 calls a
   minute, which is the pace kept here; higher plans allow more. A page holds 100 records, and a
   run makes at most 100 requests by default: raise `limits.max_requests` of the Pipeline for a
-  large site. An incremental load of one stream into DuckDB, PostgreSQL, MySQL or SQL Server can
-  stop between two pages near that limit and go on in the next run (not credit notes).
+  large site. An incremental load of `items`, `item_prices` or `events` alone into DuckDB,
+  PostgreSQL, MySQL or SQL Server can stop between two pages near that limit and go on in the
+  next run. The others cannot: a first load of more than about 10,000 records of one of them
+  needs a higher `limits.max_requests`.
 
   An `overwrite` in which a selected stream has no record at all is refused by default, so leave
   out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
@@ -155,7 +160,9 @@ streams:
     params:
       limit: "100"
       include_deleted: "true"
-      "sort_by[asc]": updated_at
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
       "updated_at[after]": >-
         {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
@@ -179,7 +186,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      oldest_first: true
     schema:
       type: object
       additionalProperties: true
@@ -290,7 +296,9 @@ streams:
     params:
       limit: "100"
       include_deleted: "true"
-      "sort_by[asc]": updated_at
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
       "updated_at[after]": >-
         {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
@@ -314,7 +322,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      oldest_first: true
     schema:
       type: object
       additionalProperties: true
@@ -461,7 +468,9 @@ streams:
     params:
       limit: "100"
       include_deleted: "true"
-      "sort_by[asc]": updated_at
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
       "updated_at[after]": >-
         {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
@@ -485,7 +494,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      oldest_first: true
     schema:
       type: object
       additionalProperties: true
@@ -786,7 +794,9 @@ streams:
     params:
       limit: "100"
       include_deleted: "true"
-      "sort_by[asc]": updated_at
+      # A first read is in the default order, by creation, which every record has and which does
+      # not move: a record without `updated_at` would have no sure place in the order of updates.
+      "sort_by[asc]": "{{ 'updated_at' if stream_interval.start_time != '0' else '' }}"
       "updated_at[after]": >-
         {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
@@ -810,7 +820,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      oldest_first: true
     schema:
       type: object
       additionalProperties: true

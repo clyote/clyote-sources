@@ -28,7 +28,6 @@
           "path": "/api/v2/customers",
           "query": {
             "limit": "100",
-            "sort_by[asc]": "updated_at",
             "include_deleted": "true"
           },
           "headers": {
@@ -71,7 +70,6 @@
           "path": "/api/v2/subscriptions",
           "query": {
             "limit": "100",
-            "sort_by[asc]": "updated_at",
             "include_deleted": "true"
           },
           "headers": {
@@ -104,7 +102,6 @@
           "path": "/api/v2/invoices",
           "query": {
             "limit": "100",
-            "sort_by[asc]": "updated_at",
             "include_deleted": "true"
           },
           "headers": {
@@ -163,7 +160,6 @@
           "path": "/api/v2/transactions",
           "query": {
             "limit": "100",
-            "sort_by[asc]": "updated_at",
             "include_deleted": "true"
           },
           "headers": {
