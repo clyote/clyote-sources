@@ -1,0 +1,539 @@
+{
+  "source": "pipedrive",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.company_domain }}.pipedrive.com/"
+  ],
+  "config": {
+    "company_domain": "example"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "deals": "full_refresh",
+    "persons": "full_refresh",
+    "organizations": "full_refresh",
+    "activities": "full_refresh",
+    "pipelines": "full_refresh",
+    "stages": "full_refresh",
+    "users": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/deals",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "status": "open,won,lost,deleted"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "title": "Sample deal 1",
+                "owner_id": 11,
+                "person_id": 21,
+                "org_id": 31,
+                "pipeline_id": 1,
+                "stage_id": 2,
+                "value": 100,
+                "currency": "EUR",
+                "status": "open",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "expected_close_date": "2026-05-01",
+                "is_deleted": false,
+                "label_ids": [],
+                "custom_fields": {
+                  "0000000000000000000000000000000000000000": "x"
+                }
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-deals"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/deals",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "status": "open,won,lost,deleted",
+            "cursor": "FAKE-deals"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "title": "Sample deal 2",
+                "owner_id": 11,
+                "person_id": 21,
+                "org_id": 31,
+                "pipeline_id": 1,
+                "stage_id": 2,
+                "value": 200,
+                "currency": "EUR",
+                "status": "open",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "expected_close_date": "2026-05-01",
+                "is_deleted": false,
+                "label_ids": [],
+                "custom_fields": {
+                  "0000000000000000000000000000000000000000": "x"
+                }
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/persons",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "name": "Person 1",
+                "owner_id": 11,
+                "org_id": 31,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "emails": [
+                  {
+                    "value": "person1@example.com",
+                    "primary": true,
+                    "label": "work"
+                  }
+                ],
+                "phones": [],
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-persons"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/persons",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "cursor": "FAKE-persons"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Person 2",
+                "owner_id": 11,
+                "org_id": 31,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "emails": [
+                  {
+                    "value": "person2@example.com",
+                    "primary": true,
+                    "label": "work"
+                  }
+                ],
+                "phones": [],
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/organizations",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "name": "Sample Organization 1",
+                "owner_id": 11,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "address": {
+                  "value": "1 Sample Street"
+                },
+                "website": "https://example.com",
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-organizations"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/organizations",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "cursor": "FAKE-organizations"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Sample Organization 2",
+                "owner_id": 11,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "address": {
+                  "value": "1 Sample Street"
+                },
+                "website": "https://example.com",
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/activities",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "subject": "Sample call 1",
+                "type": "call",
+                "owner_id": 11,
+                "deal_id": 1,
+                "done": false,
+                "due_date": "2026-04-10",
+                "due_time": "10:00",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "participants": [],
+                "is_deleted": false
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-activities"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/activities",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "cursor": "FAKE-activities"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "subject": "Sample call 2",
+                "type": "call",
+                "owner_id": 11,
+                "deal_id": 1,
+                "done": false,
+                "due_date": "2026-04-10",
+                "due_time": "10:00",
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-03-01T09:00:00Z",
+                "participants": [],
+                "is_deleted": false
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/pipelines",
+          "query": {
+            "limit": "500"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "name": "Sample pipeline",
+                "order_nr": 1,
+                "is_deleted": false
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-pipelines"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/pipelines",
+          "query": {
+            "limit": "500",
+            "cursor": "FAKE-pipelines"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Second pipeline",
+                "order_nr": 2,
+                "is_deleted": false
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v2/stages",
+          "query": {
+            "limit": "500"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 2,
+                "name": "Sample stage",
+                "pipeline_id": 1,
+                "order_nr": 1
+              }
+            ],
+            "additional_data": {
+              "next_cursor": "FAKE-stages"
+            }
+          }
+        },
+        {
+          "path": "/api/v2/stages",
+          "query": {
+            "limit": "500",
+            "cursor": "FAKE-stages"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 3,
+                "name": "Second stage",
+                "pipeline_id": 1,
+                "order_nr": 2
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        },
+        {
+          "path": "/api/v1/users",
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 11,
+                "name": "User One",
+                "email": "user1@example.com",
+                "active_flag": true,
+                "created": "2026-01-02 10:00:00",
+                "access": [
+                  {
+                    "app": "sales",
+                    "admin": false
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "deals": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "value": 100.0,
+              "status": "open",
+              "expected_close_date": "2026-05-01"
+            },
+            {
+              "id": 2,
+              "value": 200.0,
+              "status": "open"
+            }
+          ]
+        },
+        "persons": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "name": "Person 1"
+            },
+            {
+              "id": 2,
+              "name": "Person 2"
+            }
+          ]
+        },
+        "organizations": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "website": "https://example.com"
+            },
+            {
+              "id": 2
+            }
+          ]
+        },
+        "activities": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1,
+              "done": false,
+              "due_time": "10:00"
+            },
+            {
+              "id": 2
+            }
+          ]
+        },
+        "pipelines": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            },
+            {
+              "id": 2
+            }
+          ]
+        },
+        "stages": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 2,
+              "pipeline_id": 1
+            },
+            {
+              "id": 3,
+              "pipeline_id": 1
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 11,
+              "email": "user1@example.com",
+              "active_flag": true
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

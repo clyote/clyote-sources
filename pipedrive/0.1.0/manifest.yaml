@@ -1,0 +1,824 @@
+api_version: clyote/v1
+kind: manifest
+id: pipedrive
+version: 0.1.0
+min_clyote: 0.1.0
+description: |
+  Pipedrive: deals, persons, organizations, activities, pipelines and stages through API v2, the
+  version Pipedrive recommends, and users through API v1, which has no v2 form yet. Read only.
+
+  Sign-in is the personal API token of a user, under account menu > Company settings > Personal
+  preferences > API, given as a secret, and `company_domain`, the part of your address before
+  `.pipedrive.com`. A token gives access to all the data of its user, and the documentation
+  gives no way to narrow it to reading: use a user who sees what you want to load and no more.
+  A user can have one active token at a time. OAuth is not supported.
+
+  `deals`, `persons`, `organizations` and `activities` can be read incrementally on
+  `update_time`, oldest change first. `clyote create pipeline` writes them as `full_refresh`:
+  under `- name: deals` (or another of them) in the Pipeline, write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  A run asks again from ten minutes before the newest `update_time` it saved. `start_date`
+  bounds these four streams, in a full refresh too; left at its default, no time filter is
+  sent. Pipedrive does not say how its cursor behaves when a record changes while the pages are
+  read, so a record could be repeated or missed: `append_deduped` removes the repeats, and a
+  full read with `overwrite` from time to time finds what was missed. `pipelines`, `stages` and
+  `users` are read in full.
+
+  Deleted records: `deals` are asked with every status, `deleted` included, which covers the
+  deals deleted in the last 30 days: they come with `status` `deleted`, so filter them out where
+  you add up values. The documentation does not say that deleting a deal moves its
+  `update_time`, or that the other streams list deleted records; a record they no longer list
+  keeps its row in an incremental load, and a full refresh with `overwrite` drops it. Archived
+  deals are not read: a deal archived after it was loaded keeps its last row in an incremental
+  load.
+
+  Custom fields are one object, `custom_fields`, keyed by the hash of each field, and the options
+  of a field are their ids. Times of API v2 are RFC 3339 in UTC; the times of `users` are texts.
+
+  Pipedrive gives each company a daily budget of tokens, shared by all its users, and a list
+  request costs 10 to 20 of them; when it is used up every request is refused until it resets at
+  midnight of the server's time zone, and the run fails. It also limits a token in any 2 seconds,
+  by plan, from 20 requests; the run stays under 16. Going on against these limits can get
+  access refused with a 403.
+
+  A run makes at most 100 requests and reads at most 100,000 records unless the Pipeline's
+  `limits` say more, and a full refresh that passes a limit fails: raise them for a large
+  account. A long incremental load can also go in parts: a run of one stream alone commits
+  between pages with `write_mode: append` into a directory, a bucket, DuckDB, PostgreSQL, MySQL
+  or SQL Server, and with `append_deduped` into the last four; `--max-runs` then goes on where
+  it stopped. A page holds up to 500 records.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config.
+
+  Not covered: archived deals, leads, products, deal products, notes, files, mail, projects, the
+  definitions of custom fields, and followers.
+
+  Written from the public documentation, without access to an account. Never run against the live
+  service. Tell us what you find. The pages read:
+  https://pipedrive.readme.io/docs/pipedrive-api-v2
+  https://pipedrive.readme.io/docs/pipedrive-api-v2-migration-guide
+  https://pipedrive.readme.io/docs/core-api-concepts-authentication
+  https://pipedrive.readme.io/docs/how-to-find-the-api-token
+  https://pipedrive.readme.io/docs/core-api-concepts-pagination
+  https://pipedrive.readme.io/docs/core-api-concepts-rate-limiting
+  https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml
+  https://developers.pipedrive.com/docs/api/v1/openapi.yaml
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - company_domain
+    - api_token
+  properties:
+    company_domain:
+      description: The part of your address before `.pipedrive.com`.
+      type: string
+      pattern: '^[A-Za-z0-9][A-Za-z0-9-]*$'
+    api_token:
+      description: The personal API token of a user.
+      type: string
+      secret: true
+    start_date:
+      description: >-
+        Read deals, persons, organizations and activities updated at or after this UTC time. It
+        bounds a full refresh too.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+      default: "1970-01-01T00:00:00Z"
+base_url: "https://{{ config.company_domain }}.pipedrive.com/api/"
+auth:
+  type: api_key
+  header: x-api-token
+  token: "{{ config.api_token }}"
+headers:
+  Accept: application/json
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 120
+  backoff:
+    - from_header:
+        header: x-ratelimit-reset
+        max_wait_seconds: 30
+    - exponential:
+        factor: 1
+        jitter_seconds: 0.5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "Pipedrive refused the API token or its user, or blocked the address."
+api_budget:
+  policies:
+    - type: moving_window
+      rates:
+        - limit: 16
+          window: PT2S
+check:
+  stream_names:
+    - pipelines
+streams:
+  - name: deals
+    path: v2/deals
+    method: GET
+    params:
+      limit: "500"
+      status: open,won,lost,deleted
+      sort_by: update_time
+      sort_direction: asc
+      updated_since: >-
+        {{ stream_interval.start_time if stream_interval.start_time != '1970-01-01T00:00:00Z' else '' }}
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - additional_data
+        - next_cursor
+      param: cursor
+    incremental:
+      cursor_field: update_time
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        owner_id:
+          type:
+            - integer
+            - "null"
+        person_id:
+          type:
+            - integer
+            - "null"
+        org_id:
+          type:
+            - integer
+            - "null"
+        pipeline_id:
+          type:
+            - integer
+            - "null"
+        stage_id:
+          type:
+            - integer
+            - "null"
+        value:
+          type:
+            - number
+            - "null"
+        currency:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        probability:
+          type:
+            - integer
+            - "null"
+        lost_reason:
+          type:
+            - string
+            - "null"
+        add_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        update_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        stage_change_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        close_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        won_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lost_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        expected_close_date:
+          type:
+            - string
+            - "null"
+          format: date
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        is_archived:
+          type:
+            - boolean
+            - "null"
+        visible_to:
+          type:
+            - integer
+            - "null"
+        origin:
+          type:
+            - string
+            - "null"
+        origin_id:
+          type:
+            - string
+            - "null"
+        label_ids:
+          type:
+            - array
+            - "null"
+        custom_fields:
+          type:
+            - object
+            - "null"
+  - name: persons
+    path: v2/persons
+    method: GET
+    params:
+      limit: "500"
+      sort_by: update_time
+      sort_direction: asc
+      updated_since: >-
+        {{ stream_interval.start_time if stream_interval.start_time != '1970-01-01T00:00:00Z' else '' }}
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - additional_data
+        - next_cursor
+      param: cursor
+    incremental:
+      cursor_field: update_time
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        first_name:
+          type:
+            - string
+            - "null"
+        last_name:
+          type:
+            - string
+            - "null"
+        owner_id:
+          type:
+            - integer
+            - "null"
+        org_id:
+          type:
+            - integer
+            - "null"
+        emails:
+          type:
+            - array
+            - "null"
+        phones:
+          type:
+            - array
+            - "null"
+        label_ids:
+          type:
+            - array
+            - "null"
+        add_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        update_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        visible_to:
+          type:
+            - integer
+            - "null"
+        custom_fields:
+          type:
+            - object
+            - "null"
+  - name: organizations
+    path: v2/organizations
+    method: GET
+    params:
+      limit: "500"
+      sort_by: update_time
+      sort_direction: asc
+      updated_since: >-
+        {{ stream_interval.start_time if stream_interval.start_time != '1970-01-01T00:00:00Z' else '' }}
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - additional_data
+        - next_cursor
+      param: cursor
+    incremental:
+      cursor_field: update_time
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        website:
+          type:
+            - string
+            - "null"
+        linkedin:
+          type:
+            - string
+            - "null"
+        owner_id:
+          type:
+            - integer
+            - "null"
+        industry:
+          type:
+            - integer
+            - "null"
+        annual_revenue:
+          type:
+            - integer
+            - "null"
+        employee_count:
+          type:
+            - integer
+            - "null"
+        visible_to:
+          type:
+            - integer
+            - "null"
+        address:
+          type:
+            - object
+            - "null"
+        custom_fields:
+          type:
+            - object
+            - "null"
+        label_ids:
+          type:
+            - array
+            - "null"
+        add_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        update_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+  - name: activities
+    path: v2/activities
+    method: GET
+    params:
+      limit: "500"
+      sort_by: update_time
+      sort_direction: asc
+      updated_since: >-
+        {{ stream_interval.start_time if stream_interval.start_time != '1970-01-01T00:00:00Z' else '' }}
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - additional_data
+        - next_cursor
+      param: cursor
+    incremental:
+      cursor_field: update_time
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%dT%H:%M:%SZ"
+      lookback: PT10M
+      oldest_first: true
+    schema_normalization: default
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        subject:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        lead_id:
+          type:
+            - string
+            - "null"
+        due_time:
+          type:
+            - string
+            - "null"
+        duration:
+          type:
+            - string
+            - "null"
+        note:
+          type:
+            - string
+            - "null"
+        public_description:
+          type:
+            - string
+            - "null"
+        owner_id:
+          type:
+            - integer
+            - "null"
+        creator_user_id:
+          type:
+            - integer
+            - "null"
+        deal_id:
+          type:
+            - integer
+            - "null"
+        person_id:
+          type:
+            - integer
+            - "null"
+        org_id:
+          type:
+            - integer
+            - "null"
+        project_id:
+          type:
+            - integer
+            - "null"
+        priority:
+          type:
+            - integer
+            - "null"
+        outcome:
+          type:
+            - integer
+            - "null"
+        due_date:
+          type:
+            - string
+            - "null"
+          format: date
+        done:
+          type:
+            - boolean
+            - "null"
+        busy:
+          type:
+            - boolean
+            - "null"
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        add_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        update_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        marked_as_done_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        location:
+          type:
+            - object
+            - "null"
+        custom_fields:
+          type:
+            - object
+            - "null"
+        participants:
+          type:
+            - array
+            - "null"
+        attendees:
+          type:
+            - array
+            - "null"
+  - name: pipelines
+    path: v2/pipelines
+    method: GET
+    params:
+      limit: "500"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - additional_data
+        - next_cursor
+      param: cursor
+    schema_normalization: default
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        order_nr:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        is_deal_probability_enabled:
+          type:
+            - boolean
+            - "null"
+        add_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        update_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: stages
+    path: v2/stages
+    method: GET
+    params:
+      limit: "500"
+    records_path:
+      - data
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - additional_data
+        - next_cursor
+      param: cursor
+    schema_normalization: default
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        order_nr:
+          type:
+            - integer
+            - "null"
+        pipeline_id:
+          type:
+            - integer
+            - "null"
+        deal_probability:
+          type:
+            - integer
+            - "null"
+        days_to_rotten:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        is_deal_rot_enabled:
+          type:
+            - boolean
+            - "null"
+        add_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+        update_time:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: users
+    path: v1/users
+    method: GET
+    records_path:
+      - data
+    primary_key:
+      - id
+    schema_normalization: default
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - integer
+            - "null"
+        role_id:
+          type:
+            - integer
+            - "null"
+        lang:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        default_currency:
+          type:
+            - string
+            - "null"
+        locale:
+          type:
+            - string
+            - "null"
+        timezone_name:
+          type:
+            - string
+            - "null"
+        timezone_offset:
+          type:
+            - string
+            - "null"
+        created:
+          type:
+            - string
+            - "null"
+        modified:
+          type:
+            - string
+            - "null"
+        last_login:
+          type:
+            - string
+            - "null"
+        activated:
+          type:
+            - boolean
+            - "null"
+        active_flag:
+          type:
+            - boolean
+            - "null"
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        is_you:
+          type:
+            - boolean
+            - "null"
+        access:
+          type:
+            - array
+            - "null"
+
+questions:
+  - "How much open deal value sits in each stage of each pipeline?"
+  - "Which owners won the most deal value in each quarter?"
+  - "How long does a deal take from add_time to won_time, by pipeline?"
+  - "Which lost_reason is most common among lost deals?"
+  - "Which activities are past their due_date and not done, by owner?"
+  - "How many persons and organizations were added in each month?"
+  - "Which organizations have the most open deals?"

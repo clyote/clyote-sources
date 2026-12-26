@@ -1,0 +1,39 @@
+{
+  "source": "pipedrive",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.company_domain }}.pipedrive.com/"
+  ],
+  "config": {
+    "company_domain": "example"
+  },
+  "secrets": {
+    "api_token": "FAKE-wrong-token-for-tests"
+  },
+  "streams": {
+    "pipelines": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "refused the API token",
+      "exchanges": [
+        {
+          "path": "/api/v2/pipelines",
+          "query": {
+            "limit": "500"
+          },
+          "headers": {
+            "x-api-token": "FAKE-wrong-token-for-tests"
+          },
+          "status": 401,
+          "json": {
+            "success": false,
+            "error": "unauthorized access",
+            "errorCode": 401
+          }
+        }
+      ]
+    }
+  ]
+}

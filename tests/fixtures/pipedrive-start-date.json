@@ -1,0 +1,74 @@
+{
+  "source": "pipedrive",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.company_domain }}.pipedrive.com/"
+  ],
+  "config": {
+    "company_domain": "example",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_token": "FAKE-api-token-for-tests"
+  },
+  "streams": {
+    "persons": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/persons",
+          "query": {
+            "limit": "500",
+            "sort_by": "update_time",
+            "sort_direction": "asc",
+            "updated_since": "2026-01-01T00:00:00Z"
+          },
+          "headers": {
+            "x-api-token": "FAKE-api-token-for-tests"
+          },
+          "json": {
+            "success": true,
+            "data": [
+              {
+                "id": 1,
+                "name": "Person 1",
+                "owner_id": 11,
+                "org_id": 31,
+                "add_time": "2026-02-01T09:00:00Z",
+                "update_time": "2026-02-01T09:00:00Z",
+                "emails": [
+                  {
+                    "value": "person1@example.com",
+                    "primary": true,
+                    "label": "work"
+                  }
+                ],
+                "phones": [],
+                "is_deleted": false,
+                "custom_fields": {}
+              }
+            ],
+            "additional_data": {
+              "next_cursor": null
+            }
+          }
+        }
+      ],
+      "rows": {
+        "persons": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
