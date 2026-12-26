@@ -1,0 +1,665 @@
+api_version: clyote/v1
+kind: manifest
+id: monday
+version: "0.1.0"
+min_clyote: "0.1.0"
+description: |
+  monday.com: boards, items, users, workspaces and updates, through the GraphQL API, version
+  2026-10 (the `API-Version` header). Read only: the manifest sends queries, never a mutation.
+
+  Sign-in is a personal API token: your picture > Developers > API token > Show (an admin also
+  finds it under Administration > Connections). Members and admins have one; guests and viewers do
+  not. A personal token cannot be made read-only: it can do all that its user can, so keep it as a
+  password, and if you can, take it from a user who sees only what should be loaded. It reads the
+  boards, workspaces and updates that user can see. Regenerating the token ends the old one.
+
+  `updates` can be read incrementally, on `created_at`: under `- name: updates` in the Pipeline,
+  write these two lines:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  An incremental read asks for the updates created from the day before the newest one it has seen.
+  The API filters updates by their creation date only, so an edit, a reply, a like or a removal of
+  an older update does not come: run `updates` as a full refresh with `overwrite` to catch them.
+  `start_date` bounds `updates` alone. The other streams are read in full on every run: the API
+  has no filter of `updated_at` for boards, users or workspaces, and the filter of items by last
+  update takes only words such as `TODAY` or `THIS_WEEK`, not a time.
+
+  `items` reads the active items board by board, 100 a page. Archived and deleted items are not
+  listed, and neither are the items of archived or deleted boards: a full refresh with `overwrite`
+  drops their rows. `column_values` holds, for each column, its id, type, `text` and `value`;
+  mirror, connected-board and dependency columns add `display_value`, the last two also
+  `linked_item_ids`. Formula values are not read. `subitems` holds the id, name, state and dates
+  of each subitem, without their columns. The columns of a board are in `boards`. Give
+  `board_ids` to read the items of some boards only. On a multi-level board the documentation does
+  not say which levels this query returns, so compare the count with the board.
+
+  `boards`, `workspaces` and `users` also list what is archived, deleted or inactive, with its
+  `state` or `status`. The main workspace may be missing from `workspaces`.
+
+  Limits, by plan: 200 calls a day on Free, 1,000 on Basic and Standard, 10,000 on Pro, 25,000 on
+  Enterprise, shared with every other use of the API by the account. `items` costs at least one
+  call for each board and one more for each further 100 items, so on the smaller plans choose the
+  boards or buy more calls. A minute also has a limit of calls and of complexity (1,000,000 points
+  on trial and free accounts, 10,000,000 otherwise). The manifest waits as `Retry-After` says, and
+  a run that meets the daily limit fails. The cursor of `items` lasts 60 minutes from the first
+  page of a board: a board that takes longer fails the run.
+
+  The pages of boards, users, workspaces and updates are counted by number, so a record removed
+  while a run reads can make the run miss another: the next full refresh reads it. Any answer
+  with a GraphQL `errors` list fails the run, so no partial page is loaded.
+
+  Version 2026-10 is the current one until 2027-01-15, then in maintenance. monday.com announces
+  the end of a version at least six months ahead and serves the maintenance version to calls of an
+  ended one.
+
+  Not covered: documents, activity logs, teams, files, tags, forms, the columns of subitems and
+  formula values. monday dev, CRM and service use these same boards and items.
+
+  An `overwrite` in which a selected stream has no record at all is refused by default, so leave
+  out a stream with nothing to read, or set `reject_empty_overwrite: false` in the destination's
+  config.
+
+  Written from the public documentation and the published GraphQL schema, without an account.
+  Never run against the live service. Tell us what you find. The pages read:
+  https://developer.monday.com/api-reference/docs/basics
+  https://developer.monday.com/api-reference/docs/authentication
+  https://developer.monday.com/api-reference/docs/api-versioning
+  https://developer.monday.com/api-reference/docs/rate-limits
+  https://developer.monday.com/api-reference/docs/error-handling
+  https://developer.monday.com/api-reference/docs/introduction-to-graphql
+  https://developer.monday.com/api-reference/reference/boards
+  https://developer.monday.com/api-reference/reference/items
+  https://developer.monday.com/api-reference/reference/items-page
+  https://developer.monday.com/api-reference/reference/next-items-page
+  https://developer.monday.com/api-reference/reference/last-updated
+  https://developer.monday.com/api-reference/reference/subitems
+  https://developer.monday.com/api-reference/reference/users
+  https://developer.monday.com/api-reference/reference/workspaces
+  https://developer.monday.com/api-reference/reference/updates
+  https://api.monday.com/v2/get_schema?format=sdl&version=2026-10
+
+  The names of the service belong to their owner and imply no endorsement.
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - api_token
+  properties:
+    api_token:
+      description: "A personal API token."
+      type: string
+      secret: true
+    board_ids:
+      description: >-
+        The ids of the boards whose items are read, as texts. Without it, the items of every
+        active board are read.
+      type: array
+      items:
+        type: string
+        pattern: "^[0-9]+$"
+      minItems: 1
+    start_date:
+      description: >-
+        Read updates created on or after this day. Only `updates` uses it.
+      type: string
+      pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      default: "1970-01-01"
+base_url: "https://api.monday.com/"
+auth:
+  type: api_key
+  token: "{{ config.api_token }}"
+  header: Authorization
+headers:
+  API-Version: "2026-10"
+retry:
+  max_attempts: 6
+  max_total_wait_seconds: 900
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 120
+    - exponential:
+        factor: 5
+  rules:
+    # The calls of the day are spent: waiting within a run does not help.
+    - action: fail
+      predicate: "{{ response.errors and response.errors[0].extensions.code == 'DAILY_LIMIT_EXCEEDED' }}"
+      failure_type: transient_error
+      error_message: "The daily call limit of the monday.com account is reached."
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: retry
+      predicate: "{{ response.errors and response.errors[0].extensions.code in ['COMPLEXITY_BUDGET_EXHAUSTED', 'maxConcurrencyExceeded', 'IP_RATE_LIMIT_EXCEEDED', 'RATE_LIMIT_EXCEEDED', 'API_TEMPORARILY_BLOCKED'] }}"
+    - action: fail
+      http_codes:
+        - 401
+        - 403
+      failure_type: config_error
+      error_message: "monday.com refused the token or the request."
+    # Errors come with HTTP 200, sometimes beside part of the data.
+    - action: fail
+      predicate: "{{ response.errors }}"
+      error_message: "monday.com refused the query: {{ response.errors[0].message }}"
+api_budget:
+  max_requests: 1000
+  window_seconds: 60
+check:
+  stream_names:
+    - users
+parent_streams:
+  - name: item_boards
+    path: v2
+    method: POST
+    body:
+      query: |-
+        query Read($limit: Int!, $page: Int) {
+          boards(limit: $limit, page: $page, state: active, order_by: created_at,
+                 hierarchy_types: [classic, multi_level]) {
+            id type
+          }
+        }
+      variables:
+        limit: 100
+    records_path:
+      - data
+      - boards
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      # No largest page is documented, so only an empty page ends the read.
+      expression: "{{ (last_page_token_value or 1) + 1 }}"
+      param:
+        - variables
+        - page
+      inject_into: body_json
+      stop_condition: "{{ last_page_size == 0 }}"
+    transformations:
+      # Documents and the boards of subitems hold no items of their own.
+      filter: "{{ record.type not in ['document', 'sub_items_board'] and (not config.get('board_ids') or record.id in config.get('board_ids')) }}"
+streams:
+  - name: boards
+    path: v2
+    method: POST
+    body:
+      query: |-
+        query Read($limit: Int!, $page: Int) {
+          boards(limit: $limit, page: $page, state: all, order_by: created_at,
+                 hierarchy_types: [classic, multi_level]) {
+            id name description state board_kind type hierarchy_type board_folder_id workspace_id
+            permissions items_count item_terminology created_at updated_at url
+            creator { id }
+            owners { id }
+            columns { id title type archived }
+            groups { id title position color archived deleted }
+          }
+        }
+      variables:
+        limit: 50
+    records_path:
+      - data
+      - boards
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      # No largest page is documented, so only an empty page ends the read.
+      expression: "{{ (last_page_token_value or 1) + 1 }}"
+      param:
+        - variables
+        - page
+      inject_into: body_json
+      stop_condition: "{{ last_page_size == 0 }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        board_kind:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        hierarchy_type:
+          type:
+            - string
+            - "null"
+        board_folder_id:
+          type:
+            - string
+            - "null"
+        workspace_id:
+          type:
+            - string
+            - "null"
+        permissions:
+          type:
+            - string
+            - "null"
+        items_count:
+          type:
+            - integer
+            - "null"
+        item_terminology:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        url:
+          type:
+            - string
+            - "null"
+        creator:
+          type:
+            - object
+            - "null"
+        owners:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        columns:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        groups:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: items
+    path: v2
+    method: POST
+    body:
+      query: |-
+        query Read($board: [ID!], $limit: Int!, $cursor: String) {
+          boards(ids: $board) {
+            items_page(limit: $limit, cursor: $cursor) {
+              cursor
+              items {
+                id name state created_at updated_at creator_id url
+                group { id title }
+                parent_item { id }
+                column_values {
+                  id type text value
+                  ... on MirrorValue { display_value }
+                  ... on BoardRelationValue { display_value linked_item_ids }
+                  ... on DependencyValue { display_value linked_item_ids }
+                }
+                subitems { id name state created_at updated_at }
+              }
+            }
+          }
+        }
+      variables:
+        board:
+          - "{{ stream_partition.board_id }}"
+        limit: 100
+    records_path:
+      - data
+      - boards
+      - "0"
+      - items_page
+      - items
+    partitions:
+      resolve:
+        parent_stream: item_boards
+        parent_key: id
+        param: board_id
+        inject_into: path
+    transformations:
+      add_fields:
+        board_id:
+          value: "{{ stream_partition.board_id }}"
+          value_type: string
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      # `cursor_path` does not step into a list, so the cursor is read by an expression.
+      expression: "{{ response.data.boards[0].items_page.cursor if response.data.boards else none }}"
+      param:
+        - variables
+        - cursor
+      inject_into: body_json
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        board_id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+        updated_at:
+          type:
+            - string
+            - "null"
+        creator_id:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+        group:
+          type:
+            - object
+            - "null"
+        parent_item:
+          type:
+            - object
+            - "null"
+        column_values:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+        subitems:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+  - name: users
+    path: v2
+    method: POST
+    body:
+      query: |-
+        query Read($limit: Int, $page: Int) {
+          users(limit: $limit, page: $page, status: [ACTIVE, INACTIVE, PENDING]) {
+            id name email title kind status is_deleted is_email_confirmed created_at became_active_at
+            last_activity phone mobile_phone location country_code time_zone_identifier url
+          }
+        }
+      variables:
+        limit: 200
+    records_path:
+      - data
+      - users
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param:
+        - variables
+        - page
+      start_page: 1
+      page_size: 200
+      inject_into: body_json
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        email:
+          type:
+            - string
+            - "null"
+        title:
+          type:
+            - string
+            - "null"
+        kind:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        is_deleted:
+          type:
+            - boolean
+            - "null"
+        is_email_confirmed:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        became_active_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        last_activity:
+          type:
+            - string
+            - "null"
+        phone:
+          type:
+            - string
+            - "null"
+        mobile_phone:
+          type:
+            - string
+            - "null"
+        location:
+          type:
+            - string
+            - "null"
+        country_code:
+          type:
+            - string
+            - "null"
+        time_zone_identifier:
+          type:
+            - string
+            - "null"
+        url:
+          type:
+            - string
+            - "null"
+  - name: workspaces
+    path: v2
+    method: POST
+    body:
+      query: |-
+        query Read($limit: Int!, $page: Int) {
+          workspaces(limit: $limit, page: $page, state: all) {
+            id name kind description state is_default_workspace created_at
+          }
+        }
+      variables:
+        limit: 100
+    records_path:
+      - data
+      - workspaces
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      # No largest page is documented, so only an empty page ends the read.
+      expression: "{{ (last_page_token_value or 1) + 1 }}"
+      param:
+        - variables
+        - page
+      inject_into: body_json
+      stop_condition: "{{ last_page_size == 0 }}"
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        kind:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        state:
+          type:
+            - string
+            - "null"
+        is_default_workspace:
+          type:
+            - boolean
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+  - name: updates
+    path: v2
+    method: POST
+    body:
+      query: |-
+        query Read($limit: Int!, $page: Int, $from: String, $to: String) {
+          updates(limit: $limit, page: $page, from_date: $from, to_date: $to) {
+            id item_id body text_body creator_id created_at updated_at edited_at
+            replies { id body text_body creator_id created_at updated_at }
+          }
+        }
+      variables:
+        limit: 100
+        from: "{{ format_datetime(stream_interval.start_time, '%Y-%m-%d') }}"
+        to: "{{ format_datetime(now_utc() + duration('P1D'), '%Y-%m-%d') }}"
+    records_path:
+      - data
+      - updates
+    primary_key:
+      - id
+    pagination:
+      type: page_number
+      page_param:
+        - variables
+        - page
+      start_page: 1
+      page_size: 100
+      inject_into: body_json
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+        item_id:
+          type:
+            - string
+            - "null"
+        body:
+          type:
+            - string
+            - "null"
+        text_body:
+          type:
+            - string
+            - "null"
+        creator_id:
+          type:
+            - string
+            - "null"
+        created_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+        updated_at:
+          type:
+            - string
+            - "null"
+        edited_at:
+          type:
+            - string
+            - "null"
+        replies:
+          type:
+            - array
+            - "null"
+          items:
+            type: object
+    incremental:
+      cursor_field: created_at
+      format: "%Y-%m-%dT%H:%M:%SZ"
+      read_formats:
+        - "%Y-%m-%dT%H:%M:%S%z"
+        - "%Y-%m-%dT%H:%M:%S.%f%z"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      lookback: P1D
+questions:
+  - "How many items are in each status, board by board?"
+  - "Which items are past their due date?"
+  - "How many items were created in each week?"
+  - "Which boards have had no change in the last 90 days?"
+  - "Who created the most items?"
+  - "Which items have had the most updates?"
+  - "How many active users of each kind does the account have?"

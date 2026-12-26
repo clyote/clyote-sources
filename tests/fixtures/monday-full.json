@@ -1,0 +1,273 @@
+{
+  "source": "monday",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.monday.com/"
+  ],
+  "secrets": {
+    "api_token": "FAKE-monday-token-for-tests"
+  },
+  "config": {},
+  "streams": {
+    "boards": "full_refresh",
+    "users": "full_refresh",
+    "workspaces": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived }\n    groups { id title position color archived deleted }\n  }\n}",
+            "variables": {
+              "limit": 50
+            }
+          },
+          "json": {
+            "data": {
+              "boards": [
+                {
+                  "id": "100",
+                  "name": "Example board 100",
+                  "description": null,
+                  "state": "active",
+                  "board_kind": "public",
+                  "type": "board",
+                  "hierarchy_type": "classic",
+                  "board_folder_id": null,
+                  "workspace_id": "7",
+                  "permissions": "everyone",
+                  "items_count": 2,
+                  "item_terminology": null,
+                  "created_at": "2026-01-02T00:00:00Z",
+                  "updated_at": "2026-01-03T00:00:00Z",
+                  "url": "https://example.com/boards/100",
+                  "creator": {
+                    "id": "11"
+                  },
+                  "owners": [
+                    {
+                      "id": "11"
+                    }
+                  ],
+                  "columns": [],
+                  "groups": []
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived }\n    groups { id title position color archived deleted }\n  }\n}",
+            "variables": {
+              "limit": 50,
+              "page": 2
+            }
+          },
+          "json": {
+            "data": {
+              "boards": [
+                {
+                  "id": "101",
+                  "name": "Example board 101",
+                  "description": null,
+                  "state": "active",
+                  "board_kind": "public",
+                  "type": "board",
+                  "hierarchy_type": "classic",
+                  "board_folder_id": null,
+                  "workspace_id": "7",
+                  "permissions": "everyone",
+                  "items_count": 2,
+                  "item_terminology": null,
+                  "created_at": "2026-01-02T00:00:00Z",
+                  "updated_at": "2026-01-03T00:00:00Z",
+                  "url": "https://example.com/boards/101",
+                  "creator": {
+                    "id": "11"
+                  },
+                  "owners": [
+                    {
+                      "id": "11"
+                    }
+                  ],
+                  "columns": [],
+                  "groups": []
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: all, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id name description state board_kind type hierarchy_type board_folder_id workspace_id\n    permissions items_count item_terminology created_at updated_at url\n    creator { id }\n    owners { id }\n    columns { id title type archived }\n    groups { id title position color archived deleted }\n  }\n}",
+            "variables": {
+              "limit": 50,
+              "page": 3
+            }
+          },
+          "json": {
+            "data": {
+              "boards": []
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int, $page: Int) {\n  users(limit: $limit, page: $page, status: [ACTIVE, INACTIVE, PENDING]) {\n    id name email title kind status is_deleted is_email_confirmed created_at became_active_at\n    last_activity phone mobile_phone location country_code time_zone_identifier url\n  }\n}",
+            "variables": {
+              "limit": 200,
+              "page": 1
+            }
+          },
+          "json": {
+            "data": {
+              "users": [
+                {
+                  "id": "11",
+                  "name": "Example User",
+                  "email": "user@example.com",
+                  "title": "",
+                  "kind": "admin",
+                  "status": "ACTIVE",
+                  "is_deleted": false,
+                  "is_email_confirmed": true,
+                  "created_at": "2026-01-01T00:00:00Z",
+                  "became_active_at": null,
+                  "last_activity": null,
+                  "phone": null,
+                  "mobile_phone": null,
+                  "location": null,
+                  "country_code": null,
+                  "time_zone_identifier": "Etc/UTC",
+                  "url": "https://example.com/users/11"
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  workspaces(limit: $limit, page: $page, state: all) {\n    id name kind description state is_default_workspace created_at\n  }\n}",
+            "variables": {
+              "limit": 100
+            }
+          },
+          "json": {
+            "data": {
+              "workspaces": [
+                {
+                  "id": "7",
+                  "name": "Example workspace",
+                  "kind": "open",
+                  "description": null,
+                  "state": "active",
+                  "is_default_workspace": false,
+                  "created_at": "2026-01-01T00:00:00Z"
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  workspaces(limit: $limit, page: $page, state: all) {\n    id name kind description state is_default_workspace created_at\n  }\n}",
+            "variables": {
+              "limit": 100,
+              "page": 2
+            }
+          },
+          "json": {
+            "data": {
+              "workspaces": []
+            },
+            "account_id": 1
+          }
+        }
+      ],
+      "rows": {
+        "boards": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "100",
+              "name": "Example board 100"
+            },
+            {
+              "id": "101",
+              "items_count": 2
+            }
+          ]
+        },
+        "users": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "11",
+              "email": "user@example.com",
+              "kind": "admin"
+            }
+          ]
+        },
+        "workspaces": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "7",
+              "name": "Example workspace"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

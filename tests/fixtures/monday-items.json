@@ -1,0 +1,252 @@
+{
+  "source": "monday",
+  "version": "0.1.0",
+  "hosts": [
+    "https://api.monday.com/"
+  ],
+  "secrets": {
+    "api_token": "FAKE-monday-token-for-tests"
+  },
+  "config": {},
+  "streams": {
+    "items": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: active, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id type\n  }\n}",
+            "variables": {
+              "limit": 100
+            }
+          },
+          "json": {
+            "data": {
+              "boards": [
+                {
+                  "id": "900",
+                  "type": "document"
+                },
+                {
+                  "id": "901",
+                  "type": "sub_items_board"
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: active, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id type\n  }\n}",
+            "variables": {
+              "limit": 100,
+              "page": 2
+            }
+          },
+          "json": {
+            "data": {
+              "boards": [
+                {
+                  "id": "100",
+                  "type": "board"
+                },
+                {
+                  "id": "102",
+                  "type": "board"
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($limit: Int!, $page: Int) {\n  boards(limit: $limit, page: $page, state: active, order_by: created_at,\n         hierarchy_types: [classic, multi_level]) {\n    id type\n  }\n}",
+            "variables": {
+              "limit": 100,
+              "page": 3
+            }
+          },
+          "json": {
+            "data": {
+              "boards": []
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($board: [ID!], $limit: Int!, $cursor: String) {\n  boards(ids: $board) {\n    items_page(limit: $limit, cursor: $cursor) {\n      cursor\n      items {\n        id name state created_at updated_at creator_id url\n        group { id title }\n        parent_item { id }\n        column_values {\n          id type text value\n          ... on MirrorValue { display_value }\n          ... on BoardRelationValue { display_value linked_item_ids }\n          ... on DependencyValue { display_value linked_item_ids }\n        }\n        subitems { id name state created_at updated_at }\n      }\n    }\n  }\n}",
+            "variables": {
+              "board": [
+                "100"
+              ],
+              "limit": 100
+            }
+          },
+          "json": {
+            "data": {
+              "boards": [
+                {
+                  "items_page": {
+                    "cursor": "cursor-a",
+                    "items": [
+                      {
+                        "id": "501",
+                        "name": "First invented item",
+                        "state": "active",
+                        "created_at": "2026-02-01T00:00:00Z",
+                        "updated_at": "2026-02-02T00:00:00Z",
+                        "creator_id": "11",
+                        "url": "https://example.com/items/501",
+                        "group": {
+                          "id": "topics",
+                          "title": "Example group"
+                        },
+                        "parent_item": null,
+                        "column_values": [
+                          {
+                            "id": "status",
+                            "type": "status",
+                            "text": "Done",
+                            "value": null
+                          }
+                        ],
+                        "subitems": []
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($board: [ID!], $limit: Int!, $cursor: String) {\n  boards(ids: $board) {\n    items_page(limit: $limit, cursor: $cursor) {\n      cursor\n      items {\n        id name state created_at updated_at creator_id url\n        group { id title }\n        parent_item { id }\n        column_values {\n          id type text value\n          ... on MirrorValue { display_value }\n          ... on BoardRelationValue { display_value linked_item_ids }\n          ... on DependencyValue { display_value linked_item_ids }\n        }\n        subitems { id name state created_at updated_at }\n      }\n    }\n  }\n}",
+            "variables": {
+              "board": [
+                "100"
+              ],
+              "limit": 100,
+              "cursor": "cursor-a"
+            }
+          },
+          "json": {
+            "data": {
+              "boards": [
+                {
+                  "items_page": {
+                    "cursor": null,
+                    "items": [
+                      {
+                        "id": "502",
+                        "name": "Second invented item",
+                        "state": "active",
+                        "created_at": "2026-02-01T00:00:00Z",
+                        "updated_at": "2026-02-02T00:00:00Z",
+                        "creator_id": "11",
+                        "url": "https://example.com/items/502",
+                        "group": {
+                          "id": "topics",
+                          "title": "Example group"
+                        },
+                        "parent_item": null,
+                        "column_values": [
+                          {
+                            "id": "status",
+                            "type": "status",
+                            "text": "Done",
+                            "value": null
+                          }
+                        ],
+                        "subitems": []
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "account_id": 1
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v2",
+          "headers": {
+            "Authorization": "FAKE-monday-token-for-tests",
+            "API-Version": "2026-10"
+          },
+          "body_json": {
+            "query": "query Read($board: [ID!], $limit: Int!, $cursor: String) {\n  boards(ids: $board) {\n    items_page(limit: $limit, cursor: $cursor) {\n      cursor\n      items {\n        id name state created_at updated_at creator_id url\n        group { id title }\n        parent_item { id }\n        column_values {\n          id type text value\n          ... on MirrorValue { display_value }\n          ... on BoardRelationValue { display_value linked_item_ids }\n          ... on DependencyValue { display_value linked_item_ids }\n        }\n        subitems { id name state created_at updated_at }\n      }\n    }\n  }\n}",
+            "variables": {
+              "board": [
+                "102"
+              ],
+              "limit": 100
+            }
+          },
+          "json": {
+            "data": {
+              "boards": []
+            },
+            "account_id": 1
+          }
+        }
+      ],
+      "rows": {
+        "items": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "501",
+              "name": "First invented item",
+              "board_id": "100"
+            },
+            {
+              "id": "502",
+              "name": "Second invented item",
+              "board_id": "100"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
