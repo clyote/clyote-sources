@@ -4,50 +4,77 @@ id: perk
 version: 0.1.0
 min_clyote: 0.1.0
 description: |
-  Reads the travel data of one Perk (formerly TravelPerk) account: trips, bookings, users, invoice
-  lines, invoice profiles, companies and cost centers, from https://api.perk.com.
+  Perk (formerly TravelPerk), business travel: trips, bookings, users, invoice lines, invoice
+  profiles, companies and cost centers, from https://api.perk.com. Read only.
 
-  Sign in: an API key sent as "Authorization: ApiKey <key>", made under Settings > Developer
-  tools > API tools. The documentation says such a key has account administrator rights and
-  describes no way to narrow it, so keep it as a secret. Partner integrations use OAuth with the
-  scopes expenses:read, trips:read, bookings:read, users:read, costcenters:read and
-  companies:read; this manifest does not use OAuth. It only sends GET requests.
+  Sign-in is an API key made under Settings > Developer tools > API tools, sent as
+  "Authorization: ApiKey <key>". The documentation says such a key has account administrator
+  rights and describes no way to narrow it, so keep it as a secret. Partner integrations use
+  OAuth with the scopes expenses:read, trips:read, bookings:read, users:read, costcenters:read
+  and companies:read; this manifest does not use OAuth. It only sends GET requests.
 
-  Full and incremental: trips and bookings are incremental on modified. The API filters by day
-  (modified_gte), so each run reads again from the day before the cursor. invoice_lines is
-  incremental on issuing_date and reads again the 90 days before the cursor; a line issued before
-  that keeps the invoice_status it had when last read, so clear the state and read again to refresh
-  old payments. Use append_deduped or merge for these three. users, invoice_profiles, companies
-  (disabled ones included) and cost_centers (archived ones included, marked by archive_status)
-  are read in full.
+  `trips` and `bookings` can be read incrementally on `modified`, and `invoice_lines` on
+  `issuing_date`. `clyote create pipeline` writes them as `full_refresh`: write
+  `sync_mode: incremental` and `write_mode: append_deduped` for each. The filter of trips and
+  bookings is a day (`modified_gte`), so a run asks again from the day before the newest
+  `modified` it has seen. invoice_lines asks again for 90 days, so that unpaid lines turn paid.
+  A line issued before that keeps the status it had: a full refresh with `overwrite` reads all
+  of them again. `start_date` bounds a full refresh of these three streams too, and an earlier
+  date does not move the saved place of a Pipeline back.
 
-  Deleted records: cancelled trips stay, with status cancelled. The documentation does not say
-  what else happens to removed records; in an incremental stream a removed record stays in your
-  destination.
+  The other streams have no filter on the time of a change, so they are read in full on every
+  run: `users`, `invoice_profiles`, `companies` (disabled ones included) and `cost_centers`
+  (archived ones included, marked by `archive_status`).
 
-  Limits that can lose or repeat rows: pages use offset and limit (50 per page). Trips and bookings
-  are listed newest change first, so a record changed during a run can repeat another one, and is
-  read again by the next run. The order of invoice lines is not documented. The run stops with an
-  error if a page is empty although total says there is more, or if the API applies a smaller page
-  size. The API gives invoices from 2019-01-01 only. The page on rate limits could not be read:
-  429 answers are retried (Retry-After when sent), and the budget of 120 requests a minute is
-  Clyote's own choice.
+  Cancelled trips stay, with status cancelled. The documentation does not say what else happens
+  to removed records; in an incremental load a record that is no longer listed keeps its last
+  row, and a full refresh with `overwrite` drops it. An `overwrite` in which a selected stream
+  has no record at all is refused by default, so leave such a stream out, or set
+  `reject_empty_overwrite: false` in the destination's config.
 
-  Not covered: the invoices themselves (the documentation shows one invoice as the example of the
-  list and does not name the field that holds the list; invoice_lines carries the serial number,
+  A run stops at 100 requests or 100,000 records by default. A page holds 50 records, so a
+  large account raises `limits.max_requests` and `limits.max_records` in the Pipeline. Trips
+  and bookings come newest change first, and the order of invoice lines is not documented, so
+  no place inside these lists is safe to resume from: a run that reaches a limit inside one
+  fails and saves nothing, not even the streams it had finished. The next run starts from the
+  same place, and `--max-runs` does not help. Raise the limits for the first load.
+
+  Pages use offset and limit. A record changed during a run can repeat another one, and is read
+  again by the next run. A run fails, instead of stopping early, when a page is empty although
+  `total` says there is more, or when the API applies a page size below 50. The API gives
+  invoices from 2019-01-01 only. The page on rate limits could not be read: a 429 is retried
+  (after Retry-After when sent), and the 120 requests a minute Clyote allows itself are a
+  choice of this manifest.
+
+  Not covered: the invoices themselves (the documentation shows one invoice as the example of
+  the list and does not name the field that holds the list; invoice_lines carries the number,
   status, dates, profile and currency of each), MICE bookings (not supported by the bookings
-  endpoint), expenses of the spend product, approvals and the SCIM user directory.
+  endpoint), expenses of the spend product, approvals and the SCIM user directory. The records
+  hold personal data of travellers (names, e-mail, phones, emergency contacts, trip places);
+  use `protect` in the Pipeline if the destination must not hold it.
 
-  The records hold personal data of travellers (names, e-mail, phones, emergency contacts, trip
-  places); use protect in the Pipeline if the destination must not hold it.
+  Written from the public documentation, without access to an account. Never run against the
+  live service. Tell us what you find. The pages read:
+  https://developers.perk.com/docs/api-usage-guidelines
+  https://developers.perk.com/docs/quickstart
+  https://developers.perk.com/docs/scopes
+  https://developers.perk.com/docs/rest-api
+  https://developers.perk.com/docs/invoices-api
+  https://developers.perk.com/reference/pagination-1
+  https://developers.perk.com/reference/list-all-trips
+  https://developers.perk.com/reference/retrieve-a-trip-by-id
+  https://developers.perk.com/reference/list-all-bookings
+  https://developers.perk.com/reference/list-all-users-1
+  https://developers.perk.com/reference/list-invoice
+  https://developers.perk.com/reference/list-invoice-lines-1
+  https://developers.perk.com/reference/list-invoice-profiles
+  https://developers.perk.com/reference/companies-1
+  https://developers.perk.com/reference/list-cost-centers
+  https://developers.perk.com/reference/get-cost-center
+  https://developers.perk.com/reference/the-invoice-object
+  https://developers.perk.com/reference/the-invoiceline-object
 
-  Written from the public documentation, without an account. Pages read, under
-  https://developers.perk.com/: docs/api-usage-guidelines, docs/quickstart, docs/scopes,
-  docs/rest-api, docs/invoices-api, reference/pagination-1, reference/list-all-trips,
-  reference/retrieve-a-trip-by-id, reference/list-all-bookings, reference/list-all-users-1,
-  reference/list-invoice, reference/list-invoice-lines-1, reference/list-invoice-profiles,
-  reference/companies-1, reference/list-cost-centers, reference/get-cost-center,
-  reference/the-invoice-object, reference/the-invoiceline-object.
+  The names of the service belong to their owner and imply no endorsement.
 config_schema:
   type: object
   additionalProperties: false
