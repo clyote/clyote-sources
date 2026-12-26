@@ -2,17 +2,26 @@ api_version: clyote/v1
 kind: manifest
 id: linkedin-ads
 version: 0.1.0
+min_clyote: 0.1.0
 description: |
   LinkedIn Ads, the Marketing API of LinkedIn, version `202611`: the ad accounts a member can
   reach, and the campaign groups, campaigns, creatives and daily results of one of them. A
   Pipeline reads one ad account, the `account_id` you set; `accounts` lists all of them, with
   their ids.
 
-  To sign in, create an app at https://developer.linkedin.com, apply for the Advertising API
-  product for it, and wait for LinkedIn to approve it; apps start in the Development tier, which
-  reads any number of ad accounts that you administer. Then consent as a member who has a role on
-  the ad account (Viewer is enough to read), with the scopes `r_ads` and `r_ads_reporting` and no
-  other. There are two ways to give the Pipeline that consent:
+  To sign in:
+  1. Create an app at https://www.linkedin.com/developers/apps/new (it needs a LinkedIn Page), and
+     under its Products tab apply for the Advertising API. Wait for LinkedIn to approve it. Apps
+     start in the Development tier, which reads any number of ad accounts that you administer.
+  2. LinkedIn's quick start adds the ad account to an app of that tier: Products, View Ad Accounts,
+     Add Ad Account, with the account id. No page read says whether reading needs it; do it if the
+     requests are refused.
+  3. Open https://www.linkedin.com/developers/tools/oauth/token-generator as a member with a role on
+     the ad account (Viewer is enough to read), pick the app and the scopes `r_ads` and
+     `r_ads_reporting`, and no other. A later token of the same app and member with other scopes
+     ends the earlier ones.
+
+  There are two ways to give the Pipeline that consent:
 
   - `auth_mode: access_token` (the default), for every app. Set `access_token` to a token from
     the token generator of the Developer Portal or from the authorization code flow. It lasts
@@ -22,14 +31,26 @@ description: |
     tokens, which it offers to partners of its Marketing Developer Platform. Set `client_id`,
     `client_secret` and `refresh_token`. Clyote gets an access token in each run. The refresh
     token lasts 365 days from the consent, and using it does not extend that: once a year a
-    person consents again and writes the new one. LinkedIn may revoke either token earlier.
+    person consents again and writes the new one. LinkedIn may revoke either token earlier. The
+    refresh token comes in the answer of LinkedIn's authorization code flow
+    (`https://www.linkedin.com/oauth/v2/authorization`, then `/oauth/v2/accessToken`); the page
+    of the token generator does not mention one.
+
+  With the token of step 3 in a variable, get the manifest and create the Pipeline:
+
+      export LINKEDIN_ACCESS_TOKEN=...
+      clyote create manifest linkedin-ads --from-registry
+      clyote create pipeline work --source linkedin-ads \
+        --source-value account_id=123456789 --source-value start_date=2026-01-01 \
+        --source-secret access_token=env:LINKEDIN_ACCESS_TOKEN
 
   The entities (`accounts`, `campaign_groups`, `campaigns`, `creatives`) are read whole in every
   run; no filter by the time of a change is used. `accounts` is asked without a search, which
   LinkedIn answers with every account the member can reach. The three others ask for every
-  documented status by name, so archived, canceled and removed ones are read too (LinkedIn says
-  that a search for creatives can hide canceled ones). A draft that was deleted outright is gone
-  from the next read, and an `overwrite` drops it.
+  documented status by name, so archived, canceled and removed campaign groups and campaigns are
+  read too. Of creatives they are asked for too, but LinkedIn says that a search for creatives
+  can hide canceled ones. A draft that was deleted outright is gone from the next read, and an
+  `overwrite` drops it.
 
   `campaign_analytics_daily` and `creative_analytics_daily` have one row for each campaign or
   creative and day with activity, in UTC: a day or an ad with nothing to report has no row. They
@@ -47,10 +68,12 @@ description: |
 
   LinkedIn answers at most 15,000 rows for a request and has no pages for these numbers. A window
   that answers 15,000 rows or more fails the run, so that no row is lost without a sign: set a
-  smaller `window_days`. The reporting page says that it keeps these numbers for ten years, and
-  also speaks of daily data being kept for six months in one note: check the first days of a long
-  history against Campaign Manager. LinkedIn also answers no rows, and no error, to a member who
-  has no access to the account: check that member's role when the two tables stay empty.
+  smaller `window_days`. The reporting page says that it keeps these numbers for ten years, but a
+  note on another kind of report speaks of a six-month retention of daily data, and the page does
+  not say what a daily request older than that answers: fewer rows, or a refusal
+  (`DATE_TOO_EARLY`, then set a later `start_date`). Check the first days of a long history
+  against Campaign Manager. LinkedIn also answers no rows, and no error, to a member who has no
+  access to the account: check that member's role when the two tables stay empty.
 
   `costInLocalCurrency` is in the currency of the account (`currency` in `accounts`), and
   `costInUsd` in US dollars. The numbers of a test account are empty, because its ads are not
@@ -85,7 +108,8 @@ description: |
   create-and-manage-campaign-groups, create-and-manage-campaigns, create-and-manage-creatives and
   create-and-manage-account-users
   /marketing/integrations/ads-reporting/ads-reporting and ads-reporting-schema
-  /shared/authentication/authorization-code-flow and programmatic-refresh-tokens
+  /shared/authentication/authorization-code-flow, programmatic-refresh-tokens and
+  developer-portal-tools
   /shared/api-guide/concepts/rate-limits, pagination, protocol-version and error-handling
 
   The names of the service belong to their owner and imply no endorsement.
