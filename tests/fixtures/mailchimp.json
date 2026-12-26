@@ -1,0 +1,446 @@
+{
+  "source": "mailchimp",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.server_prefix }}.api.mailchimp.com/"
+  ],
+  "config": {
+    "server_prefix": "us19",
+    "page_size": 2,
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-api-key-for-tests-us19"
+  },
+  "streams": {
+    "lists": "full_refresh",
+    "archived_members": "full_refresh",
+    "campaigns": "full_refresh",
+    "reports": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/3.0/lists",
+          "query": {
+            "count": "2",
+            "offset": "0",
+            "sort_field": "date_created",
+            "sort_dir": "ASC",
+            "exclude_fields": "lists._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "lists": [
+              {
+                "id": "fake000001",
+                "web_id": 1,
+                "name": "Sample news",
+                "date_created": "2026-01-02T09:00:00+00:00",
+                "list_rating": 3,
+                "double_optin": false,
+                "marketing_permissions": false,
+                "email_type_option": false,
+                "permission_reminder": "You signed up at example.com",
+                "contact": {
+                  "company": "Example Org"
+                },
+                "campaign_defaults": {
+                  "from_email": "news@example.com"
+                },
+                "stats": {
+                  "member_count": 2
+                }
+              },
+              {
+                "id": "fake000002",
+                "web_id": 2,
+                "name": "Sample offers",
+                "date_created": "2026-01-02T09:00:00+00:00",
+                "list_rating": 3,
+                "double_optin": false,
+                "marketing_permissions": false,
+                "email_type_option": false,
+                "permission_reminder": "You signed up at example.com",
+                "contact": {
+                  "company": "Example Org"
+                },
+                "campaign_defaults": {
+                  "from_email": "news@example.com"
+                },
+                "stats": {
+                  "member_count": 2
+                }
+              }
+            ],
+            "total_items": 2
+          }
+        },
+        {
+          "path": "/3.0/lists",
+          "query": {
+            "count": "2",
+            "offset": "2",
+            "sort_field": "date_created",
+            "sort_dir": "ASC",
+            "exclude_fields": "lists._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "lists": [],
+            "total_items": 2
+          }
+        },
+        {
+          "path": "/3.0/lists",
+          "query": {
+            "count": "2",
+            "offset": "0",
+            "sort_field": "date_created",
+            "sort_dir": "ASC",
+            "exclude_fields": "lists._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "lists": [
+              {
+                "id": "fake000001",
+                "web_id": 1,
+                "name": "Sample news",
+                "date_created": "2026-01-02T09:00:00+00:00",
+                "list_rating": 3,
+                "double_optin": false,
+                "marketing_permissions": false,
+                "email_type_option": false,
+                "permission_reminder": "You signed up at example.com",
+                "contact": {
+                  "company": "Example Org"
+                },
+                "campaign_defaults": {
+                  "from_email": "news@example.com"
+                },
+                "stats": {
+                  "member_count": 2
+                }
+              },
+              {
+                "id": "fake000002",
+                "web_id": 2,
+                "name": "Sample offers",
+                "date_created": "2026-01-02T09:00:00+00:00",
+                "list_rating": 3,
+                "double_optin": false,
+                "marketing_permissions": false,
+                "email_type_option": false,
+                "permission_reminder": "You signed up at example.com",
+                "contact": {
+                  "company": "Example Org"
+                },
+                "campaign_defaults": {
+                  "from_email": "news@example.com"
+                },
+                "stats": {
+                  "member_count": 2
+                }
+              }
+            ],
+            "total_items": 2
+          }
+        },
+        {
+          "path": "/3.0/lists",
+          "query": {
+            "count": "2",
+            "offset": "2",
+            "sort_field": "date_created",
+            "sort_dir": "ASC",
+            "exclude_fields": "lists._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "lists": [],
+            "total_items": 2
+          }
+        },
+        {
+          "path": "/3.0/lists/fake000001/members",
+          "query": {
+            "count": "2",
+            "offset": "0",
+            "status": "archived",
+            "exclude_fields": "members._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "members": [
+              {
+                "list_id": "fake000001",
+                "id": "00000000000000000000000000000009",
+                "email_address": "old@example.com",
+                "unique_email_id": "u9",
+                "contact_id": "c9",
+                "full_name": "Sample Contact",
+                "web_id": 9,
+                "email_type": "html",
+                "status": "archived",
+                "vip": false,
+                "member_rating": 2,
+                "language": "en",
+                "email_client": "",
+                "source": "API",
+                "timestamp_signup": "2026-01-05T08:00:00+00:00",
+                "timestamp_opt": "",
+                "last_changed": "2026-01-20T08:00:00+00:00",
+                "tags_count": 0,
+                "tags": [],
+                "merge_fields": {
+                  "FNAME": "Sample"
+                },
+                "interests": {},
+                "stats": {
+                  "avg_open_rate": 0
+                },
+                "location": {}
+              }
+            ],
+            "list_id": "fake000001",
+            "total_items": 1
+          }
+        },
+        {
+          "path": "/3.0/lists/fake000002/members",
+          "query": {
+            "count": "2",
+            "offset": "0",
+            "status": "archived",
+            "exclude_fields": "members._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "members": [],
+            "list_id": "fake000002",
+            "total_items": 0
+          }
+        },
+        {
+          "path": "/3.0/campaigns",
+          "query": {
+            "count": "2",
+            "offset": "0",
+            "sort_field": "create_time",
+            "sort_dir": "ASC",
+            "exclude_fields": "campaigns._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "campaigns": [
+              {
+                "id": "camp1",
+                "web_id": 1,
+                "type": "regular",
+                "status": "sent",
+                "create_time": "2026-02-01T09:00:00+00:00",
+                "send_time": "2026-02-01T10:00:00+00:00",
+                "emails_sent": 10,
+                "content_type": "template",
+                "archive_url": "https://example.com/a",
+                "long_archive_url": "https://example.com/a",
+                "recipients": {
+                  "list_id": "fake000001"
+                },
+                "settings": {
+                  "subject_line": "Sample subject"
+                },
+                "tracking": {
+                  "opens": true
+                }
+              },
+              {
+                "id": "camp2",
+                "web_id": 2,
+                "type": "regular",
+                "status": "save",
+                "create_time": "2026-02-02T09:00:00+00:00",
+                "send_time": "",
+                "emails_sent": 0,
+                "content_type": "template",
+                "archive_url": "https://example.com/a",
+                "long_archive_url": "https://example.com/a",
+                "recipients": {
+                  "list_id": "fake000001"
+                },
+                "settings": {
+                  "subject_line": "Sample subject"
+                },
+                "tracking": {
+                  "opens": true
+                }
+              }
+            ],
+            "total_items": 3
+          }
+        },
+        {
+          "path": "/3.0/campaigns",
+          "query": {
+            "count": "2",
+            "offset": "2",
+            "sort_field": "create_time",
+            "sort_dir": "ASC",
+            "exclude_fields": "campaigns._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "campaigns": [
+              {
+                "id": "camp3",
+                "web_id": 3,
+                "type": "regular",
+                "status": "schedule",
+                "create_time": "2026-02-03T09:00:00+00:00",
+                "send_time": "",
+                "emails_sent": 0,
+                "content_type": "template",
+                "archive_url": "https://example.com/a",
+                "long_archive_url": "https://example.com/a",
+                "recipients": {
+                  "list_id": "fake000002"
+                },
+                "settings": {
+                  "subject_line": "Sample subject"
+                },
+                "tracking": {
+                  "opens": true
+                }
+              }
+            ],
+            "total_items": 3
+          }
+        },
+        {
+          "path": "/3.0/reports",
+          "query": {
+            "count": "2",
+            "offset": "0",
+            "exclude_fields": "reports._links,reports.share_report,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "reports": [
+              {
+                "id": "camp1",
+                "campaign_title": "Sample campaign",
+                "type": "regular",
+                "list_id": "fake000001",
+                "list_name": "Sample news",
+                "subject_line": "Sample subject",
+                "send_time": "2026-02-01T10:00:00+00:00",
+                "emails_sent": 10,
+                "abuse_reports": 0,
+                "unsubscribed": 1,
+                "bounces": {
+                  "hard_bounces": 0
+                },
+                "forwards": {
+                  "forwards_count": 0
+                },
+                "opens": {
+                  "unique_opens": 5
+                },
+                "clicks": {
+                  "unique_clicks": 2
+                },
+                "timeseries": []
+              }
+            ],
+            "total_items": 1
+          }
+        }
+      ],
+      "rows": {
+        "lists": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "fake000001",
+              "name": "Sample news",
+              "web_id": 1
+            },
+            {
+              "id": "fake000002",
+              "name": "Sample offers"
+            }
+          ]
+        },
+        "archived_members": {
+          "key": [
+            "list_id",
+            "id"
+          ],
+          "rows": [
+            {
+              "list_id": "fake000001",
+              "id": "00000000000000000000000000000009",
+              "status": "archived",
+              "timestamp_opt": null
+            }
+          ]
+        },
+        "campaigns": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "camp1",
+              "list_id": "fake000001",
+              "status": "sent"
+            },
+            {
+              "id": "camp2",
+              "send_time": null
+            },
+            {
+              "id": "camp3",
+              "list_id": "fake000002"
+            }
+          ]
+        },
+        "reports": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "camp1",
+              "emails_sent": 10,
+              "unsubscribed": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

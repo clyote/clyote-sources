@@ -1,0 +1,47 @@
+{
+  "source": "mailchimp",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.server_prefix }}.api.mailchimp.com/"
+  ],
+  "config": {
+    "server_prefix": "us19",
+    "page_size": 2,
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-wrong-key-for-tests-us19"
+  },
+  "streams": {
+    "lists": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "http=401/config_error",
+      "exchanges": [
+        {
+          "path": "/3.0/lists",
+          "query": {
+            "count": "2",
+            "offset": "0",
+            "sort_field": "date_created",
+            "sort_dir": "ASC",
+            "exclude_fields": "lists._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-key-for-tests-us19"
+          },
+          "status": 401,
+          "json": {
+            "type": "/marketing/api-concepts/errors",
+            "title": "API Key Invalid",
+            "status": 401,
+            "detail": "Your API key may be invalid.",
+            "instance": "fake"
+          }
+        }
+      ]
+    }
+  ]
+}
