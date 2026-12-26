@@ -19,7 +19,9 @@ makes for the run. A run with `fails` must end with an error that contains that 
 A manifest that reads up to the present makes requests with the date of the day, so a fixture
 writes dates from it: `{today}`, `{today-7}`, `{today-7:ymd}` for one without the dashes, and
 `{today-7:unix}` for the second the day begins, all in UTC. `"{today-7:unix_number}"`, with its
-quotes, becomes that second as a number.
+quotes, becomes that second as a number. `{today-7:year}`, `{today-7:month}` and `{today-7:day}`
+are the parts of that date, without leading zeros, for an API that takes them one by one;
+`"{today-7:year_number}"` and its like, quotes included, are the same parts as numbers.
 
 A fixture with `"without_rotation": true` also takes the line `rotate: true` out of the copy:
 Clyote stores a rotated refresh token only in Google Secret Manager, which the stand-in is not.
@@ -57,13 +59,16 @@ def with_dates(text, today=None):
 
     def date(mark):
         day = today + datetime.timedelta(days=int(mark[1] or 0))
-        if (mark[2] or "").startswith(":unix"):
+        kind = (mark[2] or "").replace("_number", "")
+        if kind == ":unix":
             midnight = datetime.datetime.combine(day, datetime.time(), datetime.timezone.utc)
             return str(int(midnight.timestamp()))
-        return day.strftime("%Y%m%d" if mark[2] else "%Y-%m-%d")
+        if kind in (":year", ":month", ":day"):
+            return str(getattr(day, kind[1:]))
+        return day.strftime("%Y%m%d" if kind else "%Y-%m-%d")
 
-    text = re.sub(r'"\{today([+-]\d+)?(:unix_number)\}"', date, text)
-    return re.sub(r"\{today([+-]\d+)?(:ymd|:unix)?\}", date, text)
+    text = re.sub(r'"\{today([+-]\d+)?((?::unix|:year|:month|:day)_number)\}"', date, text)
+    return re.sub(r"\{today([+-]\d+)?(:ymd|:unix|:year|:month|:day)?\}", date, text)
 
 
 class Stand:

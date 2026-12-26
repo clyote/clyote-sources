@@ -147,6 +147,14 @@ class Dates(unittest.TestCase):
             '"2026-01-03" "2025-12-31" "20251231" "{base}"',
         )
 
+    def test_the_parts_of_a_date_have_no_leading_zeros(self):
+        today = datetime.date(2026, 1, 3)
+        self.assertEqual(
+            run.with_dates("year:{today-3:year},month:{today:month},day:{today:day}", today),
+            "year:2025,month:1,day:3",
+        )
+        self.assertEqual(run.with_dates('[ "{today:month_number}", "{today:day_number}" ]', today), "[ 1, 3 ]")
+
 
 class Versions(unittest.TestCase):
     def test_a_manifest_that_needs_a_newer_clyote_is_not_run(self):

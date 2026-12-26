@@ -1,0 +1,1018 @@
+api_version: clyote/v1
+kind: manifest
+id: linkedin-ads
+version: 0.1.0
+description: |
+  LinkedIn Ads, the Marketing API of LinkedIn, version `202611`: the ad accounts a member can
+  reach, and the campaign groups, campaigns, creatives and daily results of one of them. A
+  Pipeline reads one ad account, the `account_id` you set; `accounts` lists all of them, with
+  their ids.
+
+  To sign in, create an app at https://developer.linkedin.com, apply for the Advertising API
+  product for it, and wait for LinkedIn to approve it; apps start in the Development tier, which
+  reads any number of ad accounts that you administer. Then consent as a member who has a role on
+  the ad account (Viewer is enough to read), with the scopes `r_ads` and `r_ads_reporting` and no
+  other. There are two ways to give the Pipeline that consent:
+
+  - `auth_mode: access_token` (the default), for every app. Set `access_token` to a token from
+    the token generator of the Developer Portal or from the authorization code flow. It lasts
+    60 days, and Clyote cannot renew it: every 60 days a person makes a new one and writes it in
+    the secret, and until then every run fails.
+  - `auth_mode: refresh_token`, only for apps that LinkedIn approved for programmatic refresh
+    tokens, which it offers to partners of its Marketing Developer Platform. Set `client_id`,
+    `client_secret` and `refresh_token`. Clyote gets an access token in each run. The refresh
+    token lasts 365 days from the consent, and using it does not extend that: once a year a
+    person consents again and writes the new one. LinkedIn may revoke either token earlier.
+
+  The entities (`accounts`, `campaign_groups`, `campaigns`, `creatives`) are read whole in every
+  run; no filter by the time of a change is used. `accounts` is asked without a search, which
+  LinkedIn answers with every account the member can reach. The three others ask for every
+  documented status by name, so archived, canceled and removed ones are read too (LinkedIn says
+  that a search for creatives can hide canceled ones). A draft that was deleted outright is gone
+  from the next read, and an `overwrite` drops it.
+
+  `campaign_analytics_daily` and `creative_analytics_daily` have one row for each campaign or
+  creative and day with activity, in UTC: a day or an ad with nothing to report has no row. They
+  can be read incrementally: `clyote create pipeline` writes them as `full_refresh`, and under
+  `- name: campaign_analytics_daily` in the Pipeline write these two lines instead:
+
+      sync_mode: incremental
+      write_mode: append_deduped
+
+  The first run reads from `start_date`, `window_days` days a request (7 unless you set it). The
+  next ones read the last `lookback_days` days again (30 unless you set it), so that results that
+  arrive late, such as conversions, replace the rows written before. The documentation read does
+  not say for how long LinkedIn still changes a day; a day changed after those days is not read
+  again, and a full refresh brings it. A row that LinkedIn withdraws stays in the destination.
+
+  LinkedIn answers at most 15,000 rows for a request and has no pages for these numbers. A window
+  that answers 15,000 rows or more fails the run, so that no row is lost without a sign: set a
+  smaller `window_days`. The reporting page says that it keeps these numbers for ten years, and
+  also speaks of daily data being kept for six months in one note: check the first days of a long
+  history against Campaign Manager. LinkedIn also answers no rows, and no error, to a member who
+  has no access to the account: check that member's role when the two tables stay empty.
+
+  `costInLocalCurrency` is in the currency of the account (`currency` in `accounts`), and
+  `costInUsd` in US dollars. The numbers of a test account are empty, because its ads are not
+  shown. The two tables name the ad by its URN: `campaignUrn` is also a column of `campaigns`, and
+  `creativeUrn` is the `id` of `creatives`.
+
+  A Pipeline with no `limits` block stops at 100 requests, 100 pages and 100,000 records. That is
+  about 700 days of one analytics stream at 7 days a request, and 10,000 creatives. A longer
+  history needs `limits.max_requests`, `limits.max_pages` and `limits.max_records`, or an
+  incremental stream and `clyote run --max-runs`, which continues where the run before stopped. A
+  full refresh that reaches a limit fails and leaves the table as it was.
+
+  LinkedIn counts calls by day (UTC) and by endpoint, and does not publish the limits: the
+  Developer Portal shows them under the Analytics tab of the app. A 429 is tried again a few
+  times. An `overwrite` in which a selected stream has no record at all is refused by default, so
+  leave out a stream with nothing to read, or set `reject_empty_overwrite: false` in the
+  destination's config.
+
+  The API version is sunset on 16 November 2027 (see the README of this source).
+
+  Not covered: more than one ad account in a Pipeline, numbers by member demographics (company,
+  job title, country and the like), other metrics than those in the tables, reach, conversion
+  rules and conversion events, lead forms and leads, the text and images of the ads, audiences,
+  and the targeting of a campaign.
+
+  Written from the public documentation, without access to an ad account. Never run against the
+  live service. Tell us what you find. The pages read, under
+  https://learn.microsoft.com/en-us/linkedin:
+  /marketing/versioning, /marketing/integrations/recent-changes, /marketing/integrations/migrations
+  /marketing/increasing-access, /marketing/quick-start
+  /marketing/integrations/ads/account-structure/create-and-manage-accounts, and its neighbours
+  create-and-manage-campaign-groups, create-and-manage-campaigns, create-and-manage-creatives and
+  create-and-manage-account-users
+  /marketing/integrations/ads-reporting/ads-reporting and ads-reporting-schema
+  /shared/authentication/authorization-code-flow and programmatic-refresh-tokens
+  /shared/api-guide/concepts/rate-limits, pagination, protocol-version and error-handling
+
+  The names of the service belong to their owner and imply no endorsement.
+questions:
+  - "How much did each campaign spend in each week of the last three months?"
+  - "Which campaigns had the lowest cost per click this month, with at least 1,000 impressions?"
+  - "Which creatives have the highest and lowest click-through rate over the last 30 days?"
+  - "How many leads and website conversions did each campaign group bring, and at what cost each?"
+  - "Which active campaigns had no impressions in the last seven days?"
+  - "Which campaigns are over or far under their daily budget?"
+  - "Which creatives are on hold or were rejected, and why?"
+config_schema:
+  type: object
+  additionalProperties: false
+  required:
+    - account_id
+    - start_date
+  properties:
+    auth_mode:
+      description: >-
+        `access_token`, a token that a person renews every 60 days, or `refresh_token`, only for
+        apps that LinkedIn approved for programmatic refresh tokens.
+      type: string
+      enum:
+        - access_token
+        - refresh_token
+      default: access_token
+    access_token:
+      description: A 3-legged access token with the scopes r_ads and r_ads_reporting, with `access_token`.
+      type: string
+      secret: true
+    client_id:
+      description: The client id of the app, with `refresh_token`.
+      type: string
+    client_secret:
+      description: The client secret of the app, with `refresh_token`.
+      type: string
+      secret: true
+    refresh_token:
+      description: The programmatic refresh token of the member's consent, with `refresh_token`.
+      type: string
+      secret: true
+    account_id:
+      description: >-
+        The id of the ad account to read, digits only: the `id` in `accounts`, also shown by
+        Campaign Manager.
+      type: string
+      pattern: '^[0-9]+$'
+    start_date:
+      description: The first day (UTC) of the two daily results streams, as YYYY-MM-DD.
+      type: string
+      pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+    lookback_days:
+      description: How many days before the last one read an incremental run reads again.
+      type: integer
+      minimum: 0
+      maximum: 365
+      default: 30
+    window_days:
+      description: How many days one request of a daily results stream asks for.
+      type: integer
+      minimum: 1
+      maximum: 31
+      default: 7
+base_url: https://api.linkedin.com/rest/
+auth:
+  type: selective
+  selection_path:
+    - auth_mode
+  authenticators:
+    access_token:
+      type: bearer
+      token: "{{ config.access_token }}"
+    refresh_token:
+      type: oauth2_refresh_token
+      token_url: https://www.linkedin.com/oauth/v2/accessToken
+      client_id: "{{ config.client_id }}"
+      client_secret: "{{ config.client_secret }}"
+      refresh_token: "{{ config.refresh_token }}"
+headers:
+  Linkedin-Version: "202611"
+  X-Restli-Protocol-Version: "2.0.0"
+retry:
+  max_attempts: 5
+  max_total_wait_seconds: 900
+  backoff:
+    - from_header:
+        header: Retry-After
+        max_wait_seconds: 600
+    - exponential:
+        factor: 5
+  rules:
+    - action: retry
+      http_codes:
+        - 429
+        - 500
+        - 502
+        - 503
+        - 504
+    - action: fail
+      http_codes:
+        - 401
+      failure_type: config_error
+      error_message: "LinkedIn refused the access token. An access token lasts 60 days: see the description of this source."
+    - action: fail
+      http_codes:
+        - 403
+      failure_type: config_error
+      error_message: "LinkedIn refused the request: check the scopes r_ads and r_ads_reporting and the member's role on the ad account. {{ response.message }}"
+    - action: fail
+      http_codes:
+        - 400
+        - 404
+        - 426
+      error_message: "LinkedIn refused the request: {{ response.message }}"
+check:
+  stream_names:
+    - accounts
+streams:
+  - name: accounts
+    path: >-
+      adAccounts?q=search&pageSize=1000
+    method: GET
+    records_path:
+      - elements
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - metadata
+        - nextPageToken
+      param: pageToken
+      stop_condition: "{{ not response.metadata or not response.metadata.nextPageToken }}"
+    schema_normalization: default
+    transformations:
+      add_fields:
+        createdAt:
+          value: >-
+            {{ format_datetime(record.changeAuditStamps.created.time, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.changeAuditStamps is defined and record.changeAuditStamps.created and record.changeAuditStamps.created.time is defined and record.changeAuditStamps.created.time is not none else none }}
+          value_type: string
+        lastModifiedAt:
+          value: >-
+            {{ format_datetime(record.changeAuditStamps.lastModified.time, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.changeAuditStamps is defined and record.changeAuditStamps.lastModified and record.changeAuditStamps.lastModified.time is defined and record.changeAuditStamps.lastModified.time is not none else none }}
+          value_type: string
+      remove_fields:
+        - changeAuditStamps
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        name:
+          type:
+            - string
+            - "null"
+        currency:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        test:
+          type:
+            - boolean
+            - "null"
+        reference:
+          type:
+            - string
+            - "null"
+        servingStatuses:
+          type:
+            - array
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastModifiedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: campaign_groups
+    path: >-
+      adAccounts/{{ config.account_id }}/adCampaignGroups?q=search&search=(status:(values:List(ACTIVE,ARCHIVED,CANCELED,DRAFT,PAUSED,PENDING_DELETION,REMOVED)))&pageSize=1000
+    method: GET
+    records_path:
+      - elements
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - metadata
+        - nextPageToken
+      param: pageToken
+      stop_condition: "{{ not response.metadata or not response.metadata.nextPageToken }}"
+    schema_normalization: default
+    transformations:
+      add_fields:
+        accountId:
+          value: >-
+            {{ record.account | replace('urn:li:sponsoredAccount:', '') | int if record.account else none }}
+          value_type: integer
+        totalBudgetAmount:
+          value: >-
+            {{ record.totalBudget.amount if record.totalBudget else none }}
+          value_type: string
+        totalBudgetCurrency:
+          value: >-
+            {{ record.totalBudget.currencyCode if record.totalBudget else none }}
+          value_type: string
+        runScheduleStart:
+          value: >-
+            {{ format_datetime(record.runSchedule.start, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.runSchedule is defined and record.runSchedule and record.runSchedule.start is defined and record.runSchedule.start is not none else none }}
+          value_type: string
+        runScheduleEnd:
+          value: >-
+            {{ format_datetime(record.runSchedule.end, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.runSchedule is defined and record.runSchedule and record.runSchedule.end is defined and record.runSchedule.end is not none else none }}
+          value_type: string
+        createdAt:
+          value: >-
+            {{ format_datetime(record.changeAuditStamps.created.time, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.changeAuditStamps is defined and record.changeAuditStamps.created and record.changeAuditStamps.created.time is defined and record.changeAuditStamps.created.time is not none else none }}
+          value_type: string
+        lastModifiedAt:
+          value: >-
+            {{ format_datetime(record.changeAuditStamps.lastModified.time, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.changeAuditStamps is defined and record.changeAuditStamps.lastModified and record.changeAuditStamps.lastModified.time is defined and record.changeAuditStamps.lastModified.time is not none else none }}
+          value_type: string
+      remove_fields:
+        - changeAuditStamps
+        - runSchedule
+        - totalBudget
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        account:
+          type:
+            - string
+            - "null"
+        accountId:
+          type:
+            - integer
+            - "null"
+        test:
+          type:
+            - boolean
+            - "null"
+        backfilled:
+          type:
+            - boolean
+            - "null"
+        servingStatuses:
+          type:
+            - array
+            - "null"
+        totalBudgetAmount:
+          type:
+            - number
+            - "null"
+        totalBudgetCurrency:
+          type:
+            - string
+            - "null"
+        runScheduleStart:
+          type:
+            - string
+            - "null"
+          format: date-time
+        runScheduleEnd:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastModifiedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: campaigns
+    path: >-
+      adAccounts/{{ config.account_id }}/adCampaigns?q=search&search=(status:(values:List(ACTIVE,PAUSED,ARCHIVED,COMPLETED,CANCELED,DRAFT,PENDING_DELETION,REMOVED)))&pageSize=1000
+    method: GET
+    records_path:
+      - elements
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - metadata
+        - nextPageToken
+      param: pageToken
+      stop_condition: "{{ not response.metadata or not response.metadata.nextPageToken }}"
+    schema_normalization: default
+    transformations:
+      add_fields:
+        campaignUrn:
+          value: >-
+            urn:li:sponsoredCampaign:{{ record.id }}
+          value_type: string
+        accountId:
+          value: >-
+            {{ record.account | replace('urn:li:sponsoredAccount:', '') | int if record.account else none }}
+          value_type: integer
+        campaignGroupId:
+          value: >-
+            {{ record.campaignGroup | replace('urn:li:sponsoredCampaignGroup:', '') | int if record.campaignGroup else none }}
+          value_type: integer
+        dailyBudgetAmount:
+          value: >-
+            {{ record.dailyBudget.amount if record.dailyBudget else none }}
+          value_type: string
+        dailyBudgetCurrency:
+          value: >-
+            {{ record.dailyBudget.currencyCode if record.dailyBudget else none }}
+          value_type: string
+        totalBudgetAmount:
+          value: >-
+            {{ record.totalBudget.amount if record.totalBudget else none }}
+          value_type: string
+        totalBudgetCurrency:
+          value: >-
+            {{ record.totalBudget.currencyCode if record.totalBudget else none }}
+          value_type: string
+        unitCostAmount:
+          value: >-
+            {{ record.unitCost.amount if record.unitCost else none }}
+          value_type: string
+        unitCostCurrency:
+          value: >-
+            {{ record.unitCost.currencyCode if record.unitCost else none }}
+          value_type: string
+        localeCountry:
+          value: >-
+            {{ record.locale.country if record.locale else none }}
+          value_type: string
+        localeLanguage:
+          value: >-
+            {{ record.locale.language if record.locale else none }}
+          value_type: string
+        runScheduleStart:
+          value: >-
+            {{ format_datetime(record.runSchedule.start, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.runSchedule is defined and record.runSchedule and record.runSchedule.start is defined and record.runSchedule.start is not none else none }}
+          value_type: string
+        runScheduleEnd:
+          value: >-
+            {{ format_datetime(record.runSchedule.end, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.runSchedule is defined and record.runSchedule and record.runSchedule.end is defined and record.runSchedule.end is not none else none }}
+          value_type: string
+        createdAt:
+          value: >-
+            {{ format_datetime(record.changeAuditStamps.created.time, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.changeAuditStamps is defined and record.changeAuditStamps.created and record.changeAuditStamps.created.time is defined and record.changeAuditStamps.created.time is not none else none }}
+          value_type: string
+        lastModifiedAt:
+          value: >-
+            {{ format_datetime(record.changeAuditStamps.lastModified.time, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.changeAuditStamps is defined and record.changeAuditStamps.lastModified and record.changeAuditStamps.lastModified.time is defined and record.changeAuditStamps.lastModified.time is not none else none }}
+          value_type: string
+      remove_fields:
+        - changeAuditStamps
+        - runSchedule
+        - dailyBudget
+        - totalBudget
+        - unitCost
+        - locale
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: integer
+        campaignUrn:
+          type:
+            - string
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        status:
+          type:
+            - string
+            - "null"
+        type:
+          type:
+            - string
+            - "null"
+        format:
+          type:
+            - string
+            - "null"
+        objectiveType:
+          type:
+            - string
+            - "null"
+        costType:
+          type:
+            - string
+            - "null"
+        optimizationTargetType:
+          type:
+            - string
+            - "null"
+        account:
+          type:
+            - string
+            - "null"
+        accountId:
+          type:
+            - integer
+            - "null"
+        campaignGroup:
+          type:
+            - string
+            - "null"
+        campaignGroupId:
+          type:
+            - integer
+            - "null"
+        associatedEntity:
+          type:
+            - string
+            - "null"
+        test:
+          type:
+            - boolean
+            - "null"
+        offsiteDeliveryEnabled:
+          type:
+            - boolean
+            - "null"
+        audienceExpansionEnabled:
+          type:
+            - boolean
+            - "null"
+        servingStatuses:
+          type:
+            - array
+            - "null"
+        dailyBudgetAmount:
+          type:
+            - number
+            - "null"
+        dailyBudgetCurrency:
+          type:
+            - string
+            - "null"
+        totalBudgetAmount:
+          type:
+            - number
+            - "null"
+        totalBudgetCurrency:
+          type:
+            - string
+            - "null"
+        unitCostAmount:
+          type:
+            - number
+            - "null"
+        unitCostCurrency:
+          type:
+            - string
+            - "null"
+        localeCountry:
+          type:
+            - string
+            - "null"
+        localeLanguage:
+          type:
+            - string
+            - "null"
+        runScheduleStart:
+          type:
+            - string
+            - "null"
+          format: date-time
+        runScheduleEnd:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastModifiedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: creatives
+    path: >-
+      adAccounts/{{ config.account_id }}/creatives?q=criteria&intendedStatuses=List(ACTIVE,PAUSED,DRAFT,ARCHIVED,CANCELED,PENDING_DELETION,REMOVED)&pageSize=100
+    method: GET
+    headers:
+      X-RestLi-Method: FINDER
+    records_path:
+      - elements
+    primary_key:
+      - id
+    pagination:
+      type: cursor
+      cursor_path:
+        - metadata
+        - nextPageToken
+      param: pageToken
+      stop_condition: "{{ not response.metadata or not response.metadata.nextPageToken }}"
+    schema_normalization: default
+    transformations:
+      add_fields:
+        creativeId:
+          value: >-
+            {{ record.id | replace('urn:li:sponsoredCreative:', '') | int if record.id else none }}
+          value_type: integer
+        accountId:
+          value: >-
+            {{ record.account | replace('urn:li:sponsoredAccount:', '') | int if record.account else none }}
+          value_type: integer
+        campaignId:
+          value: >-
+            {{ record.campaign | replace('urn:li:sponsoredCampaign:', '') | int if record.campaign else none }}
+          value_type: integer
+        contentReference:
+          value: >-
+            {{ record.content.reference if record.content else none }}
+          value_type: string
+        reviewStatus:
+          value: >-
+            {{ record.review.status if record.review else none }}
+          value_type: string
+        createdAt:
+          value: >-
+            {{ format_datetime(record.createdAt, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.createdAt is defined and record.createdAt is not none else none }}
+          value_type: string
+        lastModifiedAt:
+          value: >-
+            {{ format_datetime(record.lastModifiedAt, '%Y-%m-%dT%H:%M:%S.%fZ', '%ms') if record.lastModifiedAt is defined and record.lastModifiedAt is not none else none }}
+          value_type: string
+      remove_fields:
+        - review
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        creativeId:
+          type:
+            - integer
+            - "null"
+        name:
+          type:
+            - string
+            - "null"
+        account:
+          type:
+            - string
+            - "null"
+        accountId:
+          type:
+            - integer
+            - "null"
+        campaign:
+          type:
+            - string
+            - "null"
+        campaignId:
+          type:
+            - integer
+            - "null"
+        intendedStatus:
+          type:
+            - string
+            - "null"
+        isServing:
+          type:
+            - boolean
+            - "null"
+        isTest:
+          type:
+            - boolean
+            - "null"
+        contentReference:
+          type:
+            - string
+            - "null"
+        content:
+          type:
+            - object
+            - "null"
+        reviewStatus:
+          type:
+            - string
+            - "null"
+        servingHoldReasons:
+          type:
+            - array
+            - "null"
+        createdAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastModifiedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+  - name: campaign_analytics_daily
+    path: >-
+      adAnalytics?q=analytics&pivot=CAMPAIGN&timeGranularity=DAILY&dateRange=(start:(year:{{ stream_interval.start_time[0:4] }},month:{{ stream_interval.start_time[5:7] | int }},day:{{ stream_interval.start_time[8:10] | int }}),end:(year:{{ stream_interval.end_time[0:4] }},month:{{ stream_interval.end_time[5:7] | int }},day:{{ stream_interval.end_time[8:10] | int }}))&accounts=List(urn%3Ali%3AsponsoredAccount%3A{{ config.account_id }})&fields=dateRange,pivotValues,impressions,clicks,costInLocalCurrency,costInUsd,landingPageClicks,totalEngagements,reactions,comments,shares,follows,videoViews,videoStarts,videoCompletions,externalWebsiteConversions,oneClickLeads,oneClickLeadFormOpens,opens,sends
+    method: GET
+    records_path:
+      - elements
+    primary_key:
+      - campaignUrn
+      - date
+    retry:
+      max_attempts: 5
+      max_total_wait_seconds: 900
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 600
+        - exponential:
+            factor: 5
+      rules:
+        - action: fail
+          predicate: "{{ response.elements | default([]) | length >= 15000 }}"
+          error_message: "LinkedIn answered 15,000 rows, the most it gives for a request, so rows may be missing: set a smaller window_days."
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: fail
+          http_codes:
+            - 401
+          failure_type: config_error
+          error_message: "LinkedIn refused the access token. An access token lasts 60 days: see the description of this source."
+        - action: fail
+          http_codes:
+            - 403
+          failure_type: config_error
+          error_message: "LinkedIn refused the request: check the scopes r_ads and r_ads_reporting and the member's role on the ad account. {{ response.message }}"
+        - action: fail
+          http_codes:
+            - 400
+            - 404
+            - 426
+          error_message: "LinkedIn refused the request: {{ response.message }}"
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      step: "P{{ config.window_days }}D"
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    schema_normalization: default
+    transformations:
+      add_fields:
+        date:
+          value: >-
+            {{ record.dateRange.start.year }}-{{ '0' if record.dateRange.start.month < 10 else '' }}{{ record.dateRange.start.month }}-{{ '0' if record.dateRange.start.day < 10 else '' }}{{ record.dateRange.start.day }}
+          value_type: string
+        campaignUrn:
+          value: >-
+            {{ record.pivotValues[0] }}
+          value_type: string
+      remove_fields:
+        - dateRange
+        - pivotValues
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        date:
+          type: string
+          format: date
+        campaignUrn:
+          type: string
+        impressions:
+          type:
+            - integer
+            - "null"
+        clicks:
+          type:
+            - integer
+            - "null"
+        costInLocalCurrency:
+          type:
+            - number
+            - "null"
+        costInUsd:
+          type:
+            - number
+            - "null"
+        landingPageClicks:
+          type:
+            - integer
+            - "null"
+        totalEngagements:
+          type:
+            - integer
+            - "null"
+        reactions:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        follows:
+          type:
+            - integer
+            - "null"
+        videoViews:
+          type:
+            - integer
+            - "null"
+        videoStarts:
+          type:
+            - integer
+            - "null"
+        videoCompletions:
+          type:
+            - integer
+            - "null"
+        externalWebsiteConversions:
+          type:
+            - integer
+            - "null"
+        oneClickLeads:
+          type:
+            - integer
+            - "null"
+        oneClickLeadFormOpens:
+          type:
+            - integer
+            - "null"
+        opens:
+          type:
+            - integer
+            - "null"
+        sends:
+          type:
+            - integer
+            - "null"
+  - name: creative_analytics_daily
+    path: >-
+      adAnalytics?q=analytics&pivot=CREATIVE&timeGranularity=DAILY&dateRange=(start:(year:{{ stream_interval.start_time[0:4] }},month:{{ stream_interval.start_time[5:7] | int }},day:{{ stream_interval.start_time[8:10] | int }}),end:(year:{{ stream_interval.end_time[0:4] }},month:{{ stream_interval.end_time[5:7] | int }},day:{{ stream_interval.end_time[8:10] | int }}))&accounts=List(urn%3Ali%3AsponsoredAccount%3A{{ config.account_id }})&fields=dateRange,pivotValues,impressions,clicks,costInLocalCurrency,costInUsd,landingPageClicks,totalEngagements,reactions,comments,shares,follows,videoViews,videoStarts,videoCompletions,externalWebsiteConversions,oneClickLeads,oneClickLeadFormOpens,opens,sends
+    method: GET
+    records_path:
+      - elements
+    primary_key:
+      - creativeUrn
+      - date
+    retry:
+      max_attempts: 5
+      max_total_wait_seconds: 900
+      backoff:
+        - from_header:
+            header: Retry-After
+            max_wait_seconds: 600
+        - exponential:
+            factor: 5
+      rules:
+        - action: fail
+          predicate: "{{ response.elements | default([]) | length >= 15000 }}"
+          error_message: "LinkedIn answered 15,000 rows, the most it gives for a request, so rows may be missing: set a smaller window_days."
+        - action: retry
+          http_codes:
+            - 429
+            - 500
+            - 502
+            - 503
+            - 504
+        - action: fail
+          http_codes:
+            - 401
+          failure_type: config_error
+          error_message: "LinkedIn refused the access token. An access token lasts 60 days: see the description of this source."
+        - action: fail
+          http_codes:
+            - 403
+          failure_type: config_error
+          error_message: "LinkedIn refused the request: check the scopes r_ads and r_ads_reporting and the member's role on the ad account. {{ response.message }}"
+        - action: fail
+          http_codes:
+            - 400
+            - 404
+            - 426
+          error_message: "LinkedIn refused the request: {{ response.message }}"
+    incremental:
+      cursor_field: date
+      format: "%Y-%m-%d"
+      start:
+        datetime: "{{ config.start_date }}"
+        format: "%Y-%m-%d"
+      step: "P{{ config.window_days }}D"
+      granularity: P1D
+      lookback: "P{{ config.lookback_days }}D"
+    schema_normalization: default
+    transformations:
+      add_fields:
+        date:
+          value: >-
+            {{ record.dateRange.start.year }}-{{ '0' if record.dateRange.start.month < 10 else '' }}{{ record.dateRange.start.month }}-{{ '0' if record.dateRange.start.day < 10 else '' }}{{ record.dateRange.start.day }}
+          value_type: string
+        creativeUrn:
+          value: >-
+            {{ record.pivotValues[0] }}
+          value_type: string
+      remove_fields:
+        - dateRange
+        - pivotValues
+    schema:
+      type: object
+      additionalProperties: true
+      properties:
+        date:
+          type: string
+          format: date
+        creativeUrn:
+          type: string
+        impressions:
+          type:
+            - integer
+            - "null"
+        clicks:
+          type:
+            - integer
+            - "null"
+        costInLocalCurrency:
+          type:
+            - number
+            - "null"
+        costInUsd:
+          type:
+            - number
+            - "null"
+        landingPageClicks:
+          type:
+            - integer
+            - "null"
+        totalEngagements:
+          type:
+            - integer
+            - "null"
+        reactions:
+          type:
+            - integer
+            - "null"
+        comments:
+          type:
+            - integer
+            - "null"
+        shares:
+          type:
+            - integer
+            - "null"
+        follows:
+          type:
+            - integer
+            - "null"
+        videoViews:
+          type:
+            - integer
+            - "null"
+        videoStarts:
+          type:
+            - integer
+            - "null"
+        videoCompletions:
+          type:
+            - integer
+            - "null"
+        externalWebsiteConversions:
+          type:
+            - integer
+            - "null"
+        oneClickLeads:
+          type:
+            - integer
+            - "null"
+        oneClickLeadFormOpens:
+          type:
+            - integer
+            - "null"
+        opens:
+          type:
+            - integer
+            - "null"
+        sends:
+          type:
+            - integer
+            - "null"
