@@ -27,7 +27,7 @@
           "query": {
             "include_closed": "true",
             "subtasks": "true",
-            "date_updated_gt": "0"
+            "date_updated_gt": "946684800000"
           },
           "json": {
             "err": "Rate limit reached",
@@ -48,7 +48,7 @@
           "query": {
             "include_closed": "true",
             "subtasks": "true",
-            "date_updated_gt": "0"
+            "date_updated_gt": "946684800000"
           },
           "json": {
             "tasks": [
@@ -118,7 +118,7 @@
           "query": {
             "include_closed": "true",
             "subtasks": "true",
-            "date_updated_gt": "0",
+            "date_updated_gt": "946684800000",
             "page": "1"
           },
           "json": {
@@ -160,7 +160,7 @@
           "query": {
             "include_closed": "true",
             "subtasks": "true",
-            "date_updated_gt": "0",
+            "date_updated_gt": "946684800000",
             "page": "2"
           },
           "json": {

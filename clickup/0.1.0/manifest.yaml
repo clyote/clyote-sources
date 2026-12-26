@@ -38,6 +38,14 @@ description: |
   documentation says nothing of pages or of a largest answer for time entries, so compare the
   totals of a long range with ClickUp.
 
+  Only the entries of today's members are asked for: those of a person removed from the
+  workspace are not read, and a full refresh with `overwrite` drops them, so past hours go down.
+  An incremental load keeps the rows it already has. `time_entry_user_ids` only narrows the
+  members: an id of someone who is not one today is not asked for, and no error says so.
+
+  `start_date` is 2000-01-01 unless set. ClickUp says time entries are those of the last 30 days
+  when no date is given, and not what it does with a zero, so the first read does not send one.
+
   A deleted record is no longer listed, so an incremental load keeps its last row; a full refresh
   with `overwrite` drops it. Archived spaces, folders and lists are not asked for, and the
   documentation does not say what the task query does with their tasks or with archived tasks.
@@ -103,8 +111,8 @@ config_schema:
       pattern: "^[0-9]+$"
     time_entry_user_ids:
       description: >-
-        The ids of the users whose time entries are read, as texts. Without it, every member of
-        the workspace.
+        The ids of the members whose time entries are read, as texts. Without it, every member of
+        the workspace. An id of someone who is not a member today is not asked for.
       type: array
       items:
         type: string
@@ -116,7 +124,7 @@ config_schema:
         bounds a full refresh too.
       type: string
       pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
-      default: "1970-01-01T00:00:00Z"
+      default: "2000-01-01T00:00:00Z"
 base_url: "https://api.clickup.com/api/v2/"
 auth:
   type: selective

@@ -88,7 +88,7 @@
           "query": {
             "assignee": "12",
             "include_location_names": "true",
-            "start_date": "0"
+            "start_date": "946684800000"
           },
           "json": {
             "data": [
