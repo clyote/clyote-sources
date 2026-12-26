@@ -1,0 +1,673 @@
+{
+  "source": "gitlab",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "host": "gitlab.example.com",
+    "group": "example-group/tools",
+    "auth_mode": "token"
+  },
+  "secrets": {
+    "token": "FAKE-token-for-tests"
+  },
+  "streams": {
+    "issues": "incremental",
+    "merge_requests": "incremental",
+    "pipelines": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/issues",
+          "query": {
+            "non_archived": "false",
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "1970-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 9002,
+              "iid": 2,
+              "project_id": 101,
+              "title": "Issue 9002",
+              "description": null,
+              "state": "opened",
+              "issue_type": "issue",
+              "confidential": false,
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assignees": [],
+              "labels": [
+                "bug"
+              ],
+              "milestone": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-02T10:00:00.123Z",
+              "closed_at": null,
+              "web_url": "https://gitlab.example.com/i/9002"
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/groups/example-group%2Ftools/issues?non_archived=false&order_by=updated_at&sort=desc&per_page=100&updated_after=1970-01-01T00%3A00%3A00%2B00%3A00&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/issues",
+          "query": {
+            "non_archived": "false",
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "1970-01-01T00:00:00+00:00",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 9001,
+              "iid": 1,
+              "project_id": 102,
+              "title": "Issue 9001",
+              "description": null,
+              "state": "opened",
+              "issue_type": "issue",
+              "confidential": false,
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assignees": [],
+              "labels": [
+                "bug"
+              ],
+              "milestone": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-01T10:00:00.000+01:00",
+              "closed_at": null,
+              "web_url": "https://gitlab.example.com/i/9001"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/merge_requests",
+          "query": {
+            "non_archived": "false",
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "1970-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 7002,
+              "iid": 2,
+              "project_id": 101,
+              "title": "Change 7002",
+              "description": null,
+              "state": "opened",
+              "draft": false,
+              "source_branch": "topic",
+              "target_branch": "main",
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assignees": [],
+              "reviewers": [],
+              "labels": [],
+              "milestone": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-04T12:00:00.500Z",
+              "merged_at": null,
+              "closed_at": null,
+              "sha": "dddddddddddddddddddddddddddddddddddddddd"
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/groups/example-group%2Ftools/merge_requests?non_archived=false&order_by=updated_at&sort=desc&per_page=100&updated_after=1970-01-01T00%3A00%3A00%2B00%3A00&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/merge_requests",
+          "query": {
+            "non_archived": "false",
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "1970-01-01T00:00:00+00:00",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 7001,
+              "iid": 1,
+              "project_id": 101,
+              "title": "Change 7001",
+              "description": null,
+              "state": "merged",
+              "draft": false,
+              "source_branch": "topic",
+              "target_branch": "main",
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assignees": [],
+              "reviewers": [],
+              "labels": [],
+              "milestone": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-01T10:00:00.000Z",
+              "merged_at": "2026-03-01T10:00:00.000Z",
+              "closed_at": null,
+              "sha": "dddddddddddddddddddddddddddddddddddddddd"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 101,
+              "name": "parser",
+              "path": "parser",
+              "path_with_namespace": "example-group/tools/parser",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/groups/example-group%2Ftools/projects?include_subgroups=true&with_shared=false&order_by=id&sort=asc&per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 102,
+              "name": "site",
+              "path": "site",
+              "path_with_namespace": "example-group/tools/site",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/101/pipelines",
+          "query": {
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "1970-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 5002,
+              "iid": 2,
+              "project_id": 101,
+              "status": "running",
+              "source": "push",
+              "ref": "main",
+              "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "name": null,
+              "web_url": "https://gitlab.example.com/p/5002",
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-05T09:00:00.000Z"
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/projects/101/pipelines?order_by=updated_at&sort=desc&per_page=100&updated_after=1970-01-01T00%3A00%3A00%2B00%3A00&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/projects/101/pipelines",
+          "query": {
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "1970-01-01T00:00:00+00:00",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 5001,
+              "iid": 1,
+              "project_id": 101,
+              "status": "success",
+              "source": "push",
+              "ref": "main",
+              "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "name": null,
+              "web_url": "https://gitlab.example.com/p/5001",
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-04T09:00:00.000Z"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/102/pipelines",
+          "query": {
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "1970-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 5003,
+              "iid": 3,
+              "project_id": 102,
+              "status": "failed",
+              "source": "push",
+              "ref": "main",
+              "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "name": null,
+              "web_url": "https://gitlab.example.com/p/5003",
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-02-10T09:00:00.000Z"
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 9001,
+              "iid": 1,
+              "author_username": "sample-dev",
+              "state": "opened"
+            },
+            {
+              "id": 9002,
+              "iid": 2,
+              "state": "opened"
+            }
+          ]
+        },
+        "merge_requests": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 7001,
+              "state": "merged",
+              "author_username": "sample-dev"
+            },
+            {
+              "id": 7002,
+              "state": "opened"
+            }
+          ]
+        },
+        "pipelines": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 5001,
+              "status": "success"
+            },
+            {
+              "id": 5002,
+              "status": "running"
+            },
+            {
+              "id": 5003,
+              "project_id": 102,
+              "status": "failed"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/issues",
+          "query": {
+            "non_archived": "false",
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "2026-03-02T09:50:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 9002,
+              "iid": 2,
+              "project_id": 101,
+              "title": "Issue 9002",
+              "description": null,
+              "state": "closed",
+              "issue_type": "issue",
+              "confidential": false,
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assignees": [],
+              "labels": [
+                "bug"
+              ],
+              "milestone": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-06T10:00:00.000Z",
+              "closed_at": null,
+              "web_url": "https://gitlab.example.com/i/9002"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/merge_requests",
+          "query": {
+            "non_archived": "false",
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "2026-03-04T11:50:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 7002,
+              "iid": 2,
+              "project_id": 101,
+              "title": "Change 7002",
+              "description": null,
+              "state": "merged",
+              "draft": false,
+              "source_branch": "topic",
+              "target_branch": "main",
+              "author": {
+                "id": 7,
+                "username": "sample-dev",
+                "name": "Sample Dev"
+              },
+              "assignees": [],
+              "reviewers": [],
+              "labels": [],
+              "milestone": null,
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-06T11:00:00.000Z",
+              "merged_at": "2026-03-06T11:00:00.000Z",
+              "closed_at": null,
+              "sha": "dddddddddddddddddddddddddddddddddddddddd"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 101,
+              "name": "parser",
+              "path": "parser",
+              "path_with_namespace": "example-group/tools/parser",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ],
+          "response_headers": {
+            "Link": "<{base}/api/v4/groups/example-group%2Ftools/projects?include_subgroups=true&with_shared=false&order_by=id&sort=asc&per_page=100&page=2>; rel=\"next\""
+          }
+        },
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100",
+            "page": "2"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 102,
+              "name": "site",
+              "path": "site",
+              "path_with_namespace": "example-group/tools/site",
+              "description": null,
+              "visibility": "private",
+              "archived": false,
+              "default_branch": "main",
+              "created_at": "2026-01-05T10:00:00.000Z",
+              "last_activity_at": "2026-03-01T10:00:00.000Z",
+              "topics": [],
+              "namespace": {
+                "id": 9,
+                "full_path": "example-group/tools"
+              }
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/101/pipelines",
+          "query": {
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "2026-03-05T08:50:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 5002,
+              "iid": 2,
+              "project_id": 101,
+              "status": "success",
+              "source": "push",
+              "ref": "main",
+              "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "name": null,
+              "web_url": "https://gitlab.example.com/p/5002",
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-03-05T09:30:00.000Z"
+            }
+          ]
+        },
+        {
+          "path": "/api/v4/projects/102/pipelines",
+          "query": {
+            "order_by": "updated_at",
+            "sort": "desc",
+            "per_page": "100",
+            "updated_after": "2026-02-10T08:50:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-token-for-tests",
+            "Accept": "application/json"
+          },
+          "json": [
+            {
+              "id": 5003,
+              "iid": 3,
+              "project_id": 102,
+              "status": "failed",
+              "source": "push",
+              "ref": "main",
+              "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "name": null,
+              "web_url": "https://gitlab.example.com/p/5003",
+              "created_at": "2026-02-01T10:00:00.000Z",
+              "updated_at": "2026-02-10T09:00:00.000Z"
+            }
+          ]
+        }
+      ],
+      "rows": {
+        "issues": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 9001,
+              "state": "opened"
+            },
+            {
+              "id": 9002,
+              "state": "closed"
+            }
+          ]
+        },
+        "merge_requests": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 7001,
+              "state": "merged"
+            },
+            {
+              "id": 7002,
+              "state": "merged"
+            }
+          ]
+        },
+        "pipelines": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": 5001,
+              "status": "success"
+            },
+            {
+              "id": 5002,
+              "status": "success"
+            },
+            {
+              "id": 5003,
+              "status": "failed"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

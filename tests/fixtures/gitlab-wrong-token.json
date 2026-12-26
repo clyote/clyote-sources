@@ -1,0 +1,43 @@
+{
+  "source": "gitlab",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.host }}/"
+  ],
+  "config": {
+    "host": "gitlab.example.com",
+    "group": "example-group/tools",
+    "auth_mode": "token"
+  },
+  "secrets": {
+    "token": "FAKE-wrong-token"
+  },
+  "streams": {
+    "projects": "full_refresh"
+  },
+  "write_mode": "overwrite",
+  "runs": [
+    {
+      "fails": "401",
+      "exchanges": [
+        {
+          "path": "/api/v4/groups/example-group%2Ftools/projects",
+          "query": {
+            "include_subgroups": "true",
+            "with_shared": "false",
+            "order_by": "id",
+            "sort": "asc",
+            "per_page": "100"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-wrong-token"
+          },
+          "json": {
+            "message": "401 Unauthorized"
+          },
+          "status": 401
+        }
+      ]
+    }
+  ]
+}
