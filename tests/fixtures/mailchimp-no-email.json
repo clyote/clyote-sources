@@ -1,0 +1,163 @@
+{
+  "source": "mailchimp",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.server_prefix }}.api.mailchimp.com/"
+  ],
+  "config": {
+    "server_prefix": "us19",
+    "page_size": 10,
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "access_token": "FAKE-api-key-for-tests-us19"
+  },
+  "streams": {
+    "members": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/3.0/lists",
+          "query": {
+            "count": "10",
+            "offset": "0",
+            "sort_field": "date_created",
+            "sort_dir": "ASC",
+            "exclude_fields": "lists._links,_links"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "lists": [
+              {
+                "id": "fake000001",
+                "web_id": 1,
+                "name": "Sample news",
+                "date_created": "2026-01-02T09:00:00+00:00",
+                "list_rating": 3,
+                "double_optin": false,
+                "marketing_permissions": false,
+                "email_type_option": false,
+                "permission_reminder": "You signed up at example.com",
+                "contact": {
+                  "company": "Example Org"
+                },
+                "campaign_defaults": {
+                  "from_email": "news@example.com"
+                },
+                "stats": {
+                  "member_count": 2
+                }
+              }
+            ],
+            "total_items": 1
+          }
+        },
+        {
+          "path": "/3.0/lists/fake000001/members",
+          "query": {
+            "count": "10",
+            "offset": "0",
+            "sort_field": "last_changed",
+            "sort_dir": "DESC",
+            "exclude_fields": "members._links,_links",
+            "since_last_changed": "2026-01-01T00:00:00+00:00"
+          },
+          "headers": {
+            "Authorization": "Bearer FAKE-api-key-for-tests-us19"
+          },
+          "json": {
+            "members": [
+              {
+                "list_id": "fake000001",
+                "id": "",
+                "email_address": "",
+                "unique_email_id": "u2",
+                "contact_id": "000123",
+                "full_name": "Sample Contact",
+                "web_id": 2,
+                "email_type": "html",
+                "status": "subscribed",
+                "vip": false,
+                "member_rating": 2,
+                "language": "en",
+                "email_client": "",
+                "source": "API",
+                "timestamp_signup": "",
+                "timestamp_opt": "",
+                "last_changed": "2026-02-03T10:00:00+00:00",
+                "tags_count": 0,
+                "tags": [],
+                "merge_fields": {
+                  "FNAME": "Sample"
+                },
+                "interests": {},
+                "stats": {
+                  "avg_open_rate": 0
+                },
+                "location": {},
+                "sms_phone_number": "+12025550100"
+              },
+              {
+                "list_id": "fake000001",
+                "id": "",
+                "email_address": "",
+                "unique_email_id": "u1",
+                "contact_id": "1e5",
+                "full_name": "Sample Contact",
+                "web_id": 1,
+                "email_type": "html",
+                "status": "subscribed",
+                "vip": false,
+                "member_rating": 2,
+                "language": "en",
+                "email_client": "",
+                "source": "API",
+                "timestamp_signup": "2026-01-05T08:00:00+00:00",
+                "timestamp_opt": "",
+                "last_changed": "2026-02-02T09:00:00+00:00",
+                "tags_count": 0,
+                "tags": [],
+                "merge_fields": {
+                  "FNAME": "Sample"
+                },
+                "interests": {},
+                "stats": {
+                  "avg_open_rate": 0
+                },
+                "location": {},
+                "sms_phone_number": "+12025550100"
+              }
+            ],
+            "list_id": "fake000001",
+            "total_items": 2
+          }
+        }
+      ],
+      "rows": {
+        "members": {
+          "key": [
+            "list_id",
+            "contact_id"
+          ],
+          "rows": [
+            {
+              "list_id": "fake000001",
+              "contact_id": "000123",
+              "web_id": 2
+            },
+            {
+              "list_id": "fake000001",
+              "contact_id": "1e5",
+              "web_id": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

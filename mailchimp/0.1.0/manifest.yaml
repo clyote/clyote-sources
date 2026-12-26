@@ -19,8 +19,12 @@ description: |
   show `api.mailchimp.com` with no prefix and do not say how a key names its data centre.
 
   `lists` is the audiences. `members` is the contacts of every audience, one row for each
-  contact of an audience, with the key `list_id` and `id`; `id` is a hash of the email address
-  in lower case. `archived_members` asks for the archived contacts of each audience, since the
+  contact of an audience, with the key `list_id` and `contact_id`. The `id` of a contact is a
+  hash of its email address in lower case, and Mailchimp says that there may come to be
+  contacts without one, so the key is `contact_id`, which it describes as not resting on the
+  address. The documentation does not promise that every contact carries it: an
+  `append_deduped` load stops with an error at a contact without a `contact_id`, rather than
+  join two contacts in one row. `archived_members` asks for the archived contacts of each audience, since the
   documentation does not say whether the list without a status holds them. `reports` has the
   report of each campaign that Mailchimp has one for.
 
@@ -34,8 +38,8 @@ description: |
   Deletions. A contact deleted for good, or a deleted campaign or audience, is no longer listed,
   and nothing says so: in an incremental load its row stays. A contact that is archived may stay
   in `members` with its old values: `archived_members` says which are archived. A full refresh
-  with `overwrite` drops what is gone. Since `id` comes from the email address, a changed address
-  can appear as a new row beside the old one.
+  with `overwrite` drops what is gone. The documentation does not say whether `contact_id` stays
+  when the address of a contact changes; if it does not, the old row stays beside the new one.
 
   Limits. An account takes 10 requests at once for each user, and Mailchimp says that going past
   its limits can get API access disabled; the manifest keeps at most 4 in flight and waits on
@@ -206,7 +210,7 @@ streams:
       - members
     primary_key:
       - list_id
-      - id
+      - contact_id
     partitions:
       resolve:
         parent_stream: lists
@@ -230,6 +234,11 @@ streams:
       start_param: since_last_changed
     transformations:
       add_fields:
+        # An empty key is written as null: a deduplicated load then fails and joins no rows.
+        contact_id:
+          value: >-
+            {{ record.contact_id if record.contact_id else none }}
+          value_type: string
         timestamp_signup:
           value: >-
             {{ record.timestamp_signup if record.timestamp_signup else none }}
@@ -355,7 +364,7 @@ streams:
       - members
     primary_key:
       - list_id
-      - id
+      - contact_id
     partitions:
       resolve:
         parent_stream: lists
@@ -369,6 +378,11 @@ streams:
       page_size: "{{ config.page_size }}"
     transformations:
       add_fields:
+        # An empty key is written as null: a deduplicated load then fails and joins no rows.
+        contact_id:
+          value: >-
+            {{ record.contact_id if record.contact_id else none }}
+          value_type: string
         timestamp_signup:
           value: >-
             {{ record.timestamp_signup if record.timestamp_signup else none }}
