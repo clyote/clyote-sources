@@ -21,6 +21,7 @@ In a fixture, each run lists the requests expected, in order, and the answer to 
 - `{today}`, `{today-7}` and `{today-7:ymd}` are dates counted from the day of the run, in UTC, for a manifest that reads up to the present. `{today-7:unix}` is the second that day begins, and `"{today-7:unix_number}"`, quotes included, becomes the same as a number.
 - `ignore_query` lists query parameters that must be sent with any value, such as the present time as the end of a window.
 - `"without_rotation": true` runs a manifest that has `rotate: true` without that line, because Clyote stores a rotated refresh token only in Google Secret Manager. Keep a second fixture that runs the manifest as published and expects it to fail before any request.
+- A query parameter that is sent once for each value, such as `id=a&id=b`, is expected as a list, `"id": ["a", "b"]`.
 - A fixture whose manifest needs a newer Clyote than the binary given is skipped, and the output says so.
 
 ## An API version with an end

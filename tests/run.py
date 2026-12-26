@@ -100,6 +100,23 @@ def body_differences(label, sent, wanted, ignored):
     return found
 
 
+def query_of(text, wanted):
+    """The parameters sent, and whether one was sent twice that the fixture does not list.
+
+    A parameter whose expected value is a list is sent once for each item, in that order."""
+    sent = {}
+    for name, value in parse_qsl(text, keep_blank_values=True):
+        sent.setdefault(name, []).append(value)
+    query, twice = {}, False
+    for name, values in sent.items():
+        if isinstance(wanted.get(name), list):
+            query[name] = values
+        else:
+            query[name] = values[-1]
+            twice = twice or len(values) > 1
+    return query, twice
+
+
 def differences(expected, method, target, headers, body):
     """What the request has that the expected exchange does not, one line each."""
     url = urlsplit(target)
@@ -108,9 +125,8 @@ def differences(expected, method, target, headers, body):
         found.append(f"method {method}")
     if url.path != expected["path"]:
         found.append(f"path {url.path}, expected {expected['path']}")
-    pairs = parse_qsl(url.query, keep_blank_values=True)
-    query = dict(pairs)
-    if len(pairs) != len(query):
+    query, twice = query_of(url.query, expected.get("query", {}))
+    if twice:
         found.append("a query parameter is sent twice")
     found += body_differences("query", query, expected.get("query", {}), expected.get("ignore_query", []))
     for name, value in expected.get("headers", {}).items():

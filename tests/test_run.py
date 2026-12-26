@@ -94,6 +94,19 @@ class Rotation(unittest.TestCase):
         self.assertIn("quickbooks-local-secret", lines)
 
 
+class Queries(unittest.TestCase):
+    def sent(self, wanted, query):
+        return run.differences({"path": "/q", "query": wanted}, "GET", "/q?" + query, {}, "")
+
+    def test_a_list_is_one_parameter_for_each_item_in_order(self):
+        self.assertEqual(self.sent({"id": ["a", "b"]}, "id=a&id=b"), [])
+        self.assertEqual(len(self.sent({"id": ["a", "b"]}, "id=b&id=a")), 1)
+        self.assertEqual(len(self.sent({"id": ["a", "b"]}, "id=a")), 1)
+
+    def test_a_parameter_sent_twice_fails_unless_it_is_a_list(self):
+        self.assertIn("a query parameter is sent twice", self.sent({"id": "a"}, "id=a&id=a"))
+
+
 class Secrets(unittest.TestCase):
     def test_the_throwaway_key_is_made_and_named_as_fake(self):
         with tempfile.TemporaryDirectory() as temporary:
