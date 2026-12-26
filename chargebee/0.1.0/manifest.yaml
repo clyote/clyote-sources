@@ -21,16 +21,22 @@ description: |
       sync_mode: incremental
       write_mode: append_deduped
 
-  The first seven ask for `updated_at[after]` and `events` for `occurred_at[after]`. A run starts
+  The first seven filter on `updated_at[after]` and `events` on `occurred_at[after]`. A run starts
   five minutes before the newest time it has seen, the overlap Chargebee suggests, so records
   come again and `append_deduped` keeps one row each. Lists are eventually consistent: a change
   that takes more than five minutes to appear in a list can be missed until the record changes
   again.
 
-  `start_date` bounds a full refresh too. Chargebee sets `updated_at` only on records changed
-  after 2016-09-28, so a record untouched since then is very likely not returned by a list
-  filtered on it: compare the counts on an old site. Do not set `start_date` before 2002: the
-  filter takes a ten-digit number of seconds.
+  Left at its default, `start_date` sends no time filter: a first load and a full refresh bring
+  every record, and an incremental run filters from its saved time. Set it to read only what
+  was updated after it; it then bounds a full refresh too. Chargebee sets `updated_at` only on
+  records changed after 2016-09-28, so a record untouched since then is very likely not
+  returned by a list filtered on it. Where `sort_by[asc]=updated_at` puts such a record, or
+  whether it keeps it at all, is not documented: compare the counts on an old site. Do not set
+  `start_date` between 1970 and 2002: the filter takes a ten-digit number of seconds.
+
+  An incremental load that has no saved time and reads no record with `updated_at` at all
+  fails when it commits: keep such a stream on `full_refresh`.
 
   Changes that do not move `updated_at` are not seen by an incremental load. Chargebee says so of
   the invoice fields `next_retry_at`, `dunning_status` and `has_advance_charges`. A full refresh
@@ -103,10 +109,11 @@ config_schema:
       secret: true
     start_date:
       description: >-
-        Read records updated (events: occurred) after this UTC time. It bounds a full refresh too.
+        Read records updated (events: occurred) after this UTC time, in a full refresh too. Left
+        at the default, no time filter is sent and every record is read.
       type: string
-      pattern: '^20(0[2-9]|[1-9][0-9])-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
-      default: "2010-01-01T00:00:00Z"
+      pattern: '^(1970-01-01T00:00:00Z|20(0[2-9]|[1-9][0-9])-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$'
+      default: "1970-01-01T00:00:00Z"
 base_url: "https://{{ config.site }}.chargebee.com/api/v2/"
 auth:
   type: basic
@@ -149,6 +156,8 @@ streams:
       limit: "100"
       include_deleted: "true"
       "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -170,7 +179,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "updated_at[after]"
       oldest_first: true
     schema:
       type: object
@@ -283,6 +291,8 @@ streams:
       limit: "100"
       include_deleted: "true"
       "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -304,7 +314,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "updated_at[after]"
       oldest_first: true
     schema:
       type: object
@@ -453,6 +462,8 @@ streams:
       limit: "100"
       include_deleted: "true"
       "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -474,7 +485,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "updated_at[after]"
       oldest_first: true
     schema:
       type: object
@@ -627,6 +637,8 @@ streams:
       limit: "100"
       include_deleted: "true"
       "sort_by[asc]": date
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -648,7 +660,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "updated_at[after]"
     schema:
       type: object
       additionalProperties: true
@@ -776,6 +787,8 @@ streams:
       limit: "100"
       include_deleted: "true"
       "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -797,7 +810,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "updated_at[after]"
       oldest_first: true
     schema:
       type: object
@@ -917,6 +929,8 @@ streams:
     params:
       limit: "100"
       "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -938,7 +952,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "updated_at[after]"
       oldest_first: true
     schema:
       type: object
@@ -1022,6 +1035,8 @@ streams:
     params:
       limit: "100"
       "sort_by[asc]": updated_at
+      "updated_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -1043,7 +1058,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "updated_at[after]"
       oldest_first: true
     schema:
       type: object
@@ -1159,6 +1173,8 @@ streams:
     params:
       limit: "100"
       "sort_by[asc]": occurred_at
+      "occurred_at[after]": >-
+        {{ stream_interval.start_time if stream_interval.start_time != '0' else '' }}
     records_path:
       - list
     transformations:
@@ -1180,7 +1196,6 @@ streams:
         datetime: "{{ config.start_date }}"
         format: "%Y-%m-%dT%H:%M:%SZ"
       lookback: PT5M
-      start_param: "occurred_at[after]"
       oldest_first: true
     schema:
       type: object

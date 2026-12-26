@@ -5,8 +5,7 @@
     "https://{{ config.site }}.chargebee.com/"
   ],
   "config": {
-    "site": "example-test",
-    "start_date": "2026-01-01T00:00:00Z"
+    "site": "example-test"
   },
   "secrets": {
     "api_key": "FAKE-read-only-key-for-tests"
@@ -30,7 +29,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
@@ -38,6 +36,17 @@
           },
           "json": {
             "list": [
+              {
+                "customer": {
+                  "id": "cust_FAKE_OLD",
+                  "object": "customer",
+                  "email": "buyer0@example.com",
+                  "first_name": "Sample",
+                  "last_name": "Buyer 1",
+                  "deleted": false,
+                  "created_at": 1400000000
+                }
+              },
               {
                 "customer": {
                   "id": "cust_FAKE1",
@@ -63,7 +72,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
@@ -97,7 +105,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
@@ -132,7 +139,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "date",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
@@ -158,7 +164,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
@@ -184,8 +189,7 @@
           "path": "/api/v2/items",
           "query": {
             "limit": "100",
-            "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600"
+            "sort_by[asc]": "updated_at"
           },
           "headers": {
             "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
@@ -208,8 +212,7 @@
           "path": "/api/v2/item_prices",
           "query": {
             "limit": "100",
-            "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600"
+            "sort_by[asc]": "updated_at"
           },
           "headers": {
             "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
@@ -232,8 +235,7 @@
           "path": "/api/v2/events",
           "query": {
             "limit": "100",
-            "sort_by[asc]": "occurred_at",
-            "occurred_at[after]": "1767225600"
+            "sort_by[asc]": "occurred_at"
           },
           "headers": {
             "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
@@ -265,6 +267,9 @@
           "rows": [
             {
               "id": "cust_FAKE1"
+            },
+            {
+              "id": "cust_FAKE_OLD"
             }
           ]
         },

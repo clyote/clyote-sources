@@ -5,8 +5,7 @@
     "https://{{ config.site }}.chargebee.com/"
   ],
   "config": {
-    "site": "example-test",
-    "start_date": "2026-01-01T00:00:00Z"
+    "site": "example-test"
   },
   "secrets": {
     "api_key": "FAKE-read-only-key-for-tests"
@@ -24,7 +23,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
@@ -44,7 +42,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
@@ -78,7 +75,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true",
             "offset": "[\"1779999000000\",\"100000001\"]"
           },
@@ -112,7 +108,6 @@
           "query": {
             "limit": "100",
             "sort_by[asc]": "updated_at",
-            "updated_at[after]": "1767225600",
             "include_deleted": "true"
           },
           "headers": {
