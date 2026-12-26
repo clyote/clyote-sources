@@ -1,0 +1,293 @@
+{
+  "source": "chargebee",
+  "version": "0.1.0",
+  "hosts": [
+    "https://{{ config.site }}.chargebee.com/"
+  ],
+  "config": {
+    "site": "example-test",
+    "start_date": "2026-01-01T00:00:00Z"
+  },
+  "secrets": {
+    "api_key": "FAKE-read-only-key-for-tests"
+  },
+  "streams": {
+    "customers": "incremental",
+    "invoices": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/customers",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at",
+            "updated_at[after]": "1767225600",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "api_error_code": "api_request_limit_exceeded",
+            "http_status_code": 429
+          },
+          "status": 429,
+          "response_headers": {
+            "Retry-After": "1"
+          }
+        },
+        {
+          "path": "/api/v2/customers",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at",
+            "updated_at[after]": "1767225600",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "customer": {
+                  "id": "cust_FAKE1",
+                  "object": "customer",
+                  "email": "buyer1@example.com",
+                  "first_name": "Sample",
+                  "last_name": "Buyer 1",
+                  "deleted": false,
+                  "created_at": 1779995000,
+                  "updated_at": 1779999000,
+                  "resource_version": 1779999000000
+                },
+                "card": {
+                  "object": "card",
+                  "customer_id": "cust_FAKE1"
+                }
+              }
+            ],
+            "next_offset": "[\"1779999000000\",\"100000001\"]"
+          }
+        },
+        {
+          "path": "/api/v2/customers",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at",
+            "updated_at[after]": "1767225600",
+            "include_deleted": "true",
+            "offset": "[\"1779999000000\",\"100000001\"]"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "customer": {
+                  "id": "cust_FAKE2",
+                  "object": "customer",
+                  "email": "buyer2@example.com",
+                  "first_name": "Sample",
+                  "last_name": "Buyer 2",
+                  "deleted": false,
+                  "created_at": 1779995000,
+                  "updated_at": 1780000000,
+                  "resource_version": 1780000000000
+                },
+                "card": {
+                  "object": "card",
+                  "customer_id": "cust_FAKE2"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/invoices",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at",
+            "updated_at[after]": "1767225600",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "invoice": {
+                  "id": "inv_FAKE1",
+                  "object": "invoice",
+                  "customer_id": "cust_FAKE1",
+                  "status": "payment_due",
+                  "total": 2500,
+                  "amount_due": 2500,
+                  "amount_paid": 0,
+                  "currency_code": "USD",
+                  "date": 1779996000,
+                  "recurring": true,
+                  "exchange_rate": 1.0,
+                  "line_items": [],
+                  "deleted": false,
+                  "updated_at": 1779999500,
+                  "resource_version": 1779999500000
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cust_FAKE1",
+              "email": "buyer1@example.com"
+            },
+            {
+              "id": "cust_FAKE2"
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "inv_FAKE1",
+              "status": "payment_due"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "path": "/api/v2/customers",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at",
+            "updated_at[after]": "1779999700",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "customer": {
+                  "id": "cust_FAKE2",
+                  "object": "customer",
+                  "email": "buyer2@example.com",
+                  "first_name": "Sample",
+                  "last_name": "Buyer 2",
+                  "deleted": false,
+                  "created_at": 1779995000,
+                  "updated_at": 1780000000,
+                  "resource_version": 1780000000000
+                },
+                "card": {
+                  "object": "card",
+                  "customer_id": "cust_FAKE2"
+                }
+              },
+              {
+                "customer": {
+                  "id": "cust_FAKE1",
+                  "object": "customer",
+                  "email": "buyer1@example.com",
+                  "first_name": "Sample",
+                  "last_name": "Buyer 1",
+                  "deleted": true,
+                  "created_at": 1779995000,
+                  "updated_at": 1780000100,
+                  "resource_version": 1780000100000
+                },
+                "card": {
+                  "object": "card",
+                  "customer_id": "cust_FAKE1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "path": "/api/v2/invoices",
+          "query": {
+            "limit": "100",
+            "sort_by[asc]": "updated_at",
+            "updated_at[after]": "1779999200",
+            "include_deleted": "true"
+          },
+          "headers": {
+            "Authorization": "Basic RkFLRS1yZWFkLW9ubHkta2V5LWZvci10ZXN0czo="
+          },
+          "json": {
+            "list": [
+              {
+                "invoice": {
+                  "id": "inv_FAKE1",
+                  "object": "invoice",
+                  "customer_id": "cust_FAKE1",
+                  "status": "paid",
+                  "total": 2500,
+                  "amount_due": 0,
+                  "amount_paid": 2500,
+                  "currency_code": "USD",
+                  "date": 1779996000,
+                  "recurring": true,
+                  "exchange_rate": 1.0,
+                  "line_items": [],
+                  "deleted": false,
+                  "updated_at": 1780000200,
+                  "resource_version": 1780000200000
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "rows": {
+        "customers": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "cust_FAKE1",
+              "deleted": true
+            },
+            {
+              "id": "cust_FAKE2",
+              "deleted": false
+            }
+          ]
+        },
+        "invoices": {
+          "key": [
+            "id"
+          ],
+          "rows": [
+            {
+              "id": "inv_FAKE1",
+              "status": "paid",
+              "amount_paid": 2500
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
