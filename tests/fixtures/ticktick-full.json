@@ -15,7 +15,6 @@
     "project_groups": "full_refresh",
     "tags": "full_refresh",
     "tasks": "full_refresh",
-    "inbox_tasks": "full_refresh",
     "completed_tasks": "full_refresh"
   },
   "write_mode": "overwrite",
@@ -248,40 +247,6 @@
         },
         {
           "method": "POST",
-          "path": "/open/v1/task/filter",
-          "headers": {
-            "Authorization": "Bearer FAKE-api-token-for-tests"
-          },
-          "body_json": {
-            "projectIds": [
-              "inbox"
-            ],
-            "status": [
-              0
-            ]
-          },
-          "json": [
-            {
-              "id": "task-003",
-              "projectId": "inbox-of-sample-user",
-              "title": "Sample task 3",
-              "status": 0,
-              "priority": 1,
-              "isAllDay": false,
-              "timeZone": "America/Los_Angeles",
-              "tags": [
-                "work"
-              ],
-              "startDate": "2026-03-05T09:00:00+0000",
-              "dueDate": "2026-03-06T09:00:00.000+0000",
-              "items": [],
-              "kind": "TEXT",
-              "sortOrder": -1099511627776
-            }
-          ]
-        },
-        {
-          "method": "POST",
           "path": "/open/v1/task/completed",
           "headers": {
             "Authorization": "Bearer FAKE-api-token-for-tests"
@@ -366,17 +331,6 @@
             {
               "id": "task-002",
               "priority": 5
-            }
-          ]
-        },
-        "inbox_tasks": {
-          "key": [
-            "id"
-          ],
-          "rows": [
-            {
-              "id": "task-003",
-              "projectId": "inbox-of-sample-user"
             }
           ]
         },

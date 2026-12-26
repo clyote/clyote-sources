@@ -13,14 +13,10 @@ description: |
   An application that serves other people gets a token through OAuth 2 with the scope
   `tasks:read`; this manifest sends that token the same way, but does not run the OAuth flow, and
   the documentation describes no refresh token. Both kinds can be revoked. This manifest only
-  reads; two of its streams read with a `POST`, which changes nothing.
+  reads; `completed_tasks` reads with a `POST`, which changes nothing.
 
   `tasks` holds the open tasks of each project in the list of projects, one request for each
-  project. `inbox_tasks` holds the open tasks of the inbox, which the list of projects does not
-  include. It asks the task filter for the project `inbox`: the documentation gives that name
-  for the list of undone tasks and not for the filter, so this stream is the least certain one;
-  compare it with your inbox once. The filter answers at most 200 tasks and has no pages: when it
-  answers 200 the run stops with an error, and you can leave `inbox_tasks` out.
+  project. The list does not include the inbox, so the open tasks of the inbox are not read.
 
   A run makes 100 requests by default: with more than about 80 projects, raise the limit of the
   Pipeline (`limits`) or leave `tasks` out.
@@ -50,8 +46,11 @@ description: |
   so leave out a stream with nothing to read, or set `reject_empty_overwrite: false` in the
   destination's config.
 
-  Not covered: the columns and members of projects, comments, habits, focus records, countdowns,
-  and the Chinese service Dida365.
+  Not covered: the open tasks of the inbox, because the documentation describes no request that
+  lists them all: the inbox is not in the list of projects, its name `inbox` is given only for
+  the undone tasks of a range of at most 14 days, and the task filter, which answers at most 200
+  tasks, does not say that it takes that name. Also not covered: the columns and members of
+  projects, comments, habits, focus records, countdowns, and the Chinese service Dida365.
 
   Written from the public documentation, without access to an account. Never run against the
   live service. Tell us what you find. The page read:
@@ -224,143 +223,6 @@ streams:
         parent_key: id
         param: project_id
         inject_into: path
-    schema:
-      type: object
-      additionalProperties: true
-      properties:
-        id:
-          type:
-            - string
-            - "null"
-        projectId:
-          type:
-            - string
-            - "null"
-        parentId:
-          type:
-            - string
-            - "null"
-        title:
-          type:
-            - string
-            - "null"
-        content:
-          type:
-            - string
-            - "null"
-        desc:
-          type:
-            - string
-            - "null"
-        kind:
-          type:
-            - string
-            - "null"
-        status:
-          type:
-            - integer
-            - "null"
-        priority:
-          type:
-            - integer
-            - "null"
-        isAllDay:
-          type:
-            - boolean
-            - "null"
-        startDate:
-          type:
-            - string
-            - "null"
-        dueDate:
-          type:
-            - string
-            - "null"
-        completedTime:
-          type:
-            - string
-            - "null"
-        timeZone:
-          type:
-            - string
-            - "null"
-        repeatFlag:
-          type:
-            - string
-            - "null"
-        repeatFrom:
-          type:
-            - string
-            - "null"
-        reminders:
-          type:
-            - array
-            - "null"
-          items:
-            type: string
-        tags:
-          type:
-            - array
-            - "null"
-          items:
-            type: string
-        items:
-          type:
-            - array
-            - "null"
-          items:
-            type: object
-        assigneeUsername:
-          type:
-            - string
-            - "null"
-        focusSummaries:
-          type:
-            - array
-            - "null"
-          items:
-            type: object
-        sortOrder:
-          type:
-            - integer
-            - "null"
-        etag:
-          type:
-            - string
-            - "null"
-  - name: inbox_tasks
-    path: task/filter
-    method: POST
-    body:
-      projectIds:
-        - inbox
-      status:
-        - 0
-    records_path: []
-    primary_key:
-      - id
-    retry:
-      max_attempts: 6
-      max_total_wait_seconds: 300
-      backoff:
-        - from_header:
-            header: Retry-After
-            max_wait_seconds: 120
-        - exponential:
-            factor: 1
-            jitter_seconds: 0.5
-      rules:
-        - action: retry
-          http_codes:
-            - 429
-            - 500
-            - 502
-            - 503
-            - 504
-        - action: fail
-          predicate: "{{ response is sequence and response | length >= 200 }}"
-          error_message: >-
-            TickTick answered 200 inbox tasks, the most one request returns, so some may be missing.
     schema:
       type: object
       additionalProperties: true
