@@ -1,0 +1,490 @@
+{
+  "source": "google-search-console",
+  "version": "0.1.0",
+  "hosts": [
+    "https://www.googleapis.com/",
+    "https://oauth2.googleapis.com/"
+  ],
+  "config": {
+    "site_url": "https://www.example.com/",
+    "start_date": "{today-9}",
+    "lookback_days": 1
+  },
+  "secrets": {
+    "service_account_key": {
+      "type": "service_account",
+      "project_id": "example-project",
+      "private_key_id": "FAKE-key-id",
+      "private_key": "{fake_rsa_key}",
+      "client_email": "reader@example-project.iam.gserviceaccount.com",
+      "token_uri": "https://oauth2.googleapis.com/token"
+    }
+  },
+  "streams": {
+    "search_by_query": "incremental"
+  },
+  "write_mode": "append_deduped",
+  "runs": [
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-9}",
+            "endDate": "{today-9}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-9}",
+                  "example shop"
+                ],
+                "clicks": 1,
+                "impressions": 10,
+                "ctr": 0.1,
+                "position": 3
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-8}",
+            "endDate": "{today-8}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-7}",
+            "endDate": "{today-7}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-6}",
+            "endDate": "{today-6}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-5}",
+            "endDate": "{today-5}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-5}",
+                  "example shop"
+                ],
+                "clicks": 2,
+                "impressions": 20,
+                "ctr": 0.1,
+                "position": 3
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-3}",
+            "endDate": "{today-3}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-2}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        }
+      ],
+      "rows": {
+        "search_by_query": {
+          "key": [
+            "date",
+            "query"
+          ],
+          "rows": [
+            {
+              "site_url": "https://www.example.com/",
+              "search_type": "web",
+              "date": "{today-9}",
+              "query": "example shop",
+              "clicks": 1,
+              "impressions": 10,
+              "ctr": 0.1,
+              "position": 3
+            },
+            {
+              "site_url": "https://www.example.com/",
+              "search_type": "web",
+              "date": "{today-5}",
+              "query": "example shop",
+              "clicks": 2,
+              "impressions": 20,
+              "ctr": 0.1,
+              "position": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "exchanges": [
+        {
+          "method": "POST",
+          "path": "/token",
+          "form": {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer"
+          },
+          "ignore": [
+            "assertion"
+          ],
+          "absent_headers": [
+            "Authorization"
+          ],
+          "json": {
+            "access_token": "FAKE-issued-token-for-tests",
+            "token_type": "Bearer",
+            "expires_in": 3599
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-6}",
+            "endDate": "{today-6}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-5}",
+            "endDate": "{today-5}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-5}",
+                  "example shop"
+                ],
+                "clicks": 3,
+                "impressions": 30,
+                "ctr": 0.1,
+                "position": 2
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-4}",
+            "endDate": "{today-4}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "rows": [
+              {
+                "keys": [
+                  "{today-4}",
+                  "example shop"
+                ],
+                "clicks": 4,
+                "impressions": 40,
+                "ctr": 0.1,
+                "position": 2
+              }
+            ],
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-3}",
+            "endDate": "{today-3}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/webmasters/v3/sites/https%3A%2F%2Fwww.example.com%2F/searchAnalytics/query",
+          "headers": {
+            "Authorization": "Bearer FAKE-issued-token-for-tests"
+          },
+          "body_json": {
+            "startDate": "{today-2}",
+            "endDate": "{today-2}",
+            "dimensions": [
+              "date",
+              "query"
+            ],
+            "type": "web",
+            "dataState": "final",
+            "aggregationType": "byProperty",
+            "rowLimit": 25000,
+            "startRow": 0
+          },
+          "json": {
+            "responseAggregationType": "byProperty"
+          }
+        }
+      ],
+      "rows": {
+        "search_by_query": {
+          "key": [
+            "date",
+            "query"
+          ],
+          "rows": [
+            {
+              "site_url": "https://www.example.com/",
+              "search_type": "web",
+              "date": "{today-9}",
+              "query": "example shop",
+              "clicks": 1,
+              "impressions": 10,
+              "ctr": 0.1,
+              "position": 3
+            },
+            {
+              "site_url": "https://www.example.com/",
+              "search_type": "web",
+              "date": "{today-5}",
+              "query": "example shop",
+              "clicks": 3,
+              "impressions": 30,
+              "ctr": 0.1,
+              "position": 2
+            },
+            {
+              "site_url": "https://www.example.com/",
+              "search_type": "web",
+              "date": "{today-4}",
+              "query": "example shop",
+              "clicks": 4,
+              "impressions": 40,
+              "ctr": 0.1,
+              "position": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
