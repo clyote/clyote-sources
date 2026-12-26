@@ -111,14 +111,14 @@ class Dates(unittest.TestCase):
 
 class Versions(unittest.TestCase):
     def test_a_manifest_that_needs_a_newer_clyote_is_not_run(self):
-        manifest = "id: orders\nversion: 0.1.0\nmin_clyote: 0.4.4\n"
-        self.assertEqual(run.too_old(manifest, (0, 4, 2)), "needs Clyote 0.4.4, this is 0.4.2")
+        manifest = "id: orders\nversion: 0.1.0\nmin_clyote: 0.1.4\n"
+        self.assertEqual(run.too_old(manifest, (0, 1, 2)), "needs Clyote 0.1.4, this is 0.1.2")
         self.assertIsNone(run.too_old(manifest, (0, 4, 4)))
         self.assertIsNone(run.too_old(manifest, (0, 10, 0)))
-        self.assertIsNone(run.too_old("id: orders\n", (0, 4, 2)))
+        self.assertIsNone(run.too_old("id: orders\n", (0, 1, 2)))
 
     def test_the_version_is_read_from_what_the_binary_says(self):
-        self.assertEqual(run.version_of("clyote 0.4.2\n"), (0, 4, 2))
+        self.assertEqual(run.version_of("clyote 0.1.2\n"), (0, 1, 2))
         self.assertIsNone(run.version_of("no version"))
 
 
