@@ -12,6 +12,13 @@ clyote update                                                                  #
 
 `create pipeline` brings the source by itself, and the Pipeline names the version it uses: `manifest: official:usgs-earthquakes@0.1.0`. Change that line to move to another version. The files are kept in the project, so a run downloads nothing. To write your own manifest from one of these: `clyote create manifest my-stripe --from official:stripe`.
 
+To look at the rows first, with no Pipeline and nothing written in your folder (Clyote 0.1.3 or later):
+
+```sh
+clyote run --source usgs-earthquakes --sample
+clyote query --source usgs-earthquakes --sample "SELECT * FROM earthquakes LIMIT 10"
+```
+
 Clyote 0.1.2 or later is needed. It reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
 
 ## The APIs
