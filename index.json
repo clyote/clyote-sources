@@ -208,7 +208,7 @@
     },
     "github": {
       "stability": "experimental",
-      "experimental_reason": "it was run against the live service without a token only, never signed in.",
+      "experimental_reason": "signed in with a token, only the issues and commits of public repositories were read from the live service.",
       "versions": [
         {
           "version": "0.1.0",
