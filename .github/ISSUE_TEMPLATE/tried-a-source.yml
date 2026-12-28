@@ -10,7 +10,7 @@ body:
 
         ```sh
         clyote show source <source>      # the values and keys it asks for
-        clyote sample source <source>    # add --source-value NAME=VALUE for each value it asks for
+        clyote run source <source> --sample    # add --source-value NAME=VALUE for each value it asks for
         ```
 
         A missing key is asked for at the terminal and is not shown.

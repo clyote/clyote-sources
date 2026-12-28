@@ -15,7 +15,7 @@ clyote update                                                                  #
 To look at the rows first, with no Pipeline and nothing written in your folder:
 
 ```sh
-clyote sample source usgs-earthquakes
+clyote run source usgs-earthquakes --sample
 clyote query source usgs-earthquakes --sample "SELECT * FROM raw.earthquakes LIMIT 10"
 ```
 
@@ -29,7 +29,7 @@ Most of these sources were written from the public documentation of the API and 
 
 ```sh
 clyote show source notion      # the values and keys it asks for
-clyote sample source notion    # a few rows, written to no destination
+clyote run source notion --sample    # a few rows, written to no destination
 ```
 
 Then [say what happened](https://github.com/clyote/clyote-sources/issues/new?template=tried-a-source.yml), also when all went well. Never paste a key or somebody's data. A fix, or a new API, is one YAML file and needs no Rust: [CONTRIBUTING.md](CONTRIBUTING.md) says how.
