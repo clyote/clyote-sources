@@ -1,0 +1,28 @@
+name: Ask for a source
+description: An API you would like to load with Clyote.
+title: "Source: <name of the API>"
+labels: ["new source"]
+body:
+  - type: input
+    id: docs
+    attributes:
+      label: The page that documents the API
+      placeholder: https://…
+    validations:
+      required: true
+  - type: textarea
+    id: streams
+    attributes:
+      label: What you want to read
+      description: The lists that matter to you, such as orders and customers.
+    validations:
+      required: true
+  - type: dropdown
+    id: account
+    attributes:
+      label: Can you try it with an account of yours?
+      options:
+        - "Yes"
+        - "No"
+    validations:
+      required: true

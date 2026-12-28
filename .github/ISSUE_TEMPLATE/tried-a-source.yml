@@ -1,0 +1,61 @@
+name: I tried a source with a real account
+description: It worked, or it did not. Both help, because most sources were only checked against synthetic answers.
+title: "Tried: <source>"
+labels: ["tried"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Look at a few rows, with nothing written to a destination:
+
+        ```sh
+        clyote show source <source>      # the values and keys it asks for
+        clyote sample source <source>    # add --source-value NAME=VALUE for each value it asks for
+        ```
+
+        A missing key is asked for at the terminal and is not shown.
+
+        **Never paste a key, or rows with somebody's data.** Column names, counts and error codes are enough.
+  - type: input
+    id: source
+    attributes:
+      label: Source and version
+      placeholder: notion 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: What happened
+      options:
+        - Every stream I tried worked
+        - Some streams worked
+        - None worked
+    validations:
+      required: true
+  - type: textarea
+    id: streams
+    attributes:
+      label: The streams you tried
+      description: For each, whether rows came, and what looked wrong. An error code such as CLY-SOURCE-… helps most.
+      placeholder: |
+        users: 40 rows, as expected
+        pages: CLY-…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Clyote
+      description: What `clyote --version` prints.
+    validations:
+      required: true
+  - type: dropdown
+    id: more
+    attributes:
+      label: Would you send the fix yourself?
+      description: A fix is a new version folder with a changed YAML file; CONTRIBUTING.md says how.
+      options:
+        - "No"
+        - "Yes, with some help"
+        - "Yes"

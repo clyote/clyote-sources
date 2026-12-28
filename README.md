@@ -23,6 +23,17 @@ To load a source into this machine in one command: `clyote run source usgs-earth
 
 The commands on this page are those of Clyote 0.1.5; `create pipeline --source` works from 0.1.2 on. Clyote reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
 
+## Help: try one with your account
+
+Most of these sources were written from the public documentation of the API and checked against synthetic answers only: the last column of the table says which. If you use one of these services, a few minutes of yours tell more than any test here:
+
+```sh
+clyote show source notion      # the values and keys it asks for
+clyote sample source notion    # a few rows, written to no destination
+```
+
+Then [say what happened](https://github.com/clyote/clyote-sources/issues/new?template=tried-a-source.yml), also when all went well. Never paste a key or somebody's data. A fix, or a new API, is one YAML file and needs no Rust: [CONTRIBUTING.md](CONTRIBUTING.md) says how.
+
 ## The APIs
 
 | Id | What it reads | Versions | Checked against |
