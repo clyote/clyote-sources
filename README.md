@@ -10,16 +10,29 @@ clyote create pipeline quakes --source usgs-earthquakes@0.1.0 --destination duck
 clyote update                                                                  # says when a newer version of a source exists
 ```
 
-`create pipeline` brings the source by itself, and the Pipeline names the version it uses: `manifest: official:usgs-earthquakes@0.1.0`. Change that line to move to another version. The files are kept in the project, so a run downloads nothing. To write your own manifest from one of these: `clyote create manifest my-stripe --from official:stripe`.
+`create pipeline` brings the source by itself, and the Pipeline names the version it uses: `manifest: official:usgs-earthquakes@0.1.0`. Change that line to move to another version. The files are kept in the project, so a run downloads nothing. To write your own manifest from one of these: `clyote create source my-stripe --from official:stripe`.
 
-To look at the rows first, with no Pipeline and nothing written in your folder (Clyote 0.1.3 or later):
+To look at the rows first, with no Pipeline and nothing written in your folder:
 
 ```sh
-clyote run --source usgs-earthquakes --sample
-clyote query --source usgs-earthquakes --sample "SELECT * FROM earthquakes LIMIT 10"
+clyote run source usgs-earthquakes --sample
+clyote query source usgs-earthquakes --sample "SELECT * FROM raw.earthquakes LIMIT 10"
 ```
 
-Clyote 0.1.2 or later is needed. It reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
+To load a source into this machine in one command: `clyote run source usgs-earthquakes`.
+
+The commands on this page are those of Clyote 0.1.5; `create pipeline --source` works from 0.1.2 on. Clyote reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
+
+## Help: try one with your account
+
+Most of these sources were written from the public documentation of the API and checked against synthetic answers only: the last column of the table says which. If you use one of these services, a few minutes of yours tell more than any test here:
+
+```sh
+clyote show source notion      # the values and keys it asks for
+clyote run source notion --sample    # a few rows, written to no destination
+```
+
+Then [say what happened](https://github.com/clyote/clyote-sources/issues/new?template=tried-a-source.yml), also when all went well. Never paste a key or somebody's data. A fix, or a new API, is one YAML file and needs no Rust: [CONTRIBUTING.md](CONTRIBUTING.md) says how.
 
 ## The APIs
 
@@ -86,7 +99,7 @@ The synthetic answers are written by hand from the public documentation, with in
 
 Experimental means: not proven against the live service, above all the signing in with a real account. `index.json` says so with `"stability": "experimental"` beside the versions of the id, and may say what is not proven in `experimental_reason`. Tell us what you find.
 
-`questions` in a manifest lists what its streams can answer, and `clyote show manifest` prints it.
+`questions` in a manifest lists what its streams can answer, and `clyote show source` prints it.
 
 ## Layout
 

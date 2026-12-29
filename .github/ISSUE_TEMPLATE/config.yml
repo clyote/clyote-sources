@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A defect of the program
+    url: https://github.com/clyote/clyote/issues/new/choose
+    about: This repository holds the manifests. What the command itself does wrong belongs there.
+  - name: Report a security vulnerability (private)
+    url: https://github.com/clyote/clyote-sources/security/policy
+    about: Do not open an issue for a vulnerability. The policy says where a manifest's and where the program's is reported.

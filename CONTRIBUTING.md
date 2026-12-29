@@ -9,7 +9,7 @@ A contribution is a pull request that adds one folder and one entry of `index.js
 3. Put every other file the manifest reads in the same version folder.
 4. Write block YAML: one key and one list item per line, no `{...}` and no `[...]`. An empty list or object may be written `[]` or `{}`. The 0.1.0 versions of `api`, `gtfs-realtime` and `pokeapi` are older than this rule and stay as published.
 
-`clyote create manifest` writes a first draft from a URL or an OpenAPI 3 document. Load the manifest with Clyote before you open the pull request: put it in `manifests/<id>/` of a bundle and run `clyote check`.
+`clyote create source` writes a first draft from a URL or an OpenAPI 3 document. Load the manifest with Clyote before you open the pull request: put it in `manifests/<id>/` of a project and run `clyote check source <id>`.
 
 A manifest that needs an account can carry synthetic answers in `tests/fixtures/<name>.json`, written by hand with invented data, and `python3 -I tests/run.py --clyote <binary>` runs them. A recorded answer of the live service does not go in: it holds somebody's data.
 
