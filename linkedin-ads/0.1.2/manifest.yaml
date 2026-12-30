@@ -84,8 +84,9 @@ description: |
   A Pipeline with no `limits` block stops at 100 requests, 100 pages and 100,000 records. That is
   about 700 days of one analytics stream at 7 days a request, and 10,000 creatives. A longer
   history needs `limits.max_requests`, `limits.max_pages` and `limits.max_records`, or an
-  incremental stream and `clyote run pipeline NAME --max-runs 20`, which continues where the run
-  before stopped. A full refresh that reaches a limit fails and leaves the table as it was.
+  incremental stream and `clyote run pipeline NAME --max-runs 20` (`clyote run NAME --max-runs 20`
+  before Clyote 0.1.5), which continues where the run before stopped. A full refresh that reaches
+  a limit fails and leaves the table as it was.
 
   LinkedIn counts calls by day (UTC) and by endpoint, and does not publish the limits: the
   Developer Portal shows them under the Analytics tab of the app. A 429 is tried again a few

@@ -21,7 +21,7 @@ clyote query source usgs-earthquakes --sample "SELECT * FROM raw.earthquakes LIM
 
 To load a source into this machine in one command: `clyote run source usgs-earthquakes`.
 
-The commands on this page are those of Clyote 0.1.5; `create pipeline --source` works from 0.1.2 on. Clyote reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
+The commands on this page are those of Clyote 0.1.6; `create pipeline --source` works from 0.1.2 on. Clyote reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
 
 ## Help: try one with your account
 
@@ -63,7 +63,7 @@ Then [say what happened](https://github.com/clyote/clyote-sources/issues/new?tem
 | `jira` | Jira Cloud: issues, projects, users, fields and statuses. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `klaviyo` | Klaviyo: profiles, lists, segments, campaigns, campaign messages, metrics and events. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `linear` | Linear: issues, projects, teams, users, cycles, workflow states and issue labels. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
-| `linkedin-ads` | LinkedIn Ads: ad accounts, and the campaign groups, campaigns, creatives and daily results by campaign and by creative of one account. Experimental. | 0.1.0, 0.1.1 | Synthetic answers only; not run against the live service. |
+| `linkedin-ads` | LinkedIn Ads: ad accounts, and the campaign groups, campaigns, creatives and daily results by campaign and by creative of one account. Experimental. | 0.1.0, 0.1.1, 0.1.2 | Synthetic answers only; not run against the live service. |
 | `mailchimp` | Mailchimp: audiences, contacts (incremental), archived contacts, campaigns and campaign reports. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `mantle` | Mantle (billing of Shopify app developers): customers, contacts, subscriptions, transactions, apps and plans. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
 | `meta-ads` | Meta Ads: campaigns, ad sets, ads, ad creatives and daily insights by ad of one ad account. Experimental. | 0.1.0 | Synthetic answers only; not run against the live service. |
