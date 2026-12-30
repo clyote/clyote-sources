@@ -428,6 +428,17 @@
               "sha256": "569dfab785ee36a115a6734d7889f1ec779528011432832905702e7ab5dc6296"
             }
           ]
+        },
+        {
+          "version": "0.1.2",
+          "min_clyote": "0.1.0",
+          "date": "2026-12-30",
+          "files": [
+            {
+              "path": "linkedin-ads/0.1.2/manifest.yaml",
+              "sha256": "df3d5b3bd5149db68bddef815631ff79c792b0e97346b3abc6ca01d43247fae7"
+            }
+          ]
         }
       ]
     },

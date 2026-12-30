@@ -38,8 +38,8 @@ jobs:
           persist-credentials: false
       - name: Get the published Clyote
         env:
-          VERSION: 0.1.4
-          SHA256: a0d8a3ef401603fdfd3f6a2e51352466250219d1942acfe30dbd1cc4978eeaad
+          VERSION: 0.1.6
+          SHA256: 40bda3026b9535b36eea12fdbca778704352e2a8d2780353f751187da6a0cd27
         run: |
           archive="$RUNNER_TEMP/clyote.tar.gz"
           curl -fsSL -o "$archive" \
