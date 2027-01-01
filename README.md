@@ -21,7 +21,7 @@ clyote query source usgs-earthquakes --sample "SELECT * FROM raw.earthquakes LIM
 
 To load a source into this machine in one command: `clyote run source usgs-earthquakes`.
 
-The commands on this page are those of Clyote 0.1.8; `create pipeline --source` works from 0.1.2 on. Clyote reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
+The commands on this page are those of Clyote 0.1.9; `create pipeline --source` works from 0.1.2 on. Clyote reads `index.json` from the `main` branch of this repository and checks every file against its SHA-256 before it writes any. `CLYOTE_SOURCES_URL` points it at a mirror with the same layout.
 
 ## Help: try one with your account
 
